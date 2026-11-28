@@ -23,6 +23,7 @@ test("legacy auth tokens are cleared but account playback caches and identity pe
     "hypersync_player_state_v2:old-user": "{}",
     "hypersync-home-recent-v1:old-user": "[]",
     "hypersync:playlist-pins-v1:old-user": "[]",
+    "hypersynced:total-played-cache:old-user": JSON.stringify({ tracks: [{ id: "played-track", title: "Persisted history" }], hasMore: false }),
   });
   globalThis.sessionStorage = createStorage({
     hypersync_access_token: "old-session-token",
@@ -41,6 +42,7 @@ test("legacy auth tokens are cleared but account playback caches and identity pe
     "hypersync_player_state_v2:old-user",
     "hypersync-home-recent-v1:old-user",
     "hypersync:playlist-pins-v1:old-user",
+    "hypersynced:total-played-cache:old-user",
   ]) assert.notEqual(localStorage.getItem(key), null, key);
   assert.notEqual(localStorage.getItem("hypersync_user_profile"), null);
   assert.equal(storage.readCachedUserProfile().id, "old-user");
@@ -50,12 +52,12 @@ test("legacy auth tokens are cleared but account playback caches and identity pe
   storage.saveAuthSession("live-memory-token");
   assert.equal(storage.getAccessToken(), "live-memory-token");
   assert.equal(storage.hasStoredSession(), true);
-  assert.equal(localStorage.length, 5);
+  assert.equal(localStorage.length, 6);
   assert.equal(sessionStorage.length, 0);
 
   storage.cacheUserProfile({ id: "user-1", username: "listener", display_name: "Listener", access_token: "must-not-save" });
   assert.equal(storage.readCachedUserProfile().id, "user-1");
-  assert.equal(localStorage.length, 5);
+  assert.equal(localStorage.length, 6);
   assert.equal(sessionStorage.length, 0);
   assert.equal(localStorage.getItem("hypersync_user_profile").includes("must-not-save"), false);
 
@@ -64,7 +66,7 @@ test("legacy auth tokens are cleared but account playback caches and identity pe
   assert.equal(storage.hasStoredSession(), false);
   assert.equal(storage.readCachedUserProfile(), null);
   assert.equal(localStorage.getItem("hypersync_user_profile"), null);
-  assert.equal(localStorage.length, 4);
+  assert.equal(localStorage.length, 5);
 });
 
 test("legacy remember-me flag is cleared from persistent storage on startup", async () => {
