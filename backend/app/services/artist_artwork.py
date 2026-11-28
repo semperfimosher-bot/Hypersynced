@@ -58,7 +58,7 @@ def is_formal_artist_portrait_candidate(title: str | None, description: str | No
 
 
 def is_verified_wikidata_photo_candidate(title: str | None, description: str | None = None) -> bool:
-    """Accept a photo attached to a verified artist entity unless metadata flags it as unsuitable."""
+    """Accept verified artist-entity photos unless metadata marks them unsuitable."""
     blob = re.sub(r"<[^>]+>", " ", f"{title or ''} {description or ''}").casefold()
     blob = re.sub(r"[^a-z0-9]+", " ", blob)
     return not any(term in blob for term in ARTWORK_REJECT_TERMS)
