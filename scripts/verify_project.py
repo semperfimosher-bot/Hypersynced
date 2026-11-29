@@ -15,13 +15,18 @@ from uuid import uuid4
 
 def safe_error_detail(error: Exception) -> str:
     message = str(error).strip() or "no error message"
-    for name in ("JWT_SECRET", "DATABASE_URL", "MIGRATION_DATABASE_URL", "HYPERSYNC_TEST_POSTGRES_URL"):
+    for name in (
+        "JWT_SECRET",
+        "DATABASE_URL",
+        "MIGRATION_DATABASE_URL",
+        "HYPERSYNC_TEST_POSTGRES_URL",
+    ):
         secret = os.environ.get(name, "")
         if secret:
             message = message.replace(secret, "[REDACTED]")
     message = re.sub(
-        r"(?i)(postgres(?:ql)?(?:\\+\\w+)?://)[^/\\s@]+@",
-        r"\\1[REDACTED]@",
+        r"(?i)(postgres(?:ql)?(?:\+\w+)?://)[^/\s@]+@",
+        r"\1[REDACTED]@",
         message,
     )
     return f"{type(error).__name__}: {message[:600]}"
