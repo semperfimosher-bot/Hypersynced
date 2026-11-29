@@ -1,7 +1,7 @@
 import asyncio
 from typing import cast
 
-from pytest import mark  # noqa: I001
+import pytest  # noqa: I001
 from fastapi import HTTPException
 
 from backend.app.api.routes import artists as artist_routes
@@ -198,7 +198,7 @@ def test_verified_entity_candidate_requires_exact_name_artist_type_and_photo_cla
 
 
 
-@mark.asyncio
+@pytest.mark.asyncio
 async def test_artist_image_fetch_pipeline_verifies_identity_and_attribution(
     monkeypatch,
 ) -> None:
@@ -302,7 +302,7 @@ async def test_artist_image_fetch_pipeline_verifies_identity_and_attribution(
     assert not any("musicbrainz.org" in call for call in calls)
 
 
-@mark.asyncio
+@pytest.mark.asyncio
 async def test_artist_image_fetch_pipeline_rejects_ambiguous_identity(
     monkeypatch,
 ) -> None:
@@ -357,7 +357,7 @@ async def test_artist_image_fetch_pipeline_rejects_ambiguous_identity(
 
 
 
-@mark.asyncio
+@pytest.mark.asyncio
 async def test_artist_artwork_worker_uploads_and_persists_verified_metadata(
     monkeypatch,
 ) -> None:
@@ -569,7 +569,7 @@ async def test_artist_artwork_worker_uploads_and_persists_verified_metadata(
     assert profile.artwork_temporary_url is None
 
 
-@mark.asyncio
+@pytest.mark.asyncio
 async def test_enqueue_artist_artwork_persists_and_wakes_worker(monkeypatch) -> None:
     import uuid
     from datetime import UTC, datetime, timedelta
@@ -634,7 +634,7 @@ async def test_enqueue_artist_artwork_persists_and_wakes_worker(monkeypatch) -> 
     artist_artwork._artist_artwork_queue_event.clear()
 
 
-@mark.asyncio
+@pytest.mark.asyncio
 async def test_artist_artwork_falls_back_to_name_matched_commons_search(monkeypatch) -> None:
     from backend.app.services import artist_artwork
 
