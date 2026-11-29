@@ -302,7 +302,7 @@ async def test_artist_image_fetch_pipeline_verifies_identity_and_attribution(
     assert not any("musicbrainz.org" in call for call in calls)
 
 
-@pytest.mark.asyncio
+@mark.asyncio
 async def test_artist_image_fetch_pipeline_rejects_ambiguous_identity(
     monkeypatch,
 ) -> None:
@@ -357,7 +357,7 @@ async def test_artist_image_fetch_pipeline_rejects_ambiguous_identity(
 
 
 
-@pytest.mark.asyncio
+@mark.asyncio
 async def test_artist_artwork_worker_uploads_and_persists_verified_metadata(
     monkeypatch,
 ) -> None:
@@ -569,7 +569,7 @@ async def test_artist_artwork_worker_uploads_and_persists_verified_metadata(
     assert profile.artwork_temporary_url is None
 
 
-@pytest.mark.asyncio
+@mark.asyncio
 async def test_enqueue_artist_artwork_persists_and_wakes_worker(monkeypatch) -> None:
     import uuid
     from datetime import UTC, datetime, timedelta
@@ -634,7 +634,7 @@ async def test_enqueue_artist_artwork_persists_and_wakes_worker(monkeypatch) -> 
     artist_artwork._artist_artwork_queue_event.clear()
 
 
-@pytest.mark.asyncio
+@mark.asyncio
 async def test_artist_artwork_falls_back_to_name_matched_commons_search(monkeypatch) -> None:
     from backend.app.services import artist_artwork
 
