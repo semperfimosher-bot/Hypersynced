@@ -588,6 +588,8 @@ async def build_dashboard(
         )
         .where(
             ListeningEvent.user_id == user.id,
+            Track.artist.is_not(None),
+            func.trim(Track.artist) != "",
         )
         .group_by(
             Track.artist,
