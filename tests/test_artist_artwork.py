@@ -1,8 +1,8 @@
 import asyncio
 from typing import cast
 
+from pytest import mark  # noqa: I001
 from fastapi import HTTPException
-import pytest
 
 from backend.app.api.routes import artists as artist_routes
 from backend.app.models.artist import ArtistProfile
@@ -198,7 +198,7 @@ def test_verified_entity_candidate_requires_exact_name_artist_type_and_photo_cla
 
 
 
-@pytest.mark.asyncio
+@mark.asyncio
 async def test_artist_image_fetch_pipeline_verifies_identity_and_attribution(
     monkeypatch,
 ) -> None:
