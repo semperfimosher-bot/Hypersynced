@@ -1048,11 +1048,10 @@ const [
         navigator.onLine ===
           false;
 
-      // Show a loading state immediately only when no in-memory snapshot
-      // is available; IndexedDB hydration then restores the persisted copy.
-      if (!getCachedLibrary(libraryCacheKey) && !quiet) {
-        setLoading(true);
-      }
+      // The Library is useful in its empty state immediately. Hydrate any
+      // IndexedDB snapshot and validate it in the background without hiding
+      // the page behind a blocking spinner on cold visits.
+      if (!quiet) setLoading(false);
 
       const cached = await getCachedLibraryAsync(
         libraryCacheKey,
@@ -1170,12 +1169,7 @@ const [
       }
 
 
-      if (
-        !cached &&
-        !quiet
-      ) {
-        setLoading(true);
-      }
+      // Keep the Library visible while a cold-cache server load runs.
 
       if (!quiet) {
         setError("");
