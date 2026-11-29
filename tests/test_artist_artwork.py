@@ -1,8 +1,12 @@
 from typing import cast
+import asyncio
+
+from fastapi import HTTPException
 
 import pytest
 
 from backend.app.models.artist import ArtistProfile
+from backend.app.api.routes import artists as artist_routes
 from backend.app.services.artist_artwork import (
     exact_artist_entity_candidates,
     has_artist_entity_type,
@@ -703,3 +707,17 @@ async def test_artist_artwork_falls_back_to_name_matched_commons_search(monkeypa
     assert result["image_url"] == "https://upload.wikimedia.org/portrait.jpg"
     assert result["license"] == "CC BY 4.0"
     assert result["credit"] == "Photo Author"
+
+def test_artist_artwork_status_returns_missing_for_non_profile_artist_credit(monkeypatch) -> None:
+    async def missing_artist(session, artist_name):
+        raise HTTPException(status_code=404, detail="Artist not found.")
+
+    monkeypatch.setattr(artist_routes, "_artist_entity", missing_artist)
+    result = asyncio.run(
+        artist_routes.get_artist_artwork_status(
+            "Artist A & Artist B",
+            session=None,
+        )
+    )
+
+    assert result == {"status": "missing", "artwork_url": None}
