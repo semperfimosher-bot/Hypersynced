@@ -654,9 +654,9 @@ export default function PublicProfilePage({
               </div>
             </header>
 
-            <div className="hs-top-artists">
-              {profile.top_artists
-                ?.map(
+            {Number(profile.tracks_played ?? 0) > 0 && profile.top_artists?.length ? (
+              <div className="hs-top-artists">
+                {profile.top_artists.map(
                   (
                     artist,
                     index,
@@ -718,7 +718,14 @@ export default function PublicProfilePage({
                     </button>
                   ),
                 )}
-            </div>
+              </div>
+            ) : (
+              <div className="hs-empty-card">
+                <Icon name="headphones" size={30} />
+                <strong>Listening DNA is still forming</strong>
+                <p>Listen to music to build your artist rankings.</p>
+              </div>
+            )}
           </section>
         </>
       )}
