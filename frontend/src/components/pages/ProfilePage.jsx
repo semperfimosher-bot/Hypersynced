@@ -674,7 +674,7 @@ export default function ProfilePage({
             title="Go back online to see Top Artists"
             description="Your listening stats need a connection to refresh."
           />
-        ) : profile?.top_artists?.length ? (
+        ) : Number(profile?.tracks_played ?? 0) > 0 && profile?.top_artists?.length ? (
           <div className="hs-top-artists">
             {profile.top_artists.map(
               (
