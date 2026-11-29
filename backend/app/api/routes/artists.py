@@ -530,7 +530,16 @@ async def get_artist_artwork_status(
     session: DatabaseSession,
 ) -> dict[str, str | None]:
     """Small status endpoint for fast portrait polling without loading profile stats."""
-    profile = await _artist_entity(session, artist_name)
+    try:
+        profile = await _artist_entity(session, artist_name)
+    except HTTPException as exc:
+        # Search entity rows can include combined credits and catalog names
+        # without a standalone artist profile. Portrait status is optional:
+        # report "missing" instead of returning 404 and causing repeated
+        # polling errors in the client.
+        if exc.status_code == status.HTTP_404_NOT_FOUND:
+            return {"status": "missing", "artwork_url": None}
+        raise
     if not profile.artwork_object_key and profile.artwork_status in {"missing", "failed"}:
         await enqueue_artist_artwork(profile.id, force=True)
         profile.artwork_status = "queued"
