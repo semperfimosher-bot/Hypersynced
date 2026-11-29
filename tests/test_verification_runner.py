@@ -361,3 +361,19 @@ def test_go_bootstrap_survives_checkout_with_older_launcher_files(
     assert "RepositoryRoot" in profile.read_text(encoding="utf-8-sig")
     assert (appdata / "HyperSync/bin/scripts/update_checkout.py").is_file()
     assert (checkout / "go.ps1").exists() == (legacy_kind == "old")
+
+
+def test_safe_error_detail_redacts_connection_credentials_and_environment_secrets(monkeypatch):
+    from scripts.verify_project import safe_error_detail
+
+    monkeypatch.setenv("JWT_SECRET", "verification-secret")
+    detail = safe_error_detail(
+        RuntimeError(
+            "failed with verification-secret and "
+            "postgresql://user:password@127.0.0.1/db"
+        )
+    )
+    assert "verification-secret" not in detail
+    assert "password" not in detail
+    assert "[REDACTED]" in detail
+    assert "RuntimeError" in detail
