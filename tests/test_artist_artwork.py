@@ -1,8 +1,8 @@
 import asyncio
 from typing import cast
 
+from pytest import mark  # noqa: I001
 from fastapi import HTTPException
-from pytest import mark
 
 from backend.app.api.routes import artists as artist_routes
 from backend.app.models.artist import ArtistProfile
