@@ -12,6 +12,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 from uuid import uuid4
 
+
 def safe_error_detail(error: Exception) -> str:
     import re
 
