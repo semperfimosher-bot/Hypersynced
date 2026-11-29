@@ -3,7 +3,6 @@
 import argparse
 import os
 import platform
-import re
 import subprocess
 import sys
 import tempfile
@@ -14,6 +13,8 @@ from pathlib import Path
 from uuid import uuid4
 
 def safe_error_detail(error: Exception) -> str:
+    import re
+
     message = str(error).strip() or "no error message"
     for name in (
         "JWT_SECRET",
