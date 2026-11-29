@@ -302,7 +302,7 @@ async def test_artist_image_fetch_pipeline_verifies_identity_and_attribution(
     assert not any("musicbrainz.org" in call for call in calls)
 
 
-@pytest.mark.asyncio
+@mark.asyncio
 async def test_artist_image_fetch_pipeline_rejects_ambiguous_identity(
     monkeypatch,
 ) -> None:
