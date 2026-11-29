@@ -3,6 +3,7 @@
 import argparse
 import os
 import platform
+import re
 import subprocess
 import sys
 import tempfile
@@ -11,6 +12,20 @@ from contextlib import ExitStack
 from datetime import UTC, datetime
 from pathlib import Path
 from uuid import uuid4
+
+def safe_error_detail(error: Exception) -> str:
+    message = str(error).strip() or "no error message"
+    for name in ("JWT_SECRET", "DATABASE_URL", "MIGRATION_DATABASE_URL", "HYPERSYNC_TEST_POSTGRES_URL"):
+        secret = os.environ.get(name, "")
+        if secret:
+            message = message.replace(secret, "[REDACTED]")
+    message = re.sub(
+        r"(?i)(postgres(?:ql)?(?:\\+\\w+)?://)[^/\\s@]+@",
+        r"\\1[REDACTED]@",
+        message,
+    )
+    return f"{type(error).__name__}: {message[:600]}"
+
 
 ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
@@ -139,7 +154,7 @@ def execute_suite(args: argparse.Namespace, checks: list[tuple[str, list[str], P
                     0,
                     None,
                     None,
-                    f"Verification prerequisite unavailable: {type(error).__name__}",
+                    f"Verification prerequisite unavailable: {safe_error_detail(error)}",
                 )
             )
         except Exception as error:
@@ -150,7 +165,7 @@ def execute_suite(args: argparse.Namespace, checks: list[tuple[str, list[str], P
                     0,
                     None,
                     None,
-                    f"Verification infrastructure failed: {type(error).__name__}",
+                    f"Verification infrastructure failed: {safe_error_detail(error)}",
                 )
             )
         finally:
