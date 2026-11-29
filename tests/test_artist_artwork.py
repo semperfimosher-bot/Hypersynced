@@ -1,8 +1,8 @@
 import asyncio
 from typing import cast
 
-import pytest
 from fastapi import HTTPException
+import pytest
 
 from backend.app.api.routes import artists as artist_routes
 from backend.app.models.artist import ArtistProfile
