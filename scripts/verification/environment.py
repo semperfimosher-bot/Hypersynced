@@ -41,7 +41,7 @@ def free_port() -> int:
         return probe.getsockname()[1]
 
 
-def test_postgres_service_url() -> str:
+def postgres_service_url() -> str:
     value = os.environ.get(
         "HYPERSYNC_TEST_POSTGRES_URL",
         "",
@@ -65,7 +65,7 @@ def create_environment(run_dir: Path) -> RunEnvironment:
     while api_port == web_port:
         web_port = free_port()
 
-    service_url = test_postgres_service_url()
+    service_url = postgres_service_url()
     try:
         database_url = asyncio.run(
             create_owned_database(
@@ -192,7 +192,7 @@ def child_environment(
         PYTHONUNBUFFERED="1",
         VITE_API_BASE_URL="/api",
         HYPERSYNC_TEST_POSTGRES_URL=(
-            test_postgres_service_url()
+            postgres_service_url()
         ),
         HYPERSYNC_TEST_MANIFEST=str(
             environment.manifest_path
@@ -222,7 +222,7 @@ def read_environment(path: Path) -> RunEnvironment:
         )
 
     database_url = database_url_for_owned_database(
-        test_postgres_service_url(),
+        postgres_service_url(),
         run_id,
         APP_DATABASE_PREFIX,
     )
@@ -252,7 +252,7 @@ def owned_cleanup(
 
     asyncio.run(
         drop_owned_database(
-            test_postgres_service_url(),
+            postgres_service_url(),
             environment.run_id,
             APP_DATABASE_PREFIX,
         )
