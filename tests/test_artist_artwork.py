@@ -1,5 +1,5 @@
-from typing import cast
 import asyncio
+from typing import cast
 
 from fastapi import HTTPException
 
@@ -708,7 +708,10 @@ async def test_artist_artwork_falls_back_to_name_matched_commons_search(monkeypa
     assert result["license"] == "CC BY 4.0"
     assert result["credit"] == "Photo Author"
 
-def test_artist_artwork_status_returns_missing_for_non_profile_artist_credit(monkeypatch) -> None:
+
+def test_artist_artwork_status_returns_missing_for_non_profile_artist_credit(
+    monkeypatch,
+) -> None:
     async def missing_artist(session, artist_name):
         raise HTTPException(status_code=404, detail="Artist not found.")
 
