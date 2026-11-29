@@ -19,6 +19,7 @@ from backend.app.services.artist_artwork import (
     wikidata_qid_from_musicbrainz_relations,
 )
 
+
 def test_artist_lookup_accepts_only_exact_normalized_artist_names() -> None:
     results = [
         {"id": "Q1", "label": "The Example"},
