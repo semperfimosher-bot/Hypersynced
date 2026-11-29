@@ -718,7 +718,7 @@ def test_artist_artwork_status_returns_missing_for_non_profile_artist_credit(
     result = asyncio.run(
         artist_routes.get_artist_artwork_status(
             "Artist A & Artist B",
-            session=None,
+            session=cast(artist_routes.DatabaseSession, None),
         )
     )
 
