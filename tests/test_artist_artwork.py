@@ -1,12 +1,11 @@
 import asyncio
 from typing import cast
 
+import pytest
 from fastapi import HTTPException
 
-import pytest
-
-from backend.app.models.artist import ArtistProfile
 from backend.app.api.routes import artists as artist_routes
+from backend.app.models.artist import ArtistProfile
 from backend.app.services.artist_artwork import (
     exact_artist_entity_candidates,
     has_artist_entity_type,
@@ -19,7 +18,6 @@ from backend.app.services.artist_artwork import (
     verified_artist_entity_candidates,
     wikidata_qid_from_musicbrainz_relations,
 )
-
 
 def test_artist_lookup_accepts_only_exact_normalized_artist_names() -> None:
     results = [
