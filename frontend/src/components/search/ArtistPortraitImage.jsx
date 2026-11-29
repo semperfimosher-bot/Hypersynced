@@ -77,8 +77,11 @@ export default function ArtistPortraitImage({
           void refreshArtistPortrait(artistName, status.artwork_url).then(setBlob).catch(() => {});
         }
         if (["ready", "missing", "failed"].includes(status?.status)) return;
-      } catch {
-        // transient endpoint errors do not hide the existing image/fallback.
+      } catch (error) {
+        // A missing route/profile is terminal for this name. Avoid retrying
+        // an expected 404 dozens of times and flooding the browser console.
+        if (error?.status === 404 || error?.statusCode === 404) return;
+        // Transient errors do not hide the existing image/fallback.
       }
       if (active) {
         timer = window.setTimeout(poll, attempts < 5 ? 800 : 2500);
