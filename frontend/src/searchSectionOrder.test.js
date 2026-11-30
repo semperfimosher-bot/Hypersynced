@@ -220,17 +220,17 @@ test("home quick picks have right-side sparkle accents and Library playlist acti
   assert.match(surfaceStylesSource, /hs-library-console .*search-primary-action.*margin-left: auto/);
 });
 
-test("artist profiles cache for instant re-entry and quietly refresh portraits", () => {
-  assert.doesNotMatch(artistProfilePageSource, /profile\.artwork_source_page_url/);
-  assert.match(artistProfilePageSource, /getCachedArtistProfile\(artistName, artistCacheOwner\)/);
-  assert.match(artistProfilePageSource, /getArtistProfile\(artistName, artistCacheOwner\)/);
+test("artist profiles cache instantly and reuse album covers without portrait polling", () => {
+  assert.match(artistProfilePageSource, /getCachedArtistProfile\\(artistName, artistCacheOwner\\)/);
+  assert.match(artistProfilePageSource, /getArtistProfile\\(artistName, artistCacheOwner\\)/);
+  assert.match(artistProfilePageSource, /profile\\?\\.albums\\?\\.find/);
   assert.match(artistApiSource, /artistProfileCache = new Map/);
-  assert.match(artistApiSource, /getCachedArtistProfile/);
-  assert.match(artistProfilePageSource, /getArtistArtworkStatus\(artistName\)/);
-  assert.match(artistProfilePageSource, /attempts < 8/);
-  assert.match(artistProfilePageSource, /350/);
-  assert.match(searchStylesSource, /hs-artist-hero__art\s*\{[^}]*width:\s*164px/s);
-  assert.match(artistApiSource, /getArtistArtworkStatus/);
+  assert.match(artistApiSource, /PERSISTED_RECENT_ARTISTS_LIMIT/);
+  assert.match(artistApiSource, /ARTIST_PROFILE_REFRESH_INTERVAL_MS/);
+  assert.match(artistApiSource, /artistProfileFetchedAt/);
+  assert.doesNotMatch(artistProfilePageSource, /getArtistArtworkStatus|artwork_status|has_profile_picture/);
+  assert.doesNotMatch(artistApiSource, /getArtistArtworkStatus|artistPortrait/);
+  assert.match(searchStylesSource, /hs-artist-hero__art\\s*\\{[^}]*width:\\s*164px/s);
 });
 
 
@@ -264,7 +264,7 @@ test("Quick Picks mobile hides its persistent circular play overlay", () => {
 });
 
 
-test("artist profile artwork is larger on mobile and keeps the full portrait", () => {
+test("artist profile album cover is sized for mobile and fills the hero art area", () => {
   assert.match(searchStylesSource, /hs-artist-hero__art\s*\{[^}]*width:\s*164px/s);
-  assert.match(searchStylesSource, /hs-artist-hero__art img\s*\{[^}]*object-fit:\s*contain/s);
+  assert.match(searchStylesSource, /hs-artist-hero__art img\s*\{[^}]*object-fit:\s*cover/s);
 });
