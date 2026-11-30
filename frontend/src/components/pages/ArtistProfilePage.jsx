@@ -175,20 +175,11 @@ export default function ArtistProfilePage({
   const artistCacheOwner = currentUser?.id ? String(currentUser.id) : "guest";
   const artworkUrl = resolveArtworkUrl(profile?.albums?.find((album) => album?.artwork_url)?.artwork_url ?? profile?.tracks?.find((track) => track?.artwork_url)?.artwork_url ?? profile?.artwork_url);
 
-  useEffect(() => {
-  }, [artworkUrl]);
-
-
   const load =
     useCallback(
       async () => {
-        if (
-          !artistName
-          || !online
-        ) {
-          setLoading(
-            false,
-          );
+        if (!artistName) {
+          setLoading(false);
           return;
         }
 
@@ -196,6 +187,7 @@ export default function ArtistProfilePage({
         setProfile(cachedProfile);
         setLoading(!cachedProfile);
         setError("");
+        if (!online) return;
 
         try {
           const nextProfile = await getArtistProfile(artistName, artistCacheOwner);
