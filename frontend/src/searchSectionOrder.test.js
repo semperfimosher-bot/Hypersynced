@@ -221,16 +221,16 @@ test("home quick picks have right-side sparkle accents and Library playlist acti
 });
 
 test("artist profiles cache instantly and reuse album covers without portrait polling", () => {
-  assert.match(artistProfilePageSource, /getCachedArtistProfile\\(artistName, artistCacheOwner\\)/);
-  assert.match(artistProfilePageSource, /getArtistProfile\\(artistName, artistCacheOwner\\)/);
-  assert.match(artistProfilePageSource, /profile\\?\\.albums\\?\\.find/);
+  assert.match(artistProfilePageSource, /getCachedArtistProfile\(artistName, artistCacheOwner\)/);
+  assert.match(artistProfilePageSource, /getArtistProfile\(artistName, artistCacheOwner\)/);
+  assert.match(artistProfilePageSource, /profile\?\.albums\?\.find/);
   assert.match(artistApiSource, /artistProfileCache = new Map/);
   assert.match(artistApiSource, /PERSISTED_RECENT_ARTISTS_LIMIT/);
   assert.match(artistApiSource, /ARTIST_PROFILE_REFRESH_INTERVAL_MS/);
   assert.match(artistApiSource, /artistProfileFetchedAt/);
   assert.doesNotMatch(artistProfilePageSource, /getArtistArtworkStatus|artwork_status|has_profile_picture/);
   assert.doesNotMatch(artistApiSource, /getArtistArtworkStatus|artistPortrait/);
-  assert.match(searchStylesSource, /hs-artist-hero__art\\s*\\{[^}]*width:\\s*164px/s);
+  assert.match(searchStylesSource, /hs-artist-hero__art\s*\{[^}]*width:\s*164px/s);
 });
 
 
