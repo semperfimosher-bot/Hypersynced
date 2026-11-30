@@ -5,7 +5,7 @@ import {
 const artistProfileCache = new Map();
 const ARTIST_PROFILE_CACHE_LIMIT = 12;
 const PERSISTED_RECENT_ARTISTS_LIMIT = 8;
-const PERSISTED_ARTIST_CACHE_PREFIX = "hypersynced.recent-artist-cache.v2:"
+const PERSISTED_ARTIST_CACHE_PREFIX = "hypersynced.recent-artist-cache.v2:";
 function artistProfileCacheKey(name, owner = "guest") {
   return String(owner || "guest") + "|" + String(name || "").trim().toLocaleLowerCase();
 }
@@ -37,7 +37,7 @@ function cacheArtistProfile(profile, owner = "guest") {
     artistProfileCache.delete(key);
     artistProfileCache.set(key, profile);
     while (artistProfileCache.size > ARTIST_PROFILE_CACHE_LIMIT) artistProfileCache.delete(artistProfileCache.keys().next().value);
-    if (owner && owner !== "guest") {
+    {
       try {
         const storageKey = persistedKey(owner);
         const previous = JSON.parse(localStorage.getItem(storageKey) || "[]");
