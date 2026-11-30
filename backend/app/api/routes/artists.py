@@ -468,7 +468,7 @@ async def get_followed_artists(
     user: CurrentUser,
     session: DatabaseSession,
 ) -> list[dict[str, object]]:
-    """Return the current user's followed artist portraits for their Library."""
+    """Return followed artists; Library album covers are resolved from local tracks."""
     result = await session.execute(
         select(ArtistProfile)
         .join(
