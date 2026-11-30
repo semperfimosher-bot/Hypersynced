@@ -234,7 +234,7 @@ function SearchPage({
             const releaseYear = Number(track?.release_year ?? track?.year ?? String(track?.release_date ?? "").slice(0, 4)) || 0;
             unique.push({
               artwork,
-              artistArtwork: track?.artist_artwork_url ?? track?.artist_image_url ?? null,
+              artistArtwork: artwork,
               genre: String(track?.genre ?? track?.genres ?? "").toLowerCase(),
               releaseYear,
             });
@@ -284,7 +284,7 @@ function SearchPage({
             const tracks = Array.isArray(response?.tracks) ? response.tracks : [];
             const artists = Array.isArray(response?.artists) ? response.artists : [];
             const source = command.filter === "artists"
-              ? artists.map((artist) => ({ artwork: artist.artist_artwork_url ?? artist.image_url ?? artist.artwork_url, artistArtwork: artist.artist_artwork_url ?? artist.image_url ?? artist.artwork_url, genre: "", releaseYear: 0 }))
+              ? artists.map((artist) => ({ artwork: artist.artwork_url, artistArtwork: artist.artwork_url, genre: "", releaseYear: 0 }))
               : tracks.map((track) => ({
                   artwork: track?.artwork_url ?? track?.cover_url ?? track?.album_artwork_url,
                   artistArtwork: track?.artist_artwork_url ?? track?.artist_image_url ?? null,
@@ -2478,7 +2478,7 @@ async function downloadOpenedPlaylist() {
                 subtitle:
                   "Artist",
                 artwork_url:
-                  artist.artist_artwork_url ?? artist.artist_image_url ?? artist.artist_profile_image_url ?? artist.artist_photo_url ?? artist.artwork_url ??
+                  artist.artwork_url ??
                   null,
                 actions: [
                   {
