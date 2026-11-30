@@ -3126,7 +3126,7 @@ useEffect(() => {
     const renderedTracks = tracks;
 
     return (
-      <div className="hs-search-track-list">
+      <div className="hs-search-track-list" {...resultsSortMenu.getTriggerProps()}>
         {renderedTracks.map(
           (
             track,
@@ -4079,7 +4079,7 @@ useEffect(() => {
 
           ) : (
 
-            <div className="hs-search-track-list">
+            <div className="hs-search-track-list" {...resultsSortMenu.getTriggerProps()}>
 
               {renderedSelectedPlaylistTracks.map(
                 (
@@ -4689,7 +4689,7 @@ useEffect(() => {
 
         ) : (
 
-          <div className="hs-search-track-list">
+          <div className="hs-search-track-list" {...resultsSortMenu.getTriggerProps()}>
 
             {renderedSongTracks.map(
               (
@@ -5036,7 +5036,7 @@ useEffect(() => {
 
         ) : (
 
-          <div className="hs-search-entity-grid hs-library-entity-grid">
+          <div className="hs-search-entity-grid hs-library-entity-grid" {...resultsSortMenu.getTriggerProps()}>
 
             {renderedActiveLibraryCollection.map(
               (entity, index) => {
@@ -5237,7 +5237,7 @@ useEffect(() => {
 
         ) : (
 
-          <div className="hs-search-track-list">
+          <div className="hs-search-track-list" {...resultsSortMenu.getTriggerProps()}>
 
             {renderedVisiblePlaylists.map(
               (
