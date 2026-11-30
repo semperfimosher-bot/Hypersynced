@@ -9035,7 +9035,7 @@ button:disabled {
 
 /* Show the complete verified portrait inside the enlarged artist avatar. */
 .hs-artist-hero__art img {
-  object-fit: contain;
+  object-fit: cover;
 }
 
 /* Search console sizing: slightly taller on desktop, tighter on phones. */
