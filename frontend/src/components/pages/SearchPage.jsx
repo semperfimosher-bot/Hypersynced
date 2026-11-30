@@ -79,7 +79,6 @@ import SearchEntityPanel from
 
 import SearchArtworkImage from
   "../search/SearchArtworkImage.jsx";
-import SearchArtworkImage from "../search/SearchArtworkImage.jsx";
 
 import Avatar from
   "../profile/Avatar.jsx";
