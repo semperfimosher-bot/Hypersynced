@@ -10,7 +10,6 @@ import * as player from
 import {
   followArtist,
   getArtistProfile,
-  getArtistArtworkStatus,
   getCachedArtistProfile,
   unfollowArtist,
 } from "../../artistApi.js";
@@ -30,7 +29,7 @@ import OfflineNotice from
   "../ui/OfflineNotice.jsx";
 import TrackArtwork from
   "../ui/TrackArtwork.jsx";
-import ArtistPortraitImage from "../search/ArtistPortraitImage.jsx";
+import SearchArtworkImage from "../search/SearchArtworkImage.jsx";
 
 import TrackActionMenu from
   "../music/TrackActionMenu.jsx";
@@ -174,13 +173,9 @@ export default function ArtistProfilePage({
   ] = useState(false);
 
   const artistCacheOwner = currentUser?.id ? String(currentUser.id) : "guest";
-  const artworkUrl = resolveArtworkUrl(profile?.artwork_url);
-  const [artworkImageLoaded, setArtworkImageLoaded] = useState(false);
-  const [artworkImageFailed, setArtworkImageFailed] = useState(false);
+  const artworkUrl = resolveArtworkUrl(profile?.albums?.find((album) => album?.artwork_url)?.artwork_url ?? profile?.tracks?.find((track) => track?.artwork_url)?.artwork_url ?? profile?.artwork_url);
 
   useEffect(() => {
-    setArtworkImageLoaded(false);
-    setArtworkImageFailed(false);
   }, [artworkUrl]);
 
 
@@ -231,62 +226,6 @@ export default function ArtistProfilePage({
     load,
   ]);
   
-  // Poll the lightweight artwork-only endpoint so a discovered thumbnail can
-  // appear immediately without repeatedly rebuilding expensive artist statistics.
-  useEffect(() => {
-    if (
-      !profile
-      || ["ready", "missing", "failed"].includes(profile.artwork_status)
-      || !online
-    ) {
-      return undefined;
-    }
-
-    let cancelled = false;
-    let attempts = 0;
-    let timer;
-
-    const refreshArtwork = async () => {
-      attempts += 1;
-      try {
-        const artwork = await getArtistArtworkStatus(artistName);
-        if (cancelled || !artwork) return;
-        const nextStatus = artwork.status || profile.artwork_status;
-        const nextUrl = artwork.artwork_url || profile.artwork_url;
-        setProfile((current) => current ? {
-          ...current,
-          artwork_status: nextStatus,
-          artwork_url: nextUrl,
-          has_profile_picture: Boolean(nextUrl) || current.has_profile_picture,
-        } : current);
-        const terminalArtworkState = ["ready", "missing", "failed"].includes(nextStatus);
-        if (nextUrl || terminalArtworkState) {
-          setLoading(false);
-        }
-        if (terminalArtworkState) return;
-      } catch {
-        // Artwork is optional; keep the artist profile usable through transient errors.
-      }
-
-      if (!cancelled) {
-        const delay = attempts < 8 ? 350 : attempts < 20 ? 1_000 : 2_500;
-        timer = window.setTimeout(refreshArtwork, delay);
-      }
-    };
-
-    timer = window.setTimeout(refreshArtwork, 250);
-    return () => {
-      cancelled = true;
-      window.clearTimeout(timer);
-    };
-  }, [
-    artistName,
-    online,
-    profile?.id,
-    profile?.artwork_status,
-  ]);
-
-
     useEffect(() => {
     return player.subscribe(
       setPlaybackState,
@@ -522,41 +461,13 @@ export default function ArtistProfilePage({
         />
         <div className="hs-profile-hero__avatar hs-artist-hero__art">
           {artworkUrl ? (
-            <ArtistPortraitImage
-              artistName={artistName}
-              src={artworkUrl}
-              alt=""
-              onLoad={() => setArtworkImageLoaded(true)}
-              onError={() => {
-                setArtworkImageLoaded(false);
-                setArtworkImageFailed(true);
-              }}
-            />
+            <SearchArtworkImage src={artworkUrl} alt="" loading="eager" fetchPriority="high" decoding="async" />
           ) : (
             <div className="hs-artist-artwork-placeholder">
-              <Icon
-                name="music"
-                size={54}
-              />
-              <span>
-                {profile.artwork_status === "queued"
-                  || profile.artwork_status === "fetching"
-                  || profile.artwork_status === "verifying"
-                  || profile.artwork_status === "uploading"
-                  ? "Finding artist photo"
-                  : profile.artwork_status === "missing"
-                    ? "No verified photo"
-                    : profile.artwork_status === "failed"
-                      ? "Photo unavailable"
-                      : "Artist portrait"}
-              </span>
+              <Icon name="music" size={54} />
             </div>
           )}
         </div>
-        {artworkUrl && !artworkImageLoaded && !artworkImageFailed ? (
-          <div className="hs-profile-skeleton hs-artist-artwork-loading" aria-label="Loading artist picture" />
-        ) : null}
-
         <div className="hs-profile-hero__identity hs-artist-hero__copy">
           <span className="hs-eyebrow">
             ARTIST
