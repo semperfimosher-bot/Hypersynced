@@ -1,16 +1,8 @@
 export const RESULTS_SORT_OPTIONS = [
-  {
-    value: "smart",
-    label: "My Smart Sort",
-  },
-  {
-    value: "albums",
-    label: "Albums",
-  },
-  {
-    value: "alphabetical",
-    label: "Alphabetical Order",
-  },
+  { value: "albums", label: "Albums" },
+  { value: "alphabetical", label: "Alphabetical" },
+  { value: "artists", label: "Artists" },
+  { value: "recentlyAdded", label: "Recently Added" },
 ];
 
 
@@ -77,7 +69,16 @@ export function sortResultItems(
       }),
     );
 
-  if (mode === "smart" || mode === "recent" || mode === "librarySmart") {
+  if (mode === "smart" || mode === "recent" || mode === "librarySmart" || mode === "recentlyAdded") {
+    if (mode === "recentlyAdded") {
+      return [...indexed]
+        .sort((left, right) => {
+          const aTime = Date.parse(left.item?.added_at ?? left.item?.library_added_at ?? left.item?.created_at ?? "") || 0;
+          const bTime = Date.parse(right.item?.added_at ?? right.item?.library_added_at ?? right.item?.created_at ?? "") || 0;
+          return bTime - aTime || left.index - right.index;
+        })
+        .map(({ item }) => item);
+    }
     return [...indexed]
       .sort((left, right) => {
         const aTime = Date.parse(left.item?.last_played_at ?? left.item?.lastPlayedAt ?? "") || null;
@@ -129,9 +130,15 @@ export function sortResultItems(
         }
       }
 
+      if (mode === "artists") {
+        const artistOrder = compareText(a?.artist ?? a?.artists ?? a?.artist_name ?? a?.owner_username, b?.artist ?? b?.artists ?? b?.artist_name ?? b?.owner_username);
+        if (artistOrder !== 0) return artistOrder;
+      }
+
       if (
         mode === "alphabetical" ||
-        mode === "albums"
+        mode === "albums" ||
+        mode === "artists"
       ) {
         const titleOrder =
           compareText(

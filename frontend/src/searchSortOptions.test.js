@@ -1,1 +1,16 @@
-import assert from "node:assert/strict";import test from "node:test";import { RESULTS_SORT_OPTIONS,sortResultItems } from "./sortResults.js";test("recent sort option removed and smart sort is recently played",()=>{assert.equal(RESULTS_SORT_OPTIONS.some(o=>o.value==="recent"),false);const tracks=[{id:"older",last_played_at:"2025-01-01T00:00:00Z"},{id:"newer",last_played_at:"2025-01-03T00:00:00Z"},{id:"never"}];assert.deepEqual(sortResultItems(tracks,"smart").map(t=>t.id),["newer","older","never"]);});
+import assert from "node:assert/strict";
+import test from "node:test";
+import { RESULTS_SORT_OPTIONS, sortResultItems } from "./sortResults.js";
+
+test("sort options are alphabetically presented and local sorting supports requested track modes", () => {
+  assert.deepEqual(RESULTS_SORT_OPTIONS.map((option) => option.label), [
+    "Albums", "Alphabetical", "Artists", "Recently Added",
+  ]);
+  const tracks = [
+    { id: "new", title: "Zed", artist: "B", added_at: "2025-02-01" },
+    { id: "old", title: "Alpha", artist: "A", added_at: "2025-01-01" },
+  ];
+  assert.deepEqual(sortResultItems(tracks, "recentlyAdded").map(t => t.id), ["new", "old"]);
+  assert.deepEqual(sortResultItems(tracks, "artists").map(t => t.id), ["old", "new"]);
+  assert.deepEqual(sortResultItems(tracks, "alphabetical").map(t => t.id), ["old", "new"]);
+});

@@ -3400,12 +3400,7 @@ useEffect(() => {
           )
         : sortedDownloadedTracks;
 
-  useEffect(() => {
-    if (!currentTrackId || sortMode !== "recent") return;
-    if (visibleSongTracks.some((track) => String(track?.id ?? "") === String(currentTrackId))) {
-      player.reorderQueueFromCollection(visibleSongTracks, currentTrackId);
-    }
-  }, [visibleSongTracks, currentTrackId, sortMode]);
+
 
   const renderedSongTracks =
     getLibraryRenderItems(
@@ -3468,13 +3463,7 @@ useEffect(() => {
       ],
     );
 
-  useEffect(() => {
-    if (!selectedPlaylist || !currentTrackId || sortMode !== "recent") return;
-    const tracks = sortedSelectedPlaylistTracks;
-    if (tracks.some((track) => String(track.id) === String(currentTrackId))) {
-      player.reorderQueueFromCollection(tracks, currentTrackId);
-    }
-  }, [selectedPlaylist?.id, sortedSelectedPlaylistTracks, currentTrackId, sortMode]);
+
 
   const selectedPlaylistIsLiked =
     Boolean(
@@ -3712,7 +3701,6 @@ useEffect(() => {
   return (
     <div
       className="page-stack hs-search-page hs-library-page"
-      {...resultsSortMenu.getTriggerProps()}
     >
 
       <section
@@ -4472,7 +4460,6 @@ useEffect(() => {
   return (
   <div
     className="page-stack hs-search-page hs-library-page"
-    {...resultsSortMenu.getTriggerProps()}
   >
 
     <section className="hs-search-console hs-library-console">

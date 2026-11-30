@@ -168,16 +168,13 @@ export default function ResultsSortMenu({
                       selected
                         ? "check"
                         : (
-                            option.value ===
-                              "albums"
+                            option.value === "albums"
                               ? "disc"
-                              : option.value ===
-                                  "recent"
-                                ? "play"
-                                : option.value ===
-                                    "alphabetical"
-                                  ? "search"
-                                  : "music"
+                              : option.value === "artists"
+                                ? "users"
+                                : option.value === "recentlyAdded"
+                                  ? "clock"
+                                  : "search"
                           )
                     }
                     size={15}

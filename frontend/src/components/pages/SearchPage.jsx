@@ -966,7 +966,6 @@ const [currentTrackIsPlaying, setCurrentTrackIsPlaying] = useState(
     const searchKey =
       [
         normalizedQuery,
-        sortMode,
         offlineOwnerKey ??
           "",
       ].join(
@@ -1073,7 +1072,7 @@ const [currentTrackIsPlaying, setCurrentTrackIsPlaying] = useState(
             const data =
               await searchHypersync(
                 normalizedQuery,
-                sortMode,
+                "smart",
                 {
                   signal:
                     controller.signal,
@@ -1233,7 +1232,6 @@ const [currentTrackIsPlaying, setCurrentTrackIsPlaying] = useState(
     normalizedQuery,
     offlineOwnerKey,
     quietSearchVersion,
-    sortMode,
     discoveryMode,
   ]);
 
@@ -1372,13 +1370,7 @@ const [currentTrackIsPlaying, setCurrentTrackIsPlaying] = useState(
   }, [combinedResults, sortMode, normalizedQuery, recentlyPlayedHistory]);
 
 
-  useEffect(() => {
-    if (!currentTrackId || !["recent", "smart"].includes(sortMode)) return;
-    const tracks = displayResults.tracks ?? [];
-    if (tracks.some((track) => String(track.id) === String(currentTrackId))) {
-      player.reorderQueueFromCollection(tracks, currentTrackId);
-    }
-  }, [displayResults.tracks, currentTrackId, sortMode]);
+
 
 
 
@@ -1675,9 +1667,7 @@ const [currentTrackIsPlaying, setCurrentTrackIsPlaying] = useState(
   }
 
 
-  function changeSortMode(
-    nextMode,
-  ) {
+  function changeSortMode(nextMode) {
     const selectedTrackId = selectedTrackIndex >= 0
       ? displayResults.tracks[selectedTrackIndex]?.id
       : null;
@@ -1685,35 +1675,10 @@ const [currentTrackIsPlaying, setCurrentTrackIsPlaying] = useState(
     setSelectedTrackIndex(selectedTrackId == null
       ? -1
       : nextSortedTracks.findIndex((track) => String(track.id) === String(selectedTrackId)));
-    setSortMode(
-      nextMode,
-    );
-
-    if (!currentUser) {
-      setPreferenceStatus(
-        "guest",
-      );
-
-      return;
-    }
-
-    setPreferenceStatus(
-      "saving",
-    );
-
-    void saveSearchPreferences(
-      nextMode,
-    )
-      .then(() => {
-        setPreferenceStatus(
-          "synced",
-        );
-      })
-      .catch(() => {
-        setPreferenceStatus(
-          "error",
-        );
-      });
+    setSortMode(nextMode);
+    // Sorting is a presentation-only operation. It must not save preferences
+    // remotely or trigger a catalog/search request.
+    setPreferenceStatus(currentUser ? "ready" : "guest");
   }
 
   function openSearchPlaylist(playlistSeed) {
@@ -2735,7 +2700,6 @@ async function downloadOpenedPlaylist() {
   return (
     <div
       className="page-stack hs-search-page"
-      {...resultsSortMenu.getTriggerProps()}
     >
 
       <section className="hs-search-console">
@@ -3255,7 +3219,7 @@ async function downloadOpenedPlaylist() {
           </div>
         </div>
       ) : (
-      <div className="hs-search-track-list">
+      <div className="hs-search-track-list" {...resultsSortMenu.getTriggerProps()}>
 
         {filteredOpenedPlaylistTracks.map(
           (
@@ -3663,7 +3627,7 @@ async function downloadOpenedPlaylist() {
               </div>
 
               {displayResults.tracks.length ? (
-                <div className="hs-search-track-list hs-search-generated-playlist__tracks">
+                <div className="hs-search-track-list hs-search-generated-playlist__tracks" {...resultsSortMenu.getTriggerProps()}>
 
                   {displayResults.tracks.map(
                     (
