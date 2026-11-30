@@ -37,8 +37,7 @@ class ArtistProfile(
     )
 
     bio: Mapped[str | None] = mapped_column(
-        Text,
-        nullable=True,
+            nullable=True,
     )
 
     artwork_object_key: Mapped[str | None] = mapped_column(
