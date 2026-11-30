@@ -3,7 +3,9 @@ import {
 } from "./api/client.js";
 
 const artistProfileCache = new Map();
+const artistProfileFetchedAt = new Map();
 const ARTIST_PROFILE_CACHE_LIMIT = 12;
+const ARTIST_PROFILE_REFRESH_INTERVAL_MS = 5 * 60 * 1000;
 const PERSISTED_RECENT_ARTISTS_LIMIT = 8;
 const PERSISTED_ARTIST_CACHE_PREFIX = "hypersynced.recent-artist-cache.v2:";
 function artistProfileCacheKey(name, owner = "guest") {
@@ -36,7 +38,12 @@ function cacheArtistProfile(profile, owner = "guest") {
     const key = artistProfileCacheKey(profile.name, owner);
     artistProfileCache.delete(key);
     artistProfileCache.set(key, profile);
-    while (artistProfileCache.size > ARTIST_PROFILE_CACHE_LIMIT) artistProfileCache.delete(artistProfileCache.keys().next().value);
+    artistProfileFetchedAt.set(key, Date.now());
+    while (artistProfileCache.size > ARTIST_PROFILE_CACHE_LIMIT) {
+      const oldestKey = artistProfileCache.keys().next().value;
+      artistProfileCache.delete(oldestKey);
+      artistProfileFetchedAt.delete(oldestKey);
+    }
     {
       try {
         const storageKey = persistedKey(owner);
@@ -50,6 +57,10 @@ function cacheArtistProfile(profile, owner = "guest") {
   return profile;
 }
 export async function getArtistProfile(artistName, owner = "guest") {
+  const key = artistProfileCacheKey(artistName, owner);
+  const cached = artistProfileCache.get(key);
+  const fetchedAt = artistProfileFetchedAt.get(key) || 0;
+  if (cached && Date.now() - fetchedAt < ARTIST_PROFILE_REFRESH_INTERVAL_MS) return cached;
   return cacheArtistProfile(await apiRequest("/artists/" + encodeURIComponent(artistName)), owner);
 }
 export async function followArtist(artistName, owner = "guest") {
