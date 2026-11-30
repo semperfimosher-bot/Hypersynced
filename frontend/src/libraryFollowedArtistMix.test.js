@@ -9,16 +9,18 @@ test("Library tabs are only Playlists and Artists", () => {
   assert.match(constants, /LIBRARY_TABS\s*=\s*\[\s*"Playlists"\s*,\s*"Artists"\s*,?\s*\]/);
 });
 
-test("Library Artists comes from followed profiles and uses profile artwork", () => {
+test("Library Artists comes from followed profiles and resolves album covers locally", () => {
   const library = read("./components/pages/LibraryPage.jsx");
   const api = read("./profileApi.js");
   const backend = read("../../backend/app/api/routes/artists.py");
   assert.match(library, /getFollowedArtists/);
   assert.match(library, /followedArtists\s*\.map/);
-  assert.match(library, /artwork_url:\s*follow\?\.artwork_url\s*\|\|\s*null/);
+  assert.match(library, /artwork_url:\s*local\?\.tracks\?\.find/);
+  assert.match(library, /artistCatalogProfiles\[key\]\?\.albums\?\.find/);
   assert.match(api, /\/artists\/following/);
   assert.match(backend, /"\/following"/);
-  assert.match(backend, /"artwork_url"/);
+  assert.match(backend, /"name": profile\.name/);
+  assert.doesNotMatch(backend, /has_profile_picture|artwork_status/);
 });
 
 test("Song action menu has no standalone offline download action", () => {
