@@ -362,7 +362,6 @@ async def test_artist_profiles_include_collaboration_credits() -> None:
             "Brandon Lake",
             session,
             None,
-            BackgroundTasks(),
         )
 
         assert bailey.track_count == 1
