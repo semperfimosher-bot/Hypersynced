@@ -3015,8 +3015,9 @@ useEffect(() => {
           return {
             key: local?.key ?? key,
             name,
-            artwork_url: follow?.artwork_url || null,
-            has_profile_picture: Boolean(follow?.has_profile_picture),
+            artwork_url: local?.tracks?.find((track) => track?.artwork_url)?.artwork_url
+              || artistCatalogProfiles[key]?.albums?.find((album) => album?.artwork_url)?.artwork_url
+              || null,
             tracks: artistCatalogProfiles[key]?.tracks ?? local?.tracks ?? [],
             track_count: artistCatalogProfiles[key]?.tracks?.length ?? local?.track_count ?? 0,
             album_count: artistCatalogProfiles[key]?.albums?.length ?? local?.album_count ?? 0,
