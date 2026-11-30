@@ -7,7 +7,6 @@ from datetime import (
 )
 
 import pytest
-from fastapi import BackgroundTasks
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import async_sessionmaker
 
@@ -40,7 +39,7 @@ from scripts.verification.postgres_database import create_postgres_test_engine
 
 
 @pytest.mark.asyncio
-async def test_artist_profile_is_unique_and_reports_stats_and_follow_state() -> None:
+async def test_artist_profile_is_unique_and_reports_stats_and_follow_state(monkeypatch) -> None:
     engine = create_postgres_test_engine()
 
     async with engine.begin() as connection:
@@ -101,6 +100,7 @@ async def test_artist_profile_is_unique_and_reports_stats_and_follow_state() -> 
             artist="Example Artist",
             album="First Album",
             b2_object_key="audio/artist-first.mp3",
+            artwork_object_key="artwork/first-album-cover.jpg",
             mime_type="audio/mpeg",
             file_size=100,
             duration_seconds=120,
@@ -165,17 +165,17 @@ async def test_artist_profile_is_unique_and_reports_stats_and_follow_state() -> 
 
         await session.commit()
 
+        monkeypatch.setattr(artist_routes, "_track_artwork_url", lambda track: "https://art.example/cover.jpg" if track.artwork_object_key else None)
+
         response = await artist_routes.get_artist_profile(
             "Example Artist",
             session,
             listener,
-            BackgroundTasks(),
         )
 
         assert response.name == "Example Artist"
-        # The hero must never use unrelated track cover art as an artist portrait.
-        assert response.artwork_url is None
-        assert response.artwork_status in {"queued", "fetching"}
+        # Artist hero art now reuses existing album artwork.
+        assert response.artwork_url == "https://art.example/cover.jpg"
         assert response.track_count == 2
         assert response.album_count == 2
         assert response.total_plays == 3
@@ -277,7 +277,6 @@ async def test_existing_catalog_artist_is_created_lazily() -> None:
             "Legacy Artist",
             session,
             None,
-            BackgroundTasks(),
         )
 
         assert response.name == "Legacy Artist"
@@ -357,7 +356,6 @@ async def test_artist_profiles_include_collaboration_credits() -> None:
             "Bailey Zimmerman",
             session,
             None,
-            BackgroundTasks(),
         )
 
         brandon = await artist_routes.get_artist_profile(
