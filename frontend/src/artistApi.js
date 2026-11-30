@@ -4,8 +4,8 @@ import {
 
 const artistProfileCache = new Map();
 const ARTIST_PROFILE_CACHE_LIMIT = 12;
-const PERSISTED_FOLLOWED_ARTISTS_LIMIT = 12;
-const PERSISTED_ARTIST_CACHE_PREFIX = "hypersynced.followed-artist-cache.v1:";
+const PERSISTED_RECENT_ARTISTS_LIMIT = 8;
+const PERSISTED_ARTIST_CACHE_PREFIX = "hypersynced.recent-artist-cache.v2:"
 function artistProfileCacheKey(name, owner = "guest") {
   return String(owner || "guest") + "|" + String(name || "").trim().toLocaleLowerCase();
 }
@@ -19,7 +19,7 @@ function stripTransientAudioUrls(value) {
   return Object.fromEntries(Object.entries(value).filter(([key]) => !transient.has(key.toLowerCase())).map(([key, nested]) => [key, stripTransientAudioUrls(nested)]));
 }
 function readPersistedArtist(owner, name) {
-  if (!owner || owner === "guest") return null;
+
   try {
     const entries = JSON.parse(localStorage.getItem(persistedKey(owner)) || "[]");
     const match = Array.isArray(entries) ? entries.find(entry => String(entry?.name || "").toLocaleLowerCase() === String(name || "").trim().toLocaleLowerCase()) : null;
@@ -42,10 +42,8 @@ function cacheArtistProfile(profile, owner = "guest") {
         const storageKey = persistedKey(owner);
         const previous = JSON.parse(localStorage.getItem(storageKey) || "[]");
         const entries = Array.isArray(previous) ? previous.filter(entry => String(entry?.name || "").toLocaleLowerCase() !== String(profile.name).toLocaleLowerCase()) : [];
-        if (profile.is_following) {
-          entries.unshift({ name: profile.name, cachedAt: Date.now(), profile: stripTransientAudioUrls(profile) });
-        }
-        localStorage.setItem(storageKey, JSON.stringify(entries.slice(0, PERSISTED_FOLLOWED_ARTISTS_LIMIT)));
+        entries.unshift({ name: profile.name, cachedAt: Date.now(), profile: stripTransientAudioUrls(profile) });
+        localStorage.setItem(storageKey, JSON.stringify(entries.slice(0, PERSISTED_RECENT_ARTISTS_LIMIT)));
       } catch { /* Cache storage is optional; server profile remains authoritative. */ }
     }
   }
@@ -53,9 +51,6 @@ function cacheArtistProfile(profile, owner = "guest") {
 }
 export async function getArtistProfile(artistName, owner = "guest") {
   return cacheArtistProfile(await apiRequest("/artists/" + encodeURIComponent(artistName)), owner);
-}
-export async function getArtistArtworkStatus(artistName) {
-  return apiRequest("/artists/" + encodeURIComponent(artistName) + "/artwork");
 }
 export async function followArtist(artistName, owner = "guest") {
   return cacheArtistProfile(await apiRequest("/artists/" + encodeURIComponent(artistName) + "/follow", { method: "POST" }), owner);
