@@ -165,7 +165,15 @@ async def test_artist_profile_is_unique_and_reports_stats_and_follow_state(monke
 
         await session.commit()
 
-        monkeypatch.setattr(artist_routes, "_track_artwork_url", lambda track: "https://art.example/cover.jpg" if track.artwork_object_key else None)
+        monkeypatch.setattr(
+            artist_routes,
+            "_track_artwork_url",
+            lambda track: (
+                "https://art.example/cover.jpg"
+                if track.artwork_object_key
+                else None
+            ),
+        )
 
         response = await artist_routes.get_artist_profile(
             "Example Artist",
