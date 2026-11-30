@@ -9,7 +9,6 @@ from uuid import UUID
 
 from fastapi import (
     APIRouter,
-    BackgroundTasks,
     HTTPException,
     status,
 )
@@ -29,13 +28,11 @@ from ...models.artist import (
     ArtistProfile,
 )
 from ...models.media import Track
-from ...services.artist_artwork import enqueue_artist_artwork, is_formal_artist_portrait_candidate
 from ...services.artists import (
     ensure_artist_profile,
     load_published_artist_tracks,
     normalize_artist_name,
 )
-from ...services.b2 import create_presigned_download_url
 from ..dependencies import (
     CurrentUser,
     DatabaseSession,
@@ -84,11 +81,6 @@ class ArtistProfileResponse(BaseModel):
     name: str
     bio: str | None = None
     artwork_url: str | None = None
-    artwork_license: str | None = None
-    artwork_credit: str | None = None
-    artwork_source_page_url: str | None = None
-    artwork_status: str = "missing"
-    has_profile_picture: bool = False
     followers_count: int
     is_following: bool
     track_count: int
@@ -438,27 +430,16 @@ async def _artist_profile_response(
         )
     ]
 
-    # Artist hero artwork must be a verified artist portrait, never track cover art.
-    artwork_url = (
-        create_presigned_download_url(profile.artwork_object_key)
-        if profile.artwork_object_key
-        else (
-            profile.artwork_temporary_url
-            if profile.artwork_status == "uploading" and profile.artwork_temporary_url
-            else None
-        )
-    )
+    # Reuse album artwork already in the catalog for artist imagery.
+    artwork_url = next((album.artwork_url for album in albums if album.artwork_url), None)
+    if not artwork_url:
+        artwork_url = next((track.artwork_url for track in all_tracks if track.artwork_url), None)
 
     return ArtistProfileResponse(
         id=profile.id,
         name=profile.name,
         bio=profile.bio,
         artwork_url=artwork_url,
-        artwork_license=profile.artwork_license,
-        artwork_credit=profile.artwork_credit,
-        artwork_source_page_url=profile.artwork_source_page_url,
-        artwork_status=profile.artwork_status,
-        has_profile_picture=profile.has_profile_picture,
         followers_count=(
             followers_count
         ),
@@ -502,60 +483,7 @@ async def get_followed_artists(
         )
     )
     profiles = result.scalars().all()
-    return [
-        {
-            "id": str(profile.id),
-            "name": profile.name,
-            "artwork_url": (
-                create_presigned_download_url(profile.artwork_object_key)
-                if profile.has_profile_picture and profile.artwork_object_key
-                else (
-                    profile.artwork_temporary_url
-                    if profile.artwork_status == "uploading"
-                    else None
-                )
-            ),
-            "has_profile_picture": bool(profile.has_profile_picture),
-            "artwork_status": profile.artwork_status,
-        }
-        for profile in profiles
-    ]
-
-
-@router.get(
-    "/{artist_name}/artwork",
-)
-async def get_artist_artwork_status(
-    artist_name: str,
-    session: DatabaseSession,
-) -> dict[str, str | None]:
-    """Small status endpoint for fast portrait polling without loading profile stats."""
-    try:
-        profile = await _artist_entity(session, artist_name)
-    except HTTPException as exc:
-        # Search entity rows can include combined credits and catalog names
-        # without a standalone artist profile. Portrait status is optional:
-        # report "missing" instead of returning 404 and causing repeated
-        # polling errors in the client.
-        if exc.status_code == status.HTTP_404_NOT_FOUND:
-            return {"status": "missing", "artwork_url": None}
-        raise
-    if not profile.artwork_object_key and profile.artwork_status in {"missing", "failed"}:
-        await enqueue_artist_artwork(profile.id, force=True)
-        profile.artwork_status = "queued"
-    artwork_url = (
-        create_presigned_download_url(profile.artwork_object_key)
-        if profile.artwork_object_key
-        else (
-            profile.artwork_temporary_url
-            if profile.artwork_status == "uploading"
-            else None
-        )
-    )
-    return {
-        "status": profile.artwork_status,
-        "artwork_url": artwork_url,
-    }
+    return [{"id": str(profile.id), "name": profile.name} for profile in profiles]
 
 
 @router.get(
@@ -566,39 +494,11 @@ async def get_artist_profile(
     artist_name: str,
     session: DatabaseSession,
     viewer: OptionalCurrentUser,
-    background_tasks: BackgroundTasks,
 ) -> ArtistProfileResponse:
     profile = await _artist_entity(
         session,
         artist_name,
     )
-
-    # Revalidate legacy cached artwork against the stricter portrait-only
-    # policy. Older records accepted generic file extensions as proof of a
-    # portrait, which could cache logos/signatures/text graphics.
-    legacy_source = profile.artwork_source_page_url or ""
-    if profile.artwork_object_key and not is_formal_artist_portrait_candidate(
-        legacy_source,
-        "",
-    ):
-        profile.artwork_object_key = None
-        profile.artwork_temporary_url = None
-        profile.has_profile_picture = False
-        profile.artwork_status = "missing"
-        profile.artwork_artist_qid = None
-        profile.artwork_source_url = None
-        profile.artwork_source_page_url = None
-        profile.artwork_license = None
-        profile.artwork_credit = None
-        await session.commit()
-
-    if not profile.artwork_object_key:
-        queued = await enqueue_artist_artwork(
-            profile.id,
-            force=True,
-        )
-        if queued:
-            profile.artwork_status = "queued"
 
     return await _artist_profile_response(
         session,
