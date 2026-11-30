@@ -79,7 +79,7 @@ import SearchEntityPanel from
 
 import SearchArtworkImage from
   "../search/SearchArtworkImage.jsx";
-import ArtistPortraitImage from "../search/ArtistPortraitImage.jsx";
+import SearchArtworkImage from "../search/SearchArtworkImage.jsx";
 
 import Avatar from
   "../profile/Avatar.jsx";
@@ -2521,10 +2521,9 @@ async function downloadOpenedPlaylist() {
               <span className="hs-search-track__rank">{String(index + 1).padStart(2, "0")}</span>
               <span className="hs-search-track__art hs-search-entity-card__art">
 
-                <ArtistPortraitImage
-                  artistName={artist.name}
+                <SearchArtworkImage
                   src={resolveArtworkUrl(
-                    artist.artist_artwork_url ?? artist.artist_image_url ?? artist.artist_profile_image_url ?? artist.artist_photo_url ?? artist.artwork_url,
+                    artist.artwork_url,
                   )}
                   alt=""
                   loading="eager"
