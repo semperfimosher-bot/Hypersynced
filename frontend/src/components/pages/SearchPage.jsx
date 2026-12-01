@@ -183,30 +183,39 @@ async function searchAllMatchingPlaylists(query, signal, ownerScope = "guest") {
   if (!normalized) return [];
   const cacheKey = `${String(ownerScope ?? "guest")}::${normalized.toLocaleLowerCase()}`;
   const cached = searchPlaylistResultsCache.get(cacheKey);
-  if (cached && Date.now() - cached.savedAt < SEARCH_PLAYLIST_RESULTS_TTL_MS) {
-    return cached.items;
-  }
+  if (cached && Date.now() - cached.savedAt < SEARCH_PLAYLIST_RESULTS_TTL_MS) return cached.items;
+
+  const controller = new AbortController();
+  const abortFromCaller = () => controller.abort();
+  signal?.addEventListener("abort", abortFromCaller, { once: true });
   const items = [];
   const seen = new Set();
   const pageSize = 100;
-  for (let offset = 0; offset < 10000; offset += pageSize) {
-    if (signal?.aborted) {
-      const error = new Error("Search request was aborted.");
-      error.name = "AbortError";
-      throw error;
-    }
-    const page = await searchPlaylists(normalized, { limit: pageSize, offset, signal });
-    const rows = Array.isArray(page) ? page : [];
-    for (const playlist of rows) {
-      const id = String(playlist?.id ?? "");
-      if (id && !seen.has(id)) {
-        seen.add(id);
-        items.push(playlist);
+  let timedOut = false;
+  const timer = window.setTimeout(() => {
+    timedOut = true;
+    controller.abort();
+  }, 1800);
+  try {
+    for (let offset = 0; offset < 10000; offset += pageSize) {
+      if (signal?.aborted || controller.signal.aborted) break;
+      const page = await searchPlaylists(normalized, { limit: pageSize, offset, signal: controller.signal });
+      const rows = Array.isArray(page) ? page : [];
+      for (const playlist of rows) {
+        const id = String(playlist?.id ?? "");
+        if (id && !seen.has(id)) { seen.add(id); items.push(playlist); }
       }
+      if (rows.length < pageSize) break;
     }
-    if (rows.length < pageSize) break;
+  } catch {
+    // A timeout or endpoint error must not block the main track/artist search.
+  } finally {
+    window.clearTimeout(timer);
+    signal?.removeEventListener("abort", abortFromCaller);
   }
-  searchPlaylistResultsCache.set(cacheKey, { savedAt: Date.now(), items });
+  if (items.length || !timedOut) {
+    searchPlaylistResultsCache.set(cacheKey, { savedAt: Date.now(), items });
+  }
   return items;
 }
 function mergeMatchingPlaylistResults(searchData, playlistRows) {
