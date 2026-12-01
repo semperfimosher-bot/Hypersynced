@@ -5191,9 +5191,9 @@ useEffect(() => {
             </h3>
           </div>
 
-          <strong>
+          <div className="hs-search-section__count-tools"><strong>
             {visiblePlaylists.length}
-          </strong>
+          </strong><button {...resultsSortMenu.getSortButtonProps()} className="hs-sort-menu-dots hs-sort-menu-dots--inline" aria-label="Sort playlists" title="Sort playlists">⋮</button></div>
 
         </div>
         ) : null}
@@ -5545,7 +5545,7 @@ useEffect(() => {
                     </span>
 
 
-                    <span className="hs-search-track__duration hs-playlist-track-count-tools">{playlist.track_count}<button type="button" style={{ display: "grid", placeItems: "center", width: 24, height: 24, minWidth: 24, minHeight: 24, padding: 0, margin: 0, border: "0", outline: "0", borderRadius: "0", background: "transparent", boxShadow: "none", color: "#75b8d0", fontSize: "22px", fontWeight: 700, lineHeight: "20px", cursor: "pointer" }} aria-label="Sort playlist tracks" title="Sort playlist tracks" onClick={(event) => { event.preventDefault(); event.stopPropagation(); const rect = event.currentTarget.getBoundingClientRect(); resultsSortMenu.getSortButtonProps().onClick({ preventDefault: () => {}, stopPropagation: () => {}, currentTarget: { getBoundingClientRect: () => rect } }); }}>⋮</button></span>
+                    <span className="hs-search-track__duration hs-playlist-track-count">{playlist.track_count}</span>
 
 
                     <span className="hs-search-track__play">
