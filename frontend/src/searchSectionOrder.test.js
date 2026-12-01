@@ -165,7 +165,7 @@ test(
     assert.match(searchPageSource, /setCompletedSearchQuery\(normalizedQuery\)/);
     const timerIndex = searchPageSource.indexOf("const timer =");
     const timerBody = searchPageSource.slice(timerIndex, timerIndex + 12000);
-    assert.match(timerBody, /\},\s*1800,\s*\);/);
+    assert.match(timerBody, /\},\s*1800\s*\);/);
   },
 );
 
