@@ -1144,13 +1144,16 @@ def _match_for_track(
             ("genre", getattr(track, "genre", None) or "", 10),
         )
         closest = max(
-            (
-                SequenceMatcher(None, normalized_query, normalize_text(value)).ratio() * 100 + bonus,
-                field,
-            )
-            for field, value, bonus in fuzzy_fields
-            if value
-        , default=(0.0, ""))
+            [
+                (
+                    SequenceMatcher(None, normalized_query, normalize_text(value)).ratio() * 100 + bonus,
+                    field,
+                )
+                for field, value, bonus in fuzzy_fields
+                if value
+            ],
+            default=(0.0, ""),
+        )
         if closest[0] > 0:
             return MatchResult(
                 score=int(closest[0]),
