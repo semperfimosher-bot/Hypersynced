@@ -3,6 +3,7 @@ export default function SearchEntityPanel({
   title,
   count,
   modifier,
+  sortTriggerProps,
   children,
 }) {
   return (
@@ -20,7 +21,7 @@ export default function SearchEntityPanel({
         </div>
         <strong>{count}</strong>
       </div>
-      <div className="hs-search-entity-grid">
+      <div className="hs-search-entity-grid" {...sortTriggerProps}>
         {children}
       </div>
     </section>
