@@ -609,7 +609,7 @@ useEffect(() => {
   onInitialArtistHandled,
 ]);
 
-  const [sortModes, setSortModes] = useState({
+  const [sortModes, changeSortModes] = useState({
     tracks: "smart", artists: "smart", albums: "smart",
     collaborations: "smart", playlists: "smart", people: "smart",
     openedPlaylist: "smart", generatedPlaylist: "smart",
@@ -905,7 +905,7 @@ const [currentTrackIsPlaying, setCurrentTrackIsPlaying] = useState(
     let cancelled = false;
 
     if (!currentUser) {
-      setSortMode("smart");
+      changeSortMode("smart");
 
       setPreferenceReady(
         true,
@@ -930,7 +930,7 @@ const [currentTrackIsPlaying, setCurrentTrackIsPlaying] = useState(
           return;
         }
 
-        setSortMode(
+        changeSortMode(
           data?.sort_mode ===
             "artist"
             ? "albums"
@@ -953,7 +953,7 @@ const [currentTrackIsPlaying, setCurrentTrackIsPlaying] = useState(
           return;
         }
 
-        setSortMode("smart");
+        changeSortMode("smart");
 
         setPreferenceStatus(
           "error",
@@ -1719,7 +1719,7 @@ const [currentTrackIsPlaying, setCurrentTrackIsPlaying] = useState(
       const nextSortedTracks = sortResultItems(displayResults.tracks, nextMode);
       setSelectedTrackIndex(selectedTrackId == null ? -1 : nextSortedTracks.findIndex((track) => String(track.id) === String(selectedTrackId)));
     }
-    setSortModes((current) => ({ ...current, [targetKey]: nextMode }));
+    changeSortModes((current) => ({ ...current, [targetKey]: nextMode }));
     setPreferenceStatus(currentUser ? "ready" : "guest");
   }
 
