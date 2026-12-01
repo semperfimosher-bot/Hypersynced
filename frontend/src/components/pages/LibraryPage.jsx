@@ -5240,7 +5240,8 @@ useEffect(() => {
 
         ) : (
 
-          <div className="hs-search-track-list" {...resultsSortMenu.getTriggerProps()}>
+          <div className="hs-search-track-list hs-sortable-block" {...resultsSortMenu.getTriggerProps()}>
+            <button {...resultsSortMenu.getSortButtonProps()}><Icon name="more-vertical" size={18} /></button>
 
             {renderedVisiblePlaylists.map(
               (
