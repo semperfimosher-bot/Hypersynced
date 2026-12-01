@@ -1146,46 +1146,35 @@ const [currentTrackIsPlaying, setCurrentTrackIsPlaying] = useState(
             }
           }).catch(() => {});
           try {
-            const [data, matchingPlaylists] = await Promise.all([
-              searchHypersync(
-                normalizedQuery,
-                "smart",
-                {
-                  signal:
-                    controller.signal,
-                  bypassCache:
-                    quietRefresh,
-                  onRefresh: async (freshData) => {
-                    if (controller.signal.aborted) return;
-                    const matchingPlaylists = await searchAllMatchingPlaylists(normalizedQuery, controller.signal, offlineOwnerKey).catch(() => []);
-                    if (controller.signal.aborted) return;
-                    const mergedPlaylists = mergeMatchingPlaylistResults(freshData, matchingPlaylists);
-                    warmTrackArtwork(freshData?.tracks || [], 24, true)
-                    setResults({
-                      ...EMPTY_RESULTS,
-                      ...(freshData || {}),
-                      counts: {
-                        ...EMPTY_RESULTS.counts,
-                        ...(freshData?.counts || {}),
-                      },
-                      tracks: freshData?.tracks || [],
-                      artists: freshData?.artists || [],
-                      collaborations: freshData?.collaborations || [],
-                      albums: freshData?.albums || [],
-                      people: freshData?.people || [],
-                      playlists: mergedPlaylists,
-                      counts: { ...EMPTY_RESULTS.counts, ...(freshData?.counts ?? {}), playlists: mergedPlaylists.length },
-                    });
-                    setCompletedSearchQuery(normalizedQuery);
-                    setSearchError("");
-                  },
+            const data = await searchHypersync(
+              normalizedQuery,
+              "smart",
+              {
+                signal: controller.signal,
+                bypassCache: quietRefresh,
+                onRefresh: async (freshData) => {
+                  if (controller.signal.aborted) return;
+                  const matchingPlaylists = await searchAllMatchingPlaylists(normalizedQuery, controller.signal, offlineOwnerKey).catch(() => []);
+                  if (controller.signal.aborted) return;
+                  const mergedPlaylists = mergeMatchingPlaylistResults(freshData, matchingPlaylists);
+                  warmTrackArtwork(freshData?.tracks || [], 24, true);
+                  setResults({
+                    ...EMPTY_RESULTS,
+                    ...(freshData || {}),
+                    counts: { ...EMPTY_RESULTS.counts, ...(freshData?.counts ?? {}), playlists: mergedPlaylists.length },
+                    tracks: freshData?.tracks || [],
+                    artists: freshData?.artists || [],
+                    collaborations: freshData?.collaborations || [],
+                    albums: freshData?.albums || [],
+                    people: freshData?.people || [],
+                    playlists: mergedPlaylists,
+                  });
+                  setCompletedSearchQuery(normalizedQuery);
+                  setSearchError("");
                 },
-              ),
-              searchAllMatchingPlaylists(normalizedQuery, controller.signal, offlineOwnerKey),
-            ]);
-            if (controller.signal.aborted) {
-              return;
-            }
+              },
+            );
+            if (controller.signal.aborted) return;
 
             remoteSettled = true;
             if (data?.__searchFallback === true && localFallbackShown) {
@@ -1193,7 +1182,19 @@ const [currentTrackIsPlaying, setCurrentTrackIsPlaying] = useState(
               setSearchError("");
               return;
             }
-            const mergedPlaylists = mergeMatchingPlaylistResults(data, matchingPlaylists);
+            const mergedPlaylists = mergeMatchingPlaylistResults(data, data?.playlists || []);
+            void searchAllMatchingPlaylists(normalizedQuery, controller.signal, offlineOwnerKey).then((matchingPlaylists) => {
+              if (controller.signal.aborted) return;
+              const fullPlaylistResults = mergeMatchingPlaylistResults(data, matchingPlaylists);
+              setResults((current) => {
+                if (current?.query !== normalizedQuery) return current;
+                return {
+                  ...current,
+                  playlists: fullPlaylistResults,
+                  counts: { ...current.counts, playlists: fullPlaylistResults.length },
+                };
+              });
+            }).catch(() => {});
             warmTrackArtwork(data?.tracks || [], 24, true)
             setResults({
               ...EMPTY_RESULTS,
