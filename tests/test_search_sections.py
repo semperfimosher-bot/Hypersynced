@@ -748,20 +748,16 @@ async def test_recent_track_rows_return_full_history_newest_first(
 
     monkeypatch.setattr(
         search_route,
-        "_global_play_counts",
+        "_track_play_statistics",
         AsyncMock(
             return_value={
-                track.id: 1
+                track.id: (
+                    1,
+                    1,
+                    user_history[track.id][1],
+                )
                 for track in tracks
             },
-        ),
-    )
-
-    monkeypatch.setattr(
-        search_route,
-        "_user_history",
-        AsyncMock(
-            return_value=user_history,
         ),
     )
 
@@ -850,21 +846,17 @@ async def test_direct_genre_rows_are_capped_at_500(
 
     monkeypatch.setattr(
         search_route,
-        "_global_play_counts",
+        "_track_play_statistics",
         AsyncMock(
             return_value={
-                track.id: 1
+                track.id: (
+                    1,
+                    0,
+                    None,
+                )
                 for track
                 in country_tracks
             },
-        ),
-    )
-
-    monkeypatch.setattr(
-        search_route,
-        "_user_history",
-        AsyncMock(
-            return_value={},
         ),
     )
 
