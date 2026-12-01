@@ -9623,3 +9623,17 @@ button:disabled {
   .hs-library-page .hs-library-playlist-row .hs-search-playlist-spacer,
   .hs-library-page .hs-library-playlist-row .hs-search-track__download { width: 24px !important; min-width: 24px !important; }
 }
+
+
+/* Album discovery thumbnails are slightly smaller than the standard 40px track and playlist art. */
+.hs-search-page .hs-search-entity-grid > .hs-search-entity-card.hs-library-entity-row .hs-search-track__art,
+.hs-search-page .hs-search-discovery-grid .hs-search-entity-card.hs-library-entity-row .hs-search-track__art {
+  width: 36px !important;
+  height: 36px !important;
+  flex-basis: 36px !important;
+}
+@media (min-width: 980px) {
+  .hs-search-page .hs-search-entity-grid > .hs-search-entity-card.hs-library-entity-row {
+    grid-template-columns: 24px 36px minmax(0, 1fr) 14px !important;
+  }
+}
