@@ -9548,3 +9548,25 @@ button:disabled {
     padding-left: 2px !important;
   }
 }
+
+
+/* Desktop album-filter rows: reserve a real text gutter after the thumbnail. */
+@media (min-width: 980px) {
+  .hs-search-page .hs-search-entity-grid > .hs-search-entity-card.hs-library-entity-row {
+    grid-template-columns: 24px 40px minmax(0, 1fr) 14px !important;
+    column-gap: 12px !important;
+    padding: 6px 10px !important;
+    min-height: 58px !important;
+    height: 58px !important;
+    align-items: center !important;
+    box-sizing: border-box !important;
+  }
+
+  .hs-search-page .hs-search-entity-grid > .hs-search-entity-card.hs-library-entity-row .hs-search-track__copy {
+    min-width: 0 !important;
+    width: 100% !important;
+    padding-left: 4px !important;
+    margin-left: 0 !important;
+    text-align: left !important;
+  }
+}
