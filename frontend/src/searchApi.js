@@ -423,8 +423,10 @@ export function searchHypersync(
         void requestSearchWithinDeadline(url, query, sortMode, options.signal)
           .then((fresh) => {
             if (options.signal?.aborted) return;
-            cacheSearchResult(cacheKey, fresh, Date.now(), persistentKey);
-            options.onRefresh?.(fresh);
+            if (fresh?.__searchFallback !== true) {
+              cacheSearchResult(cacheKey, fresh, Date.now(), persistentKey);
+              options.onRefresh?.(fresh);
+            }
           })
           .catch(() => {});
       }
