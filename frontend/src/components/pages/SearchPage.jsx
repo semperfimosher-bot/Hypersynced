@@ -562,10 +562,11 @@ useEffect(() => {
   onInitialArtistHandled,
 ]);
 
-  const [
-    sortMode,
-    setSortMode,
-  ] = useState("smart");
+  const [sortModes, setSortModes] = useState({
+    tracks: "smart", artists: "smart", albums: "smart",
+    collaborations: "smart", playlists: "smart", people: "smart",
+    openedPlaylist: "smart", generatedPlaylist: "smart",
+  });
 
   const [
     preferenceReady,
@@ -1355,7 +1356,7 @@ const [currentTrackIsPlaying, setCurrentTrackIsPlaying] = useState(
       }));
     }
     for (const key of ["tracks", "artists", "albums", "collaborations", "playlists", "people"]) {
-      if (Array.isArray(result[key])) result[key] = sortResultItems(result[key], sortMode);
+      if (Array.isArray(result[key])) result[key] = sortResultItems(result[key], sortModes[key] ?? "smart");
     }
     result.counts = {
       ...result.counts,
@@ -1367,7 +1368,7 @@ const [currentTrackIsPlaying, setCurrentTrackIsPlaying] = useState(
       playlists: result.playlists.length,
     };
     return result;
-  }, [combinedResults, sortMode, normalizedQuery, recentlyPlayedHistory]);
+  }, [combinedResults, sortModes, normalizedQuery, recentlyPlayedHistory]);
 
 
 
@@ -1392,16 +1393,10 @@ const [currentTrackIsPlaying, setCurrentTrackIsPlaying] = useState(
         ...track,
         last_played_at: historyById.get(String(track?.id ?? ""))?.last_played_at ?? null,
       }));
-      return sortResultItems(filterPlaylistTracks(withHistory, playlistSearchQuery), sortMode);
-    }, [openedPlaylist?.tracks, playlistSearchQuery, sortMode, recentlyPlayedHistory]);
+      return sortResultItems(filterPlaylistTracks(withHistory, playlistSearchQuery), sortModes.openedPlaylist);
+    }, [openedPlaylist?.tracks, playlistSearchQuery, sortModes.openedPlaylist, recentlyPlayedHistory]);
 
-  useEffect(() => {
-    if (!currentTrackId || !["recent", "smart"].includes(sortMode) || !openedPlaylist) return;
-    const tracks = filteredOpenedPlaylistTracks;
-    if (tracks.some((track) => String(track.id) === String(currentTrackId))) {
-      player.reorderQueueFromCollection(tracks, currentTrackId);
-    }
-  }, [filteredOpenedPlaylistTracks, currentTrackId, sortMode, openedPlaylist?.id]);
+  // Sorting an opened playlist changes its display only; playback queue order stays intact.
 
   useEffect(() => {
     setPlaylistSearchQuery(
@@ -1667,17 +1662,13 @@ const [currentTrackIsPlaying, setCurrentTrackIsPlaying] = useState(
   }
 
 
-  function changeSortMode(nextMode) {
-    const selectedTrackId = selectedTrackIndex >= 0
-      ? displayResults.tracks[selectedTrackIndex]?.id
-      : null;
-    const nextSortedTracks = sortResultItems(displayResults.tracks, nextMode);
-    setSelectedTrackIndex(selectedTrackId == null
-      ? -1
-      : nextSortedTracks.findIndex((track) => String(track.id) === String(selectedTrackId)));
-    setSortMode(nextMode);
-    // Sorting is a presentation-only operation. It must not save preferences
-    // remotely or trigger a catalog/search request.
+  function changeSortMode(nextMode, targetKey = "tracks") {
+    if (targetKey === "tracks") {
+      const selectedTrackId = selectedTrackIndex >= 0 ? displayResults.tracks[selectedTrackIndex]?.id : null;
+      const nextSortedTracks = sortResultItems(displayResults.tracks, nextMode);
+      setSelectedTrackIndex(selectedTrackId == null ? -1 : nextSortedTracks.findIndex((track) => String(track.id) === String(selectedTrackId)));
+    }
+    setSortModes((current) => ({ ...current, [targetKey]: nextMode }));
     setPreferenceStatus(currentUser ? "ready" : "guest");
   }
 
@@ -2016,7 +2007,7 @@ async function playSearchCollection(
     const data =
       await searchHypersync(
         normalized,
-        sortMode,
+        sortModes.tracks,
       );
 
     const tracks =
@@ -2415,8 +2406,8 @@ async function downloadOpenedPlaylist() {
     displayResults.artists.length > 0 ? (
 
       <SearchEntityPanel
-        sortTriggerProps={resultsSortMenu.getTriggerProps()}
-        sortButtonProps={resultsSortMenu.getSortButtonProps()}
+        sortTriggerProps={resultsSortMenu.getTriggerProps("artists")}
+        sortButtonProps={resultsSortMenu.getSortButtonProps("artists")}
         eyebrow="ENTITY INDEX"
         title="Artists"
         count={
@@ -2522,7 +2513,7 @@ async function downloadOpenedPlaylist() {
 
   const collaborationPanel = collaborationTracks.length > 0 ? (
     <SearchEntityPanel
-      sortTriggerProps={resultsSortMenu.getTriggerProps()}
+      sortTriggerProps={resultsSortMenu.getTriggerProps("collaborations")}
       eyebrow="RELATION INDEX"
       title="Collaborations"
       count={collaborationTracks.length}
@@ -2559,7 +2550,7 @@ async function downloadOpenedPlaylist() {
     displayResults.albums.length > 0 ? (
 
       <SearchEntityPanel
-        sortTriggerProps={resultsSortMenu.getTriggerProps()}
+        sortTriggerProps={resultsSortMenu.getTriggerProps("albums")}
         eyebrow="RELEASE INDEX"
         title="Albums"
         count={
@@ -3106,7 +3097,7 @@ async function downloadOpenedPlaylist() {
                   ?.length ??
                 0
               )}
-        </strong><button {...resultsSortMenu.getSortButtonProps()} className="hs-sort-menu-dots hs-sort-menu-dots--inline">⋮</button></div>
+        </strong><button {...resultsSortMenu.getSortButtonProps("openedPlaylist")} className="hs-sort-menu-dots hs-sort-menu-dots--inline">⋮</button></div>
 
       </div>
 
@@ -3223,7 +3214,7 @@ async function downloadOpenedPlaylist() {
           </div>
         </div>
       ) : (
-      <div className="hs-search-track-list" {...resultsSortMenu.getTriggerProps()}>
+      <div className="hs-search-track-list" {...resultsSortMenu.getTriggerProps("openedPlaylist")}>
         {filteredOpenedPlaylistTracks.map(
           (
             track,
@@ -3630,9 +3621,9 @@ async function downloadOpenedPlaylist() {
               </div>
 
               {displayResults.tracks.length ? (
-                <div className="hs-search-track-list hs-search-generated-playlist__tracks" {...resultsSortMenu.getTriggerProps()}>
+                <div className="hs-search-track-list hs-search-generated-playlist__tracks" {...resultsSortMenu.getTriggerProps("generatedPlaylist")}>
 
-                  {displayResults.tracks.map(
+                  {sortResultItems(displayResults.tracks, sortModes.generatedPlaylist).map(
                     (
                       track,
                       trackIndex,
@@ -3847,7 +3838,7 @@ async function downloadOpenedPlaylist() {
                     combinedResults.counts
                       .playlists
                   }
-                </strong><button {...resultsSortMenu.getSortButtonProps()} className="hs-sort-menu-dots hs-sort-menu-dots--inline" aria-label="Sort playlists" title="Sort playlists">⋮</button></div>
+                </strong><button {...resultsSortMenu.getSortButtonProps("playlists")} className="hs-sort-menu-dots hs-sort-menu-dots--inline" aria-label="Sort playlists" title="Sort playlists">⋮</button></div>
 
               </div>
 
@@ -4195,7 +4186,7 @@ displayResults.tracks.length > 0 ? (
                       .counts
                       .tracks
                   }
-                </strong><button {...resultsSortMenu.getSortButtonProps()} className="hs-sort-menu-dots hs-sort-menu-dots--inline" aria-label="Sort tracks" title="Sort tracks">⋮</button></div>
+                </strong><button {...resultsSortMenu.getSortButtonProps("tracks")} className="hs-sort-menu-dots hs-sort-menu-dots--inline" aria-label="Sort tracks" title="Sort tracks">⋮</button></div>
 
               </div>
 
@@ -4452,13 +4443,13 @@ displayResults.tracks.length > 0 ? (
 
                 <div className="hs-search-section__count-tools"><strong>
                   {displayResults.counts.people}
-                </strong><button {...resultsSortMenu.getSortButtonProps()} className="hs-sort-menu-dots hs-sort-menu-dots--inline">⋮</button></div>
+                </strong><button {...resultsSortMenu.getSortButtonProps("people")} className="hs-sort-menu-dots hs-sort-menu-dots--inline">⋮</button></div>
 
               </div>
 
 
-              <div className="hs-search-people-list hs-sortable-block" {...resultsSortMenu.getTriggerProps()}>
-                <button {...resultsSortMenu.getSortButtonProps()} className="hs-sort-menu-dots hs-sort-menu-dots--inline">⋮</button>
+              <div className="hs-search-people-list hs-sortable-block" {...resultsSortMenu.getTriggerProps("people")}>
+                <button {...resultsSortMenu.getSortButtonProps("people")} className="hs-sort-menu-dots hs-sort-menu-dots--inline">⋮</button>
 
                 {displayResults.people.map(
                   (person) => {
@@ -4599,7 +4590,7 @@ displayResults.tracks.length > 0 ? (
           resultsSortMenu.menu
         }
         mode={
-          sortMode
+          sortModes[resultsSortMenu.menu?.targetKey ?? "tracks"] ?? "smart"
         }
         onClose={
           resultsSortMenu.closeMenu

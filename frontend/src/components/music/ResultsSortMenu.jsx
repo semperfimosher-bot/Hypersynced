@@ -157,6 +157,7 @@ export default function ResultsSortMenu({
                 onClick={() => {
                   onSelect(
                     option.value,
+                    menu.targetKey ?? "default",
                   );
 
                   onClose();

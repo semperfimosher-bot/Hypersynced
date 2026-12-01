@@ -322,12 +322,16 @@ function LibraryPage({
   const online = useOnlineStatus();
   const offlineMode = !online;
 
-  const [
-    sortMode,
-    setSortMode,
-  ] = useState(
-    "smart",
-  );
+  const [sortModes, setSortModes] = useState({
+    downloadedTracks: "smart",
+    playlists: "smart",
+    collections: "smart",
+    entityTracks: "smart",
+    selectedPlaylistTracks: "smart",
+  });
+  const setSortMode = (nextMode, targetKey = "downloadedTracks") => {
+    setSortModes((current) => ({ ...current, [targetKey]: nextMode }));
+  };
 
   const [
     visibleDownloadedTrackCount,
@@ -783,7 +787,6 @@ const [
     playlistSearchQuery,
     selectedLibraryEntity?.key,
     selectedPlaylist?.id,
-    sortMode,
   ]);
 
   useEffect(() => {
@@ -3099,16 +3102,7 @@ useEffect(() => {
   }
 
 
-  useEffect(() => {
-    if (!activeLibraryEntity || !currentTrackId) return;
-    const onlineNow = typeof navigator === "undefined" || navigator.onLine !== false;
-    const collectionWithHistory = attachRecentlyPlayedHistory(activeLibraryEntity.tracks, recentlyPlayedHistory);
-    const playableCollectionTracks = filterOfflinePlayableTracks(collectionWithHistory, onlineNow, downloadedTrackIds);
-    const sortedCollectionTracks = sortResultItems(playableCollectionTracks, sortMode === "smart" ? "librarySmart" : sortMode);
-    if (sortedCollectionTracks.some((track) => String(track.id) === String(currentTrackId))) {
-      player.reorderQueueFromCollection(sortedCollectionTracks, currentTrackId);
-    }
-  }, [activeLibraryEntity, currentTrackId, sortMode, offlineMode, downloadedTrackIds, recentlyPlayedHistory]);
+  // Sorting a collection changes its visible order only; it does not reorder playback.
 
   function renderLibraryEntityTracks(
     entity,
@@ -3120,13 +3114,13 @@ useEffect(() => {
           ...track,
           last_played_at: historyById.get(String(track?.id ?? ""))?.last_played_at ?? null,
         })),
-        sortMode === "smart" ? "librarySmart" : sortMode,
+        sortModes.entityTracks === "smart" ? "librarySmart" : sortModes.entityTracks,
       );
 
     const renderedTracks = tracks;
 
     return (
-      <div className="hs-search-track-list" {...resultsSortMenu.getTriggerProps()}>
+      <div className="hs-search-track-list" {...resultsSortMenu.getTriggerProps("entityTracks")}>
         {renderedTracks.map(
           (
             track,
@@ -3378,11 +3372,11 @@ useEffect(() => {
       () =>
         sortResultItems(
           attachRecentlyPlayedHistory(downloadedTracks, recentlyPlayedHistory),
-          sortMode,
+          sortModes.downloadedTracks,
         ),
       [
         downloadedTracks,
-        sortMode,
+        sortModes.downloadedTracks,
         recentlyPlayedHistory,
       ],
     );
@@ -3396,7 +3390,7 @@ useEffect(() => {
               libraryTracks,
               allDownloadedTracks,
             )),
-            sortMode,
+            sortModes.downloadedTracks,
           )
         : sortedDownloadedTracks;
 
@@ -3414,13 +3408,13 @@ useEffect(() => {
         sortPinnedPlaylists(
           sortResultItems(
             visiblePlaylists,
-            sortMode,
+            sortModes.playlists,
           ),
           pinnedPlaylistIds,
         ),
       [
         visiblePlaylists,
-        sortMode,
+        sortModes.playlists,
         pinnedPlaylistIds,
       ],
     );
@@ -3435,11 +3429,11 @@ useEffect(() => {
       () =>
         sortResultItems(
           activeLibraryCollection,
-          sortMode,
+          sortModes.collections,
         ),
       [
         activeLibraryCollection,
-        sortMode,
+        sortModes.collections,
       ],
     );
 
@@ -3454,11 +3448,11 @@ useEffect(() => {
       () =>
         sortResultItems(
           attachRecentlyPlayedHistory(selectedPlaylist?.tracks ?? [], recentlyPlayedHistory),
-          sortMode,
+          sortModes.selectedPlaylistTracks,
         ),
       [
         selectedPlaylist?.tracks,
-        sortMode,
+        sortModes.selectedPlaylistTracks,
         recentlyPlayedHistory,
       ],
     );
@@ -3948,7 +3942,7 @@ useEffect(() => {
                   )
                 : selectedPlaylist.tracks.length}
             </strong>
-            <div className="hs-search-section__count-tools"><button {...resultsSortMenu.getSortButtonProps()} className="hs-sort-menu-dots hs-sort-menu-dots--inline">⋮</button></div>
+            <div className="hs-search-section__count-tools"><button {...resultsSortMenu.getSortButtonProps("playlists")} className="hs-sort-menu-dots hs-sort-menu-dots--inline">⋮</button></div>
 
           </div>
 
@@ -4080,7 +4074,7 @@ useEffect(() => {
 
           ) : (
 
-            <div className="hs-search-track-list hs-sortable-block" {...resultsSortMenu.getTriggerProps()}>
+            <div className="hs-search-track-list hs-sortable-block" {...resultsSortMenu.getTriggerProps("playlists")}>
               {renderedSelectedPlaylistTracks.map(
                 (
                   track,
@@ -4419,7 +4413,7 @@ useEffect(() => {
           resultsSortMenu.menu
         }
         mode={
-          sortMode
+          sortModes[resultsSortMenu.menu?.targetKey ?? "downloadedTracks"] ?? "smart"
         }
         onClose={
           resultsSortMenu.closeMenu
@@ -4666,7 +4660,7 @@ useEffect(() => {
 
           <div className="hs-search-section__count-tools"><strong>
             {visibleSongTracks.length}
-          </strong><button {...resultsSortMenu.getSortButtonProps()} className="hs-sort-menu-dots hs-sort-menu-dots--inline">⋮</button></div>
+          </strong><button {...resultsSortMenu.getSortButtonProps("downloadedTracks")} className="hs-sort-menu-dots hs-sort-menu-dots--inline">⋮</button></div>
 
         </div>
 
@@ -4689,7 +4683,7 @@ useEffect(() => {
 
         ) : (
 
-          <div className="hs-search-track-list" {...resultsSortMenu.getTriggerProps()}>
+          <div className="hs-search-track-list" {...resultsSortMenu.getTriggerProps("downloadedTracks")}>
 
             {renderedSongTracks.map(
               (
@@ -4982,7 +4976,7 @@ useEffect(() => {
             {activeLibraryEntity
               ? activeLibraryEntity.track_count
               : activeLibraryCollection.length}
-          </strong><button {...resultsSortMenu.getSortButtonProps()} className="hs-sort-menu-dots hs-sort-menu-dots--inline">⋮</button></div>
+          </strong><button {...resultsSortMenu.getSortButtonProps("collections")} className="hs-sort-menu-dots hs-sort-menu-dots--inline">⋮</button></div>
 
         </div>
 
@@ -5036,7 +5030,7 @@ useEffect(() => {
 
         ) : (
 
-          <div className="hs-search-entity-grid hs-library-entity-grid" {...resultsSortMenu.getTriggerProps()}>
+          <div className="hs-search-entity-grid hs-library-entity-grid" {...resultsSortMenu.getTriggerProps("collections")}>
             {renderedActiveLibraryCollection.map(
               (entity, index) => {
                 const artwork =
@@ -5193,7 +5187,7 @@ useEffect(() => {
 
           <div className="hs-search-section__count-tools"><strong>
             {visiblePlaylists.length}
-          </strong><button {...resultsSortMenu.getSortButtonProps()} className="hs-sort-menu-dots hs-sort-menu-dots--inline" aria-label="Sort playlists" title="Sort playlists">⋮</button></div>
+          </strong><button {...resultsSortMenu.getSortButtonProps("selectedPlaylistTracks")} className="hs-sort-menu-dots hs-sort-menu-dots--inline" aria-label="Sort playlists" title="Sort playlists">⋮</button></div>
 
         </div>
         ) : null}
@@ -5236,7 +5230,7 @@ useEffect(() => {
 
         ) : (
 
-          <div className="hs-search-track-list hs-sortable-block" {...resultsSortMenu.getTriggerProps()}>
+          <div className="hs-search-track-list hs-sortable-block" {...resultsSortMenu.getTriggerProps("selectedPlaylistTracks")}>
             {renderedVisiblePlaylists.map(
               (
                 playlist,
@@ -5694,7 +5688,7 @@ useEffect(() => {
           resultsSortMenu.menu
         }
         mode={
-          sortMode
+          sortModes[resultsSortMenu.menu?.targetKey ?? "downloadedTracks"] ?? "smart"
         }
         onClose={
           resultsSortMenu.closeMenu

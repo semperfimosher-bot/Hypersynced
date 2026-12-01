@@ -101,7 +101,7 @@ export default function useResultsSortMenu() {
 
   const getSortButtonProps =
     useCallback(
-      () => ({
+      (targetKey = "default") => ({
         type: "button",
         className: "hs-sort-menu-dots",
         "aria-label": "Sort this block",
@@ -111,6 +111,7 @@ export default function useResultsSortMenu() {
           event.stopPropagation();
           const rect = event.currentTarget.getBoundingClientRect();
           setMenu({
+            targetKey,
             mode: "desktop",
             x: rect.right - 280,
             y: rect.bottom + 4,
@@ -122,7 +123,7 @@ export default function useResultsSortMenu() {
 
   const getTriggerProps =
     useCallback(
-      () => ({
+      (targetKey = "default") => ({
         onContextMenuCapture:
           (event) => {
             if (
@@ -138,6 +139,7 @@ export default function useResultsSortMenu() {
             clearLongPress();
 
             setMenu({
+              targetKey,
               mode:
                 "desktop",
 
@@ -185,6 +187,7 @@ export default function useResultsSortMenu() {
                     true;
 
                   setMenu({
+                    targetKey,
                     mode:
                       "mobile",
 
