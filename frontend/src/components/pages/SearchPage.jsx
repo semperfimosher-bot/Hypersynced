@@ -4464,7 +4464,7 @@ displayResults.tracks.length > 0 ? (
 
 
               <div className="hs-search-people-list hs-sortable-block" {...resultsSortMenu.getTriggerProps()}>
-                <button {...resultsSortMenu.getSortButtonProps()} style={{ display: "grid", placeItems: "center", width: 24, height: 24, minWidth: 24, minHeight: 24, padding: 0, margin: 0, border: "0", outline: "0", background: "transparent", boxShadow: "none", color: "#75b8d0", fontSize: "22px", fontWeight: 700, lineHeight: "20px", cursor: "pointer" }}>⋮</button>
+                <button {...resultsSortMenu.getSortButtonProps()} className="hs-sort-menu-dots hs-sort-menu-dots--inline">⋮</button>
 
                 {displayResults.people.map(
                   (person) => {
