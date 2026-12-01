@@ -2415,6 +2415,7 @@ async function downloadOpenedPlaylist() {
     displayResults.artists.length > 0 ? (
 
       <SearchEntityPanel
+        {...resultsSortMenu.getTriggerProps()}
         eyebrow="ENTITY INDEX"
         title="Artists"
         count={
@@ -2520,6 +2521,7 @@ async function downloadOpenedPlaylist() {
 
   const collaborationPanel = collaborationTracks.length > 0 ? (
     <SearchEntityPanel
+      {...resultsSortMenu.getTriggerProps()}
       eyebrow="RELATION INDEX"
       title="Collaborations"
       count={collaborationTracks.length}
@@ -2556,6 +2558,7 @@ async function downloadOpenedPlaylist() {
     displayResults.albums.length > 0 ? (
 
       <SearchEntityPanel
+        {...resultsSortMenu.getTriggerProps()}
         eyebrow="RELEASE INDEX"
         title="Albums"
         count={
@@ -4460,7 +4463,7 @@ displayResults.tracks.length > 0 ? (
               </div>
 
 
-              <div className="hs-search-people-list">
+              <div className="hs-search-people-list" {...resultsSortMenu.getTriggerProps()}>
 
                 {displayResults.people.map(
                   (person) => {

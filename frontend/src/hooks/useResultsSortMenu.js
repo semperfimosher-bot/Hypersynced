@@ -22,12 +22,10 @@ function shouldIgnoreTarget(
   return Boolean(
     target.closest(
       [
-        "button",
         "a",
         "input",
         "select",
         "textarea",
-        "[role='button']",
         "[role='menu']",
         "[data-sort-menu-ignore]",
         ".track-action-menu",
