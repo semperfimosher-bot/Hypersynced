@@ -1177,9 +1177,13 @@ const [currentTrackIsPlaying, setCurrentTrackIsPlaying] = useState(
             if (controller.signal.aborted) return;
 
             remoteSettled = true;
-            if (data?.__searchFallback === true && localFallbackShown) {
-              setCompletedSearchQuery(normalizedQuery);
-              setSearchError("");
+            if (data?.__searchFallback === true) {
+              // A request deadline is not evidence that the query has no matches.
+              // Keep existing/local matches; never complete as empty solely on timeout.
+              if (localFallbackShown) {
+                setCompletedSearchQuery(normalizedQuery);
+                setSearchError("");
+              }
               return;
             }
             const mergedPlaylists = mergeMatchingPlaylistResults(data, data?.playlists || []);
