@@ -1125,6 +1125,22 @@ const [currentTrackIsPlaying, setCurrentTrackIsPlaying] = useState(
             return;
           }
 
+          let remoteSettled = false;
+          void getCachedLibraryAsync(offlineOwnerKey).then((cachedLibrary) => {
+            if (controller.signal.aborted || remoteSettled) return;
+            const cachedTracks = Array.isArray(cachedLibrary?.tracks) ? cachedLibrary.tracks : [];
+            const term = normalizedQuery.toLocaleLowerCase();
+            const localMatches = cachedTracks.filter((track) => {
+              const haystack = [track?.title, track?.artist, track?.album, track?.genre]
+                .filter(Boolean).join(" ").toLocaleLowerCase();
+              return haystack.includes(term);
+            }).slice(0, 60).map((track) => ({
+              ...track,
+              match_label: "LOCAL MATCH",
+              matched_field: "local_library",
+            }));
+            if (localMatches.length) setLocalResults(localMatches);
+          }).catch(() => {});
           try {
             const [data, matchingPlaylists] = await Promise.all([
               searchHypersync(
@@ -1167,6 +1183,7 @@ const [currentTrackIsPlaying, setCurrentTrackIsPlaying] = useState(
               return;
             }
 
+            remoteSettled = true;
             const mergedPlaylists = mergeMatchingPlaylistResults(data, matchingPlaylists);
             warmTrackArtwork(data?.tracks || [], 24, true)
             setResults({
@@ -1218,6 +1235,7 @@ const [currentTrackIsPlaying, setCurrentTrackIsPlaying] = useState(
               );
             }
           } catch (error) {
+            remoteSettled = true;
             if (
               error?.name ===
               "AbortError"
