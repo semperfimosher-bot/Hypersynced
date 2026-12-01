@@ -35,7 +35,7 @@ function emptySearchResponse(query, sortMode) {
   const normalized = String(query ?? "").trim();
   return {
     query: normalized, interpreted_query: normalized, intent: "general",
-    sort_mode: sortMode || "smart", processing_ms: SEARCH_REQUEST_DEADLINE_MS,
+    sort_mode: sortMode || "smart", processing_ms: SEARCH_REQUEST_DEADLINE_MS, __searchFallback: true,
     counts: { tracks: 0, artists: 0, collaborations: 0, albums: 0, people: 0, playlists: 0 },
     tracks: [], artists: [], collaborations: [], albums: [], people: [], playlists: [],
   };
@@ -442,15 +442,8 @@ export function searchHypersync(
   ) {
     return requestSearchWithinDeadline(url, query, sortMode, options.signal).then(
       (value) => {
-        if (
-          !options.signal?.aborted
-        ) {
-          cacheSearchResult(
-            cacheKey,
-            value,
-            Date.now(),
-            persistentKey,
-          );
+        if (!options.signal?.aborted && value?.__searchFallback !== true) {
+          cacheSearchResult(cacheKey, value, Date.now(), persistentKey);
         }
 
         return value;
@@ -480,7 +473,7 @@ export function searchHypersync(
           (value) => {
             if (
               !controller.signal.aborted &&
-              value?.processing_ms !== SEARCH_REQUEST_DEADLINE_MS
+              value?.__searchFallback !== true
             ) {
               cacheSearchResult(
                 cacheKey,
