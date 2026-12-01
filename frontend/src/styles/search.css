@@ -9475,3 +9475,27 @@ button:disabled {
     line-height: 1.2 !important;
   }
 }
+
+/* Desktop compact rows: preserve all six JSX columns, including right-side duration and play/chevron. */
+@media (min-width: 980px) {
+  .hs-search-page .hs-search-track-list > .hs-search-track,
+  .hs-search-page .hs-search-track-list > .hs-library-playlist-row {
+    grid-template-columns: 24px 40px minmax(0, 1fr) minmax(96px, auto) 40px 28px !important;
+    min-height: 58px !important;
+    height: 58px !important;
+    padding: 6px 8px !important;
+    gap: 8px !important;
+    align-items: center !important;
+  }
+
+  .hs-search-page .hs-search-track-list > .hs-search-track .hs-search-track__play,
+  .hs-search-page .hs-search-track-list > .hs-library-playlist-row .hs-search-track__play {
+    display: grid !important;
+    width: 26px !important;
+    height: 26px !important;
+    place-items: center !important;
+    justify-self: end !important;
+    opacity: 1 !important;
+    visibility: visible !important;
+  }
+}
