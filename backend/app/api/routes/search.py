@@ -958,88 +958,38 @@ async def _load_track_candidates(
     return []
 
 
-async def _global_play_counts(
-    session: AsyncSession,
-    track_ids: list[UUID],
-) -> dict[UUID, int]:
-    if not track_ids:
-        return {}
-
-    result = await session.execute(
-        select(
-            ListeningEvent.track_id,
-            func.count(
-                ListeningEvent.id,
-            ),
-        )
-        .where(
-            ListeningEvent.track_id.in_(
-                track_ids,
-            )
-        )
-        .group_by(
-            ListeningEvent.track_id,
-        )
-    )
-
-    return {
-        track_id: int(
-            count,
-        )
-        for (
-            track_id,
-            count,
-        ) in result.all()
-    }
-
-
-async def _user_history(
+async def _track_play_statistics(
     session: AsyncSession,
     user: User | None,
     track_ids: list[UUID],
-) -> dict[
-    UUID,
-    tuple[
-        int,
-        datetime | None,
-    ],
-]:
-    if user is None or not track_ids:
+) -> dict[UUID, tuple[int, int, datetime | None]]:
+    if not track_ids:
         return {}
 
+    user_condition = ListeningEvent.user_id == user.id if user is not None else None
+    user_count_expr = (
+        func.sum(case((user_condition, 1), else_=0))
+        if user_condition is not None
+        else literal(0)
+    )
+    user_last_expr = (
+        func.max(case((user_condition, ListeningEvent.listened_at), else_=None))
+        if user_condition is not None
+        else literal(None)
+    )
     result = await session.execute(
         select(
             ListeningEvent.track_id,
-            func.count(
-                ListeningEvent.id,
-            ),
-            func.max(
-                ListeningEvent.listened_at,
-            ),
+            func.count(ListeningEvent.id),
+            user_count_expr,
+            user_last_expr,
         )
-        .where(
-            ListeningEvent.user_id == user.id,
-            ListeningEvent.track_id.in_(
-                track_ids,
-            ),
-        )
-        .group_by(
-            ListeningEvent.track_id,
-        )
+        .where(ListeningEvent.track_id.in_(track_ids))
+        .group_by(ListeningEvent.track_id)
     )
-
     return {
-        track_id: (
-            int(
-                play_count,
-            ),
-            last_played_at,
-        )
-        for (
-            track_id,
-            play_count,
-            last_played_at,
-        ) in result.all()
+        track_id: (int(global_count or 0), int(user_count or 0), last_played_at)
+        for track_id, global_count, user_count, last_played_at in result.all()
     }
 
 
@@ -1204,15 +1154,22 @@ async def _build_track_rows(
 
     track_ids = [track.id for track in candidates]
 
-    global_counts = await _global_play_counts(
-        session,
-        track_ids,
-    )
-
-    user_history = await _user_history(
+    play_statistics = await _track_play_statistics(
         session,
         user,
         track_ids,
+    )
+    global_counts = {
+        track_id: values[0]
+        for track_id, values in play_statistics.items()
+    }
+    user_history = (
+        {
+            track_id: (values[1], values[2])
+            for track_id, values in play_statistics.items()
+        }
+        if user is not None
+        else {}
     )
 
     artist_user_plays: dict[
