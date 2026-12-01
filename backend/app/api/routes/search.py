@@ -954,7 +954,35 @@ async def _load_track_candidates(
             :TRACK_CANDIDATE_LIMIT
         ]
 
-    return []
+    # If semantic/vibe scoring found nothing, still surface the nearest
+    # published catalog entries ranked by textual similarity.
+    from difflib import SequenceMatcher
+
+    nearest_result = await session.execute(
+        select(Track)
+        .where(Track.is_published.is_(True))
+        .order_by(Track.created_at.desc())
+        .limit(SMART_VIBE_CANDIDATE_LIMIT)
+    )
+    nearest_candidates = list(nearest_result.scalars().all())
+    normalized_term = normalize_text(term)
+    def nearest_score(track: Track) -> float:
+        values = [track.title, track.artist, track.album or "", track.genre or ""]
+        return max(
+            (
+                SequenceMatcher(None, normalized_term, normalize_text(value)).ratio()
+                for value in values if value
+            ),
+            default=0.0,
+        )
+    nearest_candidates.sort(
+        key=lambda track: (
+            -nearest_score(track),
+            track.artist.casefold(),
+            track.title.casefold(),
+        )
+    )
+    return nearest_candidates[:TRACK_CANDIDATE_LIMIT]
 
 
 async def _track_play_statistics(
