@@ -22,7 +22,7 @@ export default function SearchEntityPanel({
           <span>{eyebrow}</span>
           <h3>{title}</h3>
         </div>
-        <div className="hs-search-section__count-tools"><strong>{count}</strong><button {...sortButtonProps}><Icon name="more-vertical" size={18} /></button></div>
+        <div className="hs-search-section__count-tools"><strong>{count}</strong><button {...sortButtonProps}><Icon name="more" size={18} /></button></div>
       </div>
       <div className="hs-search-entity-grid hs-sortable-block" {...sortTriggerProps}>
         {children}
