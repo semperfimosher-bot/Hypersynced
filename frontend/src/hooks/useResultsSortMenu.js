@@ -102,7 +102,7 @@ export default function useResultsSortMenu() {
   const getTriggerProps =
     useCallback(
       () => ({
-        onContextMenu:
+        onContextMenuCapture:
           (event) => {
             if (
               shouldIgnoreTarget(
@@ -129,7 +129,7 @@ export default function useResultsSortMenu() {
           },
 
 
-        onPointerDown:
+        onPointerDownCapture:
           (event) => {
             if (
               event.pointerType !==
@@ -187,7 +187,7 @@ export default function useResultsSortMenu() {
           },
 
 
-        onPointerMove:
+        onPointerMoveCapture:
           (event) => {
             const pointer =
               pointerRef.current;
@@ -217,10 +217,10 @@ export default function useResultsSortMenu() {
           },
 
 
-        onPointerUp:
+        onPointerUpCapture:
           clearLongPress,
 
-        onPointerCancel:
+        onPointerCancelCapture:
           clearLongPress,
 
 
