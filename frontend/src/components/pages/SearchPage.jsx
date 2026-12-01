@@ -4130,11 +4130,7 @@ async function downloadOpenedPlaylist() {
                         </span>
 
 
-                        <span className="hs-search-track__duration">
-                          {
-                            playlist.track_count
-                          }
-                        </span>
+                        <span className="hs-search-track__duration hs-playlist-track-count-tools">{playlist.track_count}<button type="button" className="hs-sort-menu-dots hs-sort-menu-dots--inline" aria-label="Sort playlist tracks" title="Sort playlist tracks" {...resultsSortMenu.getSortButtonProps()} onClick={(event) => { event.stopPropagation(); resultsSortMenu.getSortButtonProps().onClick(event); }}>⋮</button></span>
 
 
                         <span className="hs-search-track__play">
