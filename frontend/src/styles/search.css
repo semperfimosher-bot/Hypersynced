@@ -1797,8 +1797,7 @@ button.is-active strong {
 .hs-search-message strong {
   color: #a9c6d0;
 
-  font:
-    700 6px
+  font:    700 6px
     "JetBrains Mono",
     monospace;
 
@@ -3597,7 +3596,6 @@ button.is-active strong {
   /* ----------------------------------------------------------
      Mobile press feedback
      ---------------------------------------------------------- */
-
   .hs-search-track,
   .hs-search-entity-card,
   .hs-search-person,
@@ -5397,7 +5395,6 @@ button.is-active strong {
     grid-template-columns:
       1fr;
   }
-
   .hs-library-entity-card {
     grid-template-columns:
       46px
@@ -7198,7 +7195,6 @@ button:disabled {
   color:
     rgba(95, 127, 141, 0.72);
 }
-
 .admin-bot-search
 .secondary-admin-button {
   width: auto;
@@ -8997,8 +8993,7 @@ button:disabled {
 .hs-search-discovery__tile:hover .hs-search-discovery__tile-sparkles, .hs-search-discovery__tile:focus-visible .hs-search-discovery__tile-sparkles { opacity: 1; transform: scale(1) rotate(0); }
 @media (prefers-reduced-motion: reduce) { .hs-search-discovery__tile-sparkles { transition: none; } }
 
-/* Search entity rows share the Library song/playlist row geometry. */
-.hs-search-entity-card.hs-library-entity-row{grid-template-columns:28px 46px minmax(0,1fr) 18px;min-height:64px;padding:8px 11px;gap:10px;border-radius:0;background:var(--hs-surface);box-sizing:border-box}
+/* Search entity rows share the Library song/playlist row geometry. */.hs-search-entity-card.hs-library-entity-row{grid-template-columns:28px 46px minmax(0,1fr) 18px;min-height:64px;padding:8px 11px;gap:10px;border-radius:0;background:var(--hs-surface);box-sizing:border-box}
 .hs-search-entity-card.hs-library-entity-row .hs-search-track__art{width:46px;height:46px}
 .hs-search-entity-card.hs-library-entity-row .hs-search-track__copy{display:grid;min-width:0;gap:3px}
 .hs-search-entity-card.hs-library-entity-row .hs-search-track__copy strong,.hs-search-entity-card.hs-library-entity-row .hs-search-track__copy small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -9625,15 +9620,21 @@ button:disabled {
 }
 
 
-/* Album discovery thumbnails are slightly smaller than the standard 40px track and playlist art. */
+/* Album filter artwork: deliberately smaller than track art to keep the album list compact. */
 .hs-search-page .hs-search-entity-grid > .hs-search-entity-card.hs-library-entity-row .hs-search-track__art,
 .hs-search-page .hs-search-discovery-grid .hs-search-entity-card.hs-library-entity-row .hs-search-track__art {
-  width: 36px !important;
-  height: 36px !important;
-  flex-basis: 36px !important;
+  width: 28px !important;
+  height: 28px !important;
+  flex-basis: 28px !important;
 }
 @media (min-width: 980px) {
   .hs-search-page .hs-search-entity-grid > .hs-search-entity-card.hs-library-entity-row {
-    grid-template-columns: 24px 36px minmax(0, 1fr) 14px !important;
+    grid-template-columns: 24px 28px minmax(0, 1fr) 14px !important;
+  }
+}
+@media (max-width: 979px) {
+  .hs-search-page .hs-search-entity-grid > .hs-search-entity-card.hs-library-entity-row {
+    grid-template-columns: 24px 30px minmax(0, 1fr) 14px !important;
+    column-gap: 10px !important;
   }
 }
