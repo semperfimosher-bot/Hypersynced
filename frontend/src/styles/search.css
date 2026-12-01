@@ -9351,4 +9351,8 @@ button:disabled {
   cursor: pointer;
 }
 .hs-sort-menu-dots:hover { background: #004573; color: #d9f8ff; }
-.hs-sortable-block { padding-top: 38px; }
+/* Sort controls are placed beside each block's count; no extra top padding. */
+.hs-search-section__count-tools { display: inline-flex; align-items: center; gap: 5px; }
+.hs-search-section__count-tools .hs-sort-menu-dots { position: static; width: 24px; height: 24px; border: 0; background: transparent; padding: 0; color: #75b8d0; }
+.hs-search-section__count-tools .hs-sort-menu-dots:hover { background: #004573; border-radius: 5px; color: #d9f8ff; }
+.hs-sortable-block { padding-top: 0; }
