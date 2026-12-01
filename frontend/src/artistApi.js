@@ -1,6 +1,10 @@
 import {
   apiRequest,
 } from "./api/client.js";
+import {
+  getCachedArtistProfileAsync,
+  setCachedArtistProfileAsync,
+} from "./libraryCache.js";
 
 const artistProfileCache = new Map();
 const artistProfileFetchedAt = new Map();
@@ -56,12 +60,40 @@ function cacheArtistProfile(profile, owner = "guest") {
   }
   return profile;
 }
+const artistProfileRequests = new Map();
+async function fetchAndCacheArtistProfile(artistName, owner, key) {
+  if (artistProfileRequests.has(key)) return artistProfileRequests.get(key);
+  const request = apiRequest("/artists/" + encodeURIComponent(artistName))
+    .then(async (profile) => {
+      cacheArtistProfile(profile, owner);
+      await setCachedArtistProfileAsync(owner, artistName, profile).catch(() => {});
+      if (typeof window !== "undefined") {
+        window.dispatchEvent(new CustomEvent("hypersynced:artist-profile-updated", { detail: { owner, profile } }));
+      }
+      return profile;
+    })
+    .finally(() => artistProfileRequests.delete(key));
+  artistProfileRequests.set(key, request);
+  return request;
+}
 export async function getArtistProfile(artistName, owner = "guest") {
   const key = artistProfileCacheKey(artistName, owner);
-  const cached = artistProfileCache.get(key);
+  const cached = artistProfileCache.get(key) ?? readPersistedArtist(owner, artistName);
   const fetchedAt = artistProfileFetchedAt.get(key) || 0;
-  if (cached && Date.now() - fetchedAt < ARTIST_PROFILE_REFRESH_INTERVAL_MS) return cached;
-  return cacheArtistProfile(await apiRequest("/artists/" + encodeURIComponent(artistName)), owner);
+  if (cached) {
+    cacheArtistProfile(cached, owner);
+    if (Date.now() - fetchedAt >= ARTIST_PROFILE_REFRESH_INTERVAL_MS) {
+      void fetchAndCacheArtistProfile(artistName, owner, key).catch(() => {});
+    }
+    return cached;
+  }
+  const persisted = await getCachedArtistProfileAsync(owner, artistName).catch(() => null);
+  if (persisted) {
+    cacheArtistProfile(persisted, owner);
+    void fetchAndCacheArtistProfile(artistName, owner, key).catch(() => {});
+    return persisted;
+  }
+  return fetchAndCacheArtistProfile(artistName, owner, key);
 }
 export async function followArtist(artistName, owner = "guest") {
   return cacheArtistProfile(await apiRequest("/artists/" + encodeURIComponent(artistName) + "/follow", { method: "POST" }), owner);

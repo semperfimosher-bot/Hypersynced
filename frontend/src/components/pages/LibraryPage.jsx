@@ -16,6 +16,8 @@ import {
 
 import {
   warmPlaylistArtwork,
+  warmTrackArtwork,
+  warmArtworkUrls,
 } from "../../artworkWarmCache.js";
 
 import * as player from
@@ -3030,6 +3032,29 @@ useEffect(() => {
         .sort((left, right) => left.name.localeCompare(right.name, undefined, { sensitivity: "base", numeric: true }));
     }, [libraryEntityTracks, followedArtists, artistCatalogProfiles]);
 
+
+  // Cache song and artist artwork as the cached Library snapshot hydrates.
+  useEffect(() => {
+    warmTrackArtwork(libraryTracks, 48, true);
+  }, [libraryTracks]);
+
+  useEffect(() => {
+    warmArtworkUrls(libraryArtists.map((artist) => artist.artwork_url), 48, true);
+  }, [libraryArtists]);
+
+  useEffect(() => {
+    const ownerScope = String(followedArtistsCacheOwner ?? "guest");
+    const handleArtistProfileUpdated = (event) => {
+      if (String(event?.detail?.owner ?? "guest") !== ownerScope) return;
+      const profile = event?.detail?.profile;
+      const name = String(profile?.name ?? "").trim();
+      if (!name) return;
+      const key = name.normalize("NFKC").toLocaleLowerCase().trim();
+      setArtistCatalogProfiles((current) => ({ ...current, [key]: profile }));
+    };
+    window.addEventListener("hypersynced:artist-profile-updated", handleArtistProfileUpdated);
+    return () => window.removeEventListener("hypersynced:artist-profile-updated", handleArtistProfileUpdated);
+  }, [followedArtistsCacheOwner]);
 
   const libraryAlbums =
     useMemo(

@@ -191,6 +191,17 @@ export function setCachedLibrary(userKey, library) {
   libraryByOwner.set(ownerKey(userKey), snapshot);
   return writeRecord(userKey, "library", "root", snapshot);
 }
+export async function getCachedArtistProfileAsync(userKey, artistName) {
+  const normalized = String(artistName ?? "").trim().toLocaleLowerCase();
+  if (!normalized) return null;
+  return readRecord(userKey, "artist-profile", normalized);
+}
+export function setCachedArtistProfileAsync(userKey, artistName, profile) {
+  const normalized = String(artistName ?? "").trim().toLocaleLowerCase();
+  if (!normalized || !profile || typeof profile !== "object") return Promise.resolve(false);
+  return writeRecord(userKey, "artist-profile", normalized, profile);
+}
+
 export function applySavedPlaylistMembership(userKey, playlist, saved) {
   if (!playlist?.id) return null;
   const current = getCachedLibrary(userKey) ?? {
