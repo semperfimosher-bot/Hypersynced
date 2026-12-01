@@ -1183,18 +1183,7 @@ const [currentTrackIsPlaying, setCurrentTrackIsPlaying] = useState(
               return;
             }
             const mergedPlaylists = mergeMatchingPlaylistResults(data, data?.playlists || []);
-            void searchAllMatchingPlaylists(normalizedQuery, controller.signal, offlineOwnerKey).then((matchingPlaylists) => {
-              if (controller.signal.aborted) return;
-              const fullPlaylistResults = mergeMatchingPlaylistResults(data, matchingPlaylists);
-              setResults((current) => {
-                if (current?.query !== normalizedQuery) return current;
-                return {
-                  ...current,
-                  playlists: fullPlaylistResults,
-                  counts: { ...current.counts, playlists: fullPlaylistResults.length },
-                };
-              });
-            }).catch(() => {});
+
             warmTrackArtwork(data?.tracks || [], 24, true)
             setResults({
               ...EMPTY_RESULTS,
@@ -1224,6 +1213,19 @@ const [currentTrackIsPlaying, setCurrentTrackIsPlaying] = useState(
               playlists:
                 mergedPlaylists,
             });
+
+            void searchAllMatchingPlaylists(normalizedQuery, controller.signal, offlineOwnerKey).then((matchingPlaylists) => {
+              if (controller.signal.aborted) return;
+              const fullPlaylistResults = mergeMatchingPlaylistResults(data, matchingPlaylists);
+              setResults((current) => {
+                if (current?.query !== normalizedQuery) return current;
+                return {
+                  ...current,
+                  playlists: fullPlaylistResults,
+                  counts: { ...current.counts, playlists: fullPlaylistResults.length },
+                };
+              });
+            }).catch(() => {});
 
             if (!quietRefresh) {
               setSelectedTrackIndex(
