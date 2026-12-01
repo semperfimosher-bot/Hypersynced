@@ -479,7 +479,8 @@ export function searchHypersync(
         .then(
           (value) => {
             if (
-              !controller.signal.aborted
+              !controller.signal.aborted &&
+              value?.processing_ms !== SEARCH_REQUEST_DEADLINE_MS
             ) {
               cacheSearchResult(
                 cacheKey,
