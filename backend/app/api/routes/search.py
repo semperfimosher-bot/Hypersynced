@@ -1133,6 +1133,32 @@ def _match_for_track(
             field="genre",
         )
 
+    if parsed.term and direct_match.score <= 0:
+        from difflib import SequenceMatcher
+
+        normalized_query = normalize_text(parsed.term)
+        fuzzy_fields = (
+            ("title", track.title, 60),
+            ("artist", primary_artist, 40),
+            ("album", track.album or "", 20),
+            ("genre", getattr(track, "genre", None) or "", 10),
+        )
+        closest = max(
+            (
+                SequenceMatcher(None, normalized_query, normalize_text(value)).ratio() * 100 + bonus,
+                field,
+            )
+            for field, value, bonus in fuzzy_fields
+            if value
+        , default=(0.0, ""))
+        if closest[0] > 0:
+            return MatchResult(
+                score=int(closest[0]),
+                tier=1,
+                label="CLOSE MATCH",
+                field=closest[1],
+            )
+
     return direct_match
 
 
