@@ -9620,39 +9620,39 @@ button:disabled {
 }
 
 
-/* Album filter: shrink the actual image inside its thumbnail holder, not only the holder. */
+/* Album filter artwork matches playlist-row artwork sizing (40px square). */
 .hs-search-page .hs-search-entity-grid > .hs-search-entity-card.hs-library-entity-row .hs-search-entity-card__art,
 .hs-search-page .hs-search-discovery-grid .hs-search-entity-card.hs-library-entity-row .hs-search-entity-card__art {
-  width: 28px !important;
-  height: 28px !important;
-  flex-basis: 28px !important;
+  width: 40px !important;
+  height: 40px !important;
+  flex-basis: 40px !important;
   display: grid !important;
   place-items: center !important;
   overflow: hidden !important;
 }
 .hs-search-page .hs-search-entity-grid > .hs-search-entity-card.hs-library-entity-row .hs-search-entity-card__art img,
 .hs-search-page .hs-search-discovery-grid .hs-search-entity-card.hs-library-entity-row .hs-search-entity-card__art img {
-  width: 21px !important;
-  height: 21px !important;
-  max-width: 21px !important;
-  max-height: 21px !important;
+  width: 40px !important;
+  height: 40px !important;
+  max-width: 40px !important;
+  max-height: 40px !important;
   object-fit: cover !important;
   transform: none !important;
-  border-radius: 3px !important;
+  border-radius: 4px !important;
 }
 .hs-search-page .hs-search-entity-grid > .hs-search-entity-card.hs-library-entity-row .hs-search-entity-card__art svg,
 .hs-search-page .hs-search-discovery-grid .hs-search-entity-card.hs-library-entity-row .hs-search-entity-card__art svg {
-  width: 21px !important;
-  height: 21px !important;
+  width: 40px !important;
+  height: 40px !important;
 }
 @media (min-width: 980px) {
   .hs-search-page .hs-search-entity-grid > .hs-search-entity-card.hs-library-entity-row {
-    grid-template-columns: 24px 28px minmax(0, 1fr) 14px !important;
+    grid-template-columns: 24px 40px minmax(0, 1fr) 14px !important;
   }
 }
 @media (max-width: 979px) {
   .hs-search-page .hs-search-entity-grid > .hs-search-entity-card.hs-library-entity-row {
-    grid-template-columns: 24px 30px minmax(0, 1fr) 14px !important;
+    grid-template-columns: 24px 40px minmax(0, 1fr) 14px !important;
     column-gap: 10px !important;
   }
 }
