@@ -9376,3 +9376,21 @@ button:disabled {
 .hs-search-section__count-tools .hs-sort-menu-dots--inline { font-size: 18px !important; line-height: 18px !important; }
 /* Use the same tiny playlist track-total typography for every block header count. */
 .hs-search-section__count-tools > strong { font: 500 7px "JetBrains Mono", monospace !important; line-height: 1 !important; opacity: 1; }
+
+
+/* Desktop Search: discovery panels stack as full-width row sections; nudge Albums label 1/8 inch right. */
+@media (min-width: 980px) {
+  .hs-search-discovery-grid {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+
+  .hs-search-discovery-grid > .hs-search-discovery-panel {
+    grid-column: 1 / -1;
+    width: 100%;
+  }
+
+  .hs-search-filterbar button[data-filter="albums"] > span {
+    position: relative;
+    left: 12px;
+  }
+}
