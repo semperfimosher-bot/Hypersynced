@@ -2560,11 +2560,12 @@ async function downloadOpenedPlaylist() {
     ) : null;
 
 
-  const collaborationTracks = displayResults.tracks.filter(isCollaborativeTrack);
+  const collaborationTracks = sortResultItems(displayResults.tracks.filter(isCollaborativeTrack), sortModes.collaborations ?? "smart");
 
   const collaborationPanel = collaborationTracks.length > 0 ? (
     <SearchEntityPanel
       sortTriggerProps={resultsSortMenu.getTriggerProps("collaborations")}
+      sortButtonProps={resultsSortMenu.getSortButtonProps("collaborations")}
       eyebrow="RELATION INDEX"
       title="Collaborations"
       count={collaborationTracks.length}
@@ -2602,6 +2603,7 @@ async function downloadOpenedPlaylist() {
 
       <SearchEntityPanel
         sortTriggerProps={resultsSortMenu.getTriggerProps("albums")}
+        sortButtonProps={resultsSortMenu.getSortButtonProps("albums")}
         eyebrow="RELEASE INDEX"
         title="Albums"
         count={
