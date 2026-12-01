@@ -9394,3 +9394,43 @@ button:disabled {
     left: 12px;
   }
 }
+
+/* Search row alignment polish: centered Albums filter label and shared artwork/text rhythm. */
+@media (min-width: 980px) {
+  .hs-search-filterbar button[data-filter="albums"] {
+    position: relative;
+    min-width: 114px;
+  }
+  .hs-search-filterbar button[data-filter="albums"] > span {
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    white-space: nowrap;
+  }
+  .hs-search-filterbar button[data-filter="albums"] > strong {
+    position: absolute;
+    right: 14px;
+  }
+}
+
+/* Discovery entity rows use the same artwork scale as Track/Playlist rows. */
+.hs-search-discovery-grid .hs-search-entity-card.hs-library-entity-row,
+.hs-search-discovery-grid .hs-collaboration-song-row {
+  grid-template-columns: 24px 44px minmax(0, 1fr) 14px !important;
+  gap: 8px !important;
+  padding-inline: 8px !important;
+}
+.hs-search-discovery-grid .hs-search-entity-card__art,
+.hs-search-discovery-grid .hs-collaboration-song-row .hs-search-track__art {
+  width: 44px !important;
+  height: 44px !important;
+  flex-basis: 44px !important;
+}
+
+/* Slightly reduce the leading gutter before Track and Playlist artwork. */
+.hs-search-page .hs-search-track-list > .hs-search-track,
+.hs-search-page .hs-search-track-list > .hs-library-playlist-row,
+.hs-library-page .hs-search-track-list > .hs-search-track,
+.hs-library-page .hs-search-track-list > .hs-library-playlist-row {
+  padding-left: 8px !important;
+}
