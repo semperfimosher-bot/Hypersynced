@@ -32,6 +32,69 @@ from backend.app.services.generated_playlists import (
 from scripts.verification.postgres_database import create_postgres_test_engine
 
 
+
+
+@pytest.mark.asyncio
+async def test_artist_playlist_is_created_for_one_track_and_updates_for_saved_users() -> None:
+    run_id = uuid4().hex[:8]
+    artist = f"Single Track Artist {run_id}"
+    session_factory = get_session_factory()
+
+    async with session_factory() as session:
+        user = User(
+            id=uuid4(),
+            username=f"single-{run_id}",
+            username_normalized=f"single-{run_id}",
+            email=f"single-{run_id}@example.com",
+            password_hash="test-password-hash",
+            account_type="registered",
+            is_active=True,
+        )
+        first = Track(
+            id=uuid4(),
+            title="Only Song So Far",
+            artist=artist,
+            album="Single",
+            b2_object_key=f"audio/{run_id}-single-1.mp3",
+            mime_type="audio/mpeg",
+            file_size=1000,
+            duration_seconds=180,
+            is_published=True,
+        )
+        session.add_all([user, first])
+        await session.commit()
+
+        playlist = await ensure_artist_playlist(session, artist)
+        assert playlist is not None
+        playlist_id = playlist.id
+        session.add(SavedPlaylist(user_id=user.id, playlist_id=playlist_id))
+        await session.commit()
+
+        session.add(Track(
+            id=uuid4(),
+            title="New Song Added Later",
+            artist=artist,
+            album="Later Release",
+            b2_object_key=f"audio/{run_id}-single-2.mp3",
+            mime_type="audio/mpeg",
+            file_size=1000,
+            duration_seconds=180,
+            is_published=True,
+        ))
+        await session.commit()
+
+        updated_playlist = await ensure_artist_playlist(session, artist)
+        assert updated_playlist is not None
+        assert updated_playlist.id == playlist_id
+        count = await session.scalar(
+            select(func.count(PlaylistTrack.id)).where(
+                PlaylistTrack.playlist_id == playlist_id,
+            )
+        )
+        assert count == 2
+        assert await session.get(SavedPlaylist, (user.id, playlist_id)) is not None
+
+
 @pytest.mark.asyncio
 async def test_saved_generated_playlist_refreshes_in_place_for_new_music() -> None:
     run_id = uuid4().hex[:8]
