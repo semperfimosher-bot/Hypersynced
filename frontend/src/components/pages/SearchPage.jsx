@@ -3090,7 +3090,7 @@ async function downloadOpenedPlaylist() {
           </h3>
         </div>
 
-        <strong>
+        <div className="hs-search-section__count-tools"><strong>
           {playlistSearchQuery.trim()
             ? (
                 filteredOpenedPlaylistTracks.length +
@@ -3106,7 +3106,7 @@ async function downloadOpenedPlaylist() {
                   ?.length ??
                 0
               )}
-        </strong>
+        </strong><button {...resultsSortMenu.getSortButtonProps()} className="hs-sort-menu-dots hs-sort-menu-dots--inline">⋮</button></div>
 
       </div>
 
@@ -3223,9 +3223,7 @@ async function downloadOpenedPlaylist() {
           </div>
         </div>
       ) : (
-      <div className="hs-search-track-list hs-sortable-block" {...resultsSortMenu.getTriggerProps()}>
-        <button {...resultsSortMenu.getSortButtonProps()} style={{ display: "grid", placeItems: "center", width: 24, height: 24, minWidth: 24, minHeight: 24, padding: 0, margin: 0, border: "0", outline: "0", background: "transparent", boxShadow: "none", color: "#75b8d0", fontSize: "22px", fontWeight: 700, lineHeight: "20px", cursor: "pointer" }}>⋮</button>
-
+      <div className="hs-search-track-list" {...resultsSortMenu.getTriggerProps()}>
         {filteredOpenedPlaylistTracks.map(
           (
             track,
@@ -4458,9 +4456,9 @@ displayResults.tracks.length > 0 ? (
                   </h3>
                 </div>
 
-                <strong>
+                <div className="hs-search-section__count-tools"><strong>
                   {displayResults.counts.people}
-                </strong>
+                </strong><button {...resultsSortMenu.getSortButtonProps()} className="hs-sort-menu-dots hs-sort-menu-dots--inline">⋮</button></div>
 
               </div>
 
