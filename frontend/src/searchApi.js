@@ -470,7 +470,8 @@ export function searchHypersync(
       promise: null,
     };
 
-    entry.promise =\n      requestSearchWithinDeadline(url, query, sortMode, controller.signal)
+    entry.promise =
+      requestSearchWithinDeadline(url, query, sortMode, controller.signal)
         .then(
           (value) => {
             if (
