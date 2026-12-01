@@ -9365,3 +9365,8 @@ button:disabled {
 /* Playlist-row sort dots beside the total track count */
 .hs-playlist-track-count-tools { display:inline-flex !important; align-items:center; justify-content:center; gap:7px; }
 .hs-playlist-track-count-tools .hs-sort-menu-dots--inline { position:static !important; transform:none !important; align-self:center; }
+
+/* Keep playlist row dot controls plain (no square) and centered beside counts */
+.hs-playlist-track-count-tools { display:inline-flex !important; align-items:center; justify-content:center; gap:7px; }
+.hs-playlist-track-count-tools button { border:0 !important; outline:0 !important; border-radius:0 !important; background:transparent !important; box-shadow:none !important; }
+.hs-playlist-track-count-tools button:hover { background:transparent !important; }
