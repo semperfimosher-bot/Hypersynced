@@ -9372,5 +9372,5 @@ button:disabled {
 .hs-playlist-track-count-tools button:hover { background:transparent !important; }
 
 /* Playlist counts are compact; sorting is controlled once from the section header. */
-.hs-playlist-track-count { font-size: 9px !important; line-height: 1 !important; opacity: .78; }
+.hs-playlist-track-count { font: 500 7px "JetBrains Mono", monospace !important; line-height: 1 !important; opacity: 1; }
 .hs-search-section__count-tools .hs-sort-menu-dots--inline { font-size: 18px !important; line-height: 18px !important; }
