@@ -9620,12 +9620,30 @@ button:disabled {
 }
 
 
-/* Album filter artwork: deliberately smaller than track art to keep the album list compact. */
-.hs-search-page .hs-search-entity-grid > .hs-search-entity-card.hs-library-entity-row .hs-search-track__art,
-.hs-search-page .hs-search-discovery-grid .hs-search-entity-card.hs-library-entity-row .hs-search-track__art {
+/* Album filter: shrink the actual image inside its thumbnail holder, not only the holder. */
+.hs-search-page .hs-search-entity-grid > .hs-search-entity-card.hs-library-entity-row .hs-search-entity-card__art,
+.hs-search-page .hs-search-discovery-grid .hs-search-entity-card.hs-library-entity-row .hs-search-entity-card__art {
   width: 28px !important;
   height: 28px !important;
   flex-basis: 28px !important;
+  display: grid !important;
+  place-items: center !important;
+  overflow: hidden !important;
+}
+.hs-search-page .hs-search-entity-grid > .hs-search-entity-card.hs-library-entity-row .hs-search-entity-card__art img,
+.hs-search-page .hs-search-discovery-grid .hs-search-entity-card.hs-library-entity-row .hs-search-entity-card__art img {
+  width: 21px !important;
+  height: 21px !important;
+  max-width: 21px !important;
+  max-height: 21px !important;
+  object-fit: cover !important;
+  transform: none !important;
+  border-radius: 3px !important;
+}
+.hs-search-page .hs-search-entity-grid > .hs-search-entity-card.hs-library-entity-row .hs-search-entity-card__art svg,
+.hs-search-page .hs-search-discovery-grid .hs-search-entity-card.hs-library-entity-row .hs-search-entity-card__art svg {
+  width: 21px !important;
+  height: 21px !important;
 }
 @media (min-width: 980px) {
   .hs-search-page .hs-search-entity-grid > .hs-search-entity-card.hs-library-entity-row {
