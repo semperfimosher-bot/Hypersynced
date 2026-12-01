@@ -9520,3 +9520,31 @@ button:disabled {
     justify-self: end !important;
   }
 }
+
+/* Desktop Albums filter: compact button width with a true centered label. */
+@media (min-width: 980px) {
+  .hs-search-filterbar button[data-filter="albums"] {
+    width: 112px !important;
+    min-width: 112px !important;
+    padding-inline: 8px !important;
+    box-sizing: border-box !important;
+  }
+  .hs-search-filterbar button[data-filter="albums"] > span {
+    left: 50% !important;
+    transform: translateX(-50%) !important;
+  }
+  .hs-search-filterbar button[data-filter="albums"] > strong {
+    right: 8px !important;
+  }
+
+  /* Album list rows: add a deliberate breathing gap after the thumbnail. */
+  .hs-search-page .hs-search-discovery-grid .hs-search-entity-card.hs-library-entity-row {
+    grid-template-columns: 20px 40px minmax(0, 1fr) 14px !important;
+    column-gap: 12px !important;
+    padding-inline: 10px !important;
+  }
+  .hs-search-page .hs-search-discovery-grid .hs-search-entity-card .hs-search-track__copy,
+  .hs-search-page .hs-search-discovery-grid .hs-search-entity-card > span:nth-child(3) {
+    padding-left: 2px !important;
+  }
+}
