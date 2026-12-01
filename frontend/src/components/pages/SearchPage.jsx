@@ -178,10 +178,10 @@ function ArtistCreditLinks({ credit, onOpenArtist }) {
 // all matching public playlists plus the current user's private playlists.
 const searchPlaylistResultsCache = new Map();
 const SEARCH_PLAYLIST_RESULTS_TTL_MS = 45 * 1000;
-async function searchAllMatchingPlaylists(query, signal) {
+async function searchAllMatchingPlaylists(query, signal, ownerScope = "guest") {
   const normalized = String(query ?? "").trim();
   if (!normalized) return [];
-  const cacheKey = normalized.toLocaleLowerCase();
+  const cacheKey = `${String(ownerScope ?? "guest")}::${normalized.toLocaleLowerCase()}`;
   const cached = searchPlaylistResultsCache.get(cacheKey);
   if (cached && Date.now() - cached.savedAt < SEARCH_PLAYLIST_RESULTS_TTL_MS) {
     return cached.items;
@@ -1128,7 +1128,7 @@ const [currentTrackIsPlaying, setCurrentTrackIsPlaying] = useState(
                     quietRefresh,
                   onRefresh: async (freshData) => {
                     if (controller.signal.aborted) return;
-                    const matchingPlaylists = await searchAllMatchingPlaylists(normalizedQuery, controller.signal).catch(() => []);
+                    const matchingPlaylists = await searchAllMatchingPlaylists(normalizedQuery, controller.signal, offlineOwnerKey).catch(() => []);
                     if (controller.signal.aborted) return;
                     const mergedPlaylists = mergeMatchingPlaylistResults(freshData, matchingPlaylists);
                     warmTrackArtwork(freshData?.tracks || [], 24, true)
@@ -1152,7 +1152,7 @@ const [currentTrackIsPlaying, setCurrentTrackIsPlaying] = useState(
                   },
                 },
               ),
-              searchAllMatchingPlaylists(normalizedQuery, controller.signal),
+              searchAllMatchingPlaylists(normalizedQuery, controller.signal, offlineOwnerKey),
             ]);
             if (controller.signal.aborted) {
               return;
