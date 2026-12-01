@@ -1167,6 +1167,8 @@ async def search_public_playlists(
         default="",
         max_length=120,
     ),
+    limit: int = Query(default=100, ge=1, le=100),
+    offset: int = Query(default=0, ge=0),
 ) -> list[PlaylistSummaryResponse]:
     term = q.strip()
 
@@ -1184,7 +1186,10 @@ async def search_public_playlists(
             User.id == Playlist.owner_id,
         )
         .where(
-            Playlist.visibility == "public",
+            or_(
+                Playlist.visibility == "public",
+                Playlist.owner_id == (viewer.id if viewer is not None else None),
+            ),
             or_(
                 Playlist.title.ilike(
                     pattern,
@@ -1200,9 +1205,8 @@ async def search_public_playlists(
         .order_by(
             Playlist.updated_at.desc(),
         )
-        .limit(
-            30,
-        )
+        .limit(limit)
+        .offset(offset)
     )
 
     playlists = list(result.scalars().all())

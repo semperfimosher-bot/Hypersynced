@@ -124,6 +124,7 @@ import {
   getPlaylist,
   savePlaylist,
   unsavePlaylist,
+  searchPlaylists,
 } from "../../playlistApi.js";
 
 import {
@@ -172,6 +173,52 @@ function ArtistCreditLinks({ credit, onOpenArtist }) {
   );
 }
 
+
+// Playlist search uses its own paginated endpoint so a query can return
+// all matching public playlists plus the current user's private playlists.
+const searchPlaylistResultsCache = new Map();
+const SEARCH_PLAYLIST_RESULTS_TTL_MS = 45 * 1000;
+async function searchAllMatchingPlaylists(query, signal) {
+  const normalized = String(query ?? "").trim();
+  if (!normalized) return [];
+  const cacheKey = normalized.toLocaleLowerCase();
+  const cached = searchPlaylistResultsCache.get(cacheKey);
+  if (cached && Date.now() - cached.savedAt < SEARCH_PLAYLIST_RESULTS_TTL_MS) {
+    return cached.items;
+  }
+  const items = [];
+  const seen = new Set();
+  const pageSize = 100;
+  for (let offset = 0; offset < 10000; offset += pageSize) {
+    if (signal?.aborted) {
+      const error = new Error("Search request was aborted.");
+      error.name = "AbortError";
+      throw error;
+    }
+    const page = await searchPlaylists(normalized, { limit: pageSize, offset, signal });
+    const rows = Array.isArray(page) ? page : [];
+    for (const playlist of rows) {
+      const id = String(playlist?.id ?? "");
+      if (id && !seen.has(id)) {
+        seen.add(id);
+        items.push(playlist);
+      }
+    }
+    if (rows.length < pageSize) break;
+  }
+  searchPlaylistResultsCache.set(cacheKey, { savedAt: Date.now(), items });
+  return items;
+}
+function mergeMatchingPlaylistResults(searchData, playlistRows) {
+  const merged = new Map();
+  for (const playlist of [...(searchData?.playlists ?? []), ...(playlistRows ?? [])]) {
+    const id = String(playlist?.id ?? "");
+    if (!id) continue;
+    const existing = merged.get(id);
+    merged.set(id, existing ? { ...existing, ...playlist } : playlist);
+  }
+  return Array.from(merged.values());
+}
 
 // Search playlist data is kept warm for this page-module lifetime.
 const searchPlaylistCache = new Map();
@@ -1070,8 +1117,8 @@ const [currentTrackIsPlaying, setCurrentTrackIsPlaying] = useState(
           }
 
           try {
-            const data =
-              await searchHypersync(
+            const [data, matchingPlaylists] = await Promise.all([
+              searchHypersync(
                 normalizedQuery,
                 "smart",
                 {
@@ -1079,8 +1126,11 @@ const [currentTrackIsPlaying, setCurrentTrackIsPlaying] = useState(
                     controller.signal,
                   bypassCache:
                     quietRefresh,
-                  onRefresh: (freshData) => {
+                  onRefresh: async (freshData) => {
                     if (controller.signal.aborted) return;
+                    const matchingPlaylists = await searchAllMatchingPlaylists(normalizedQuery, controller.signal).catch(() => []);
+                    if (controller.signal.aborted) return;
+                    const mergedPlaylists = mergeMatchingPlaylistResults(freshData, matchingPlaylists);
                     warmTrackArtwork(freshData?.tracks || [], 24, true)
                     setResults({
                       ...EMPTY_RESULTS,
@@ -1094,21 +1144,21 @@ const [currentTrackIsPlaying, setCurrentTrackIsPlaying] = useState(
                       collaborations: freshData?.collaborations || [],
                       albums: freshData?.albums || [],
                       people: freshData?.people || [],
-                      playlists: freshData?.playlists || [],
+                      playlists: mergedPlaylists,
+                      counts: { ...EMPTY_RESULTS.counts, ...(freshData?.counts ?? {}), playlists: mergedPlaylists.length },
                     });
                     setCompletedSearchQuery(normalizedQuery);
                     setSearchError("");
                   },
                 },
-              );
-
-            if (
-              controller.signal
-                .aborted
-            ) {
+              ),
+              searchAllMatchingPlaylists(normalizedQuery, controller.signal),
+            ]);
+            if (controller.signal.aborted) {
               return;
             }
 
+            const mergedPlaylists = mergeMatchingPlaylistResults(data, matchingPlaylists);
             warmTrackArtwork(data?.tracks || [], 24, true)
             setResults({
               ...EMPTY_RESULTS,
@@ -1117,6 +1167,7 @@ const [currentTrackIsPlaying, setCurrentTrackIsPlaying] = useState(
               counts: {
                 ...EMPTY_RESULTS.counts,
                 ...(data?.counts || {}),
+                playlists: mergedPlaylists.length,
               },
 
               tracks:
@@ -1135,7 +1186,7 @@ const [currentTrackIsPlaying, setCurrentTrackIsPlaying] = useState(
                 data?.people || [],
 
               playlists:
-                data?.playlists || [],
+                mergedPlaylists,
             });
 
             if (!quietRefresh) {

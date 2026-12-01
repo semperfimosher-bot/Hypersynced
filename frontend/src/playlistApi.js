@@ -262,17 +262,17 @@ export async function getPlaylist(
 
 export function searchPlaylists(
   query,
+  { limit = 100, offset = 0, signal } = {},
 ) {
-  const params =
-    new URLSearchParams({
-      q:
-        String(
-          query ?? "",
-        ).trim(),
-    });
+  const params = new URLSearchParams({
+    q: String(query ?? "").trim(),
+    limit: String(Math.max(1, Math.min(100, Number(limit) || 100))),
+    offset: String(Math.max(0, Number(offset) || 0)),
+  });
 
   return apiRequest(
     `/playlists/search?${params.toString()}`,
+    { signal },
   );
 }
 
