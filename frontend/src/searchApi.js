@@ -29,6 +29,41 @@ const SEARCH_STORAGE_MAX_ENTRIES =
 const SEARCH_CACHE_MAX_BYTES =
   300_000;
 
+const SEARCH_REQUEST_DEADLINE_MS = 2000;
+
+function emptySearchResponse(query, sortMode) {
+  const normalized = String(query ?? "").trim();
+  return {
+    query: normalized, interpreted_query: normalized, intent: "general",
+    sort_mode: sortMode || "smart", processing_ms: SEARCH_REQUEST_DEADLINE_MS,
+    counts: { tracks: 0, artists: 0, collaborations: 0, albums: 0, people: 0, playlists: 0 },
+    tracks: [], artists: [], collaborations: [], albums: [], people: [], playlists: [],
+  };
+}
+
+function requestSearchWithinDeadline(url, query, sortMode, signal) {
+  if (signal?.aborted) return Promise.reject(createSearchAbortError());
+  const controller = new AbortController();
+  const abortFromCaller = () => controller.abort();
+  signal?.addEventListener("abort", abortFromCaller, { once: true });
+  let timeoutId;
+  const fallback = emptySearchResponse(query, sortMode);
+  const timeoutFallback = new Promise((resolve) => {
+    timeoutId = setTimeout(() => {
+      controller.abort();
+      resolve(fallback);
+    }, SEARCH_REQUEST_DEADLINE_MS);
+  });
+  const request = apiRequest(url, { signal: controller.signal }).catch((error) => {
+    if (signal?.aborted) throw createSearchAbortError();
+    return fallback;
+  });
+  return Promise.race([request, timeoutFallback]).finally(() => {
+    clearTimeout(timeoutId);
+    signal?.removeEventListener("abort", abortFromCaller);
+  });
+}
+
 const searchCache =
   new Map();
 
@@ -385,7 +420,7 @@ export function searchHypersync(
       // Recent results are already accurate enough to reuse. Older snapshots
       // render immediately and refresh in the background without blocking UI.
       if (Date.now() - cached.savedAt >= SEARCH_REVALIDATE_AFTER_MS) {
-        void apiRequest(url, { signal: options.signal })
+        void requestSearchWithinDeadline(url, query, sortMode, options.signal)
           .then((fresh) => {
             if (options.signal?.aborted) return;
             cacheSearchResult(cacheKey, fresh, Date.now(), persistentKey);
@@ -405,13 +440,7 @@ export function searchHypersync(
   if (
     options.bypassCache
   ) {
-    return apiRequest(
-      url,
-      {
-        signal:
-          options.signal,
-      },
-    ).then(
+    return requestSearchWithinDeadline(url, query, sortMode, options.signal).then(
       (value) => {
         if (
           !options.signal?.aborted
@@ -446,14 +475,7 @@ export function searchHypersync(
       promise: null,
     };
 
-    entry.promise =
-      apiRequest(
-        url,
-        {
-          signal:
-            controller.signal,
-        },
-      )
+    entry.promise =\n      requestSearchWithinDeadline(url, query, sortMode, controller.signal)
         .then(
           (value) => {
             if (
