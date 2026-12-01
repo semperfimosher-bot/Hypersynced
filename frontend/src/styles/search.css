@@ -9434,3 +9434,44 @@ button:disabled {
 .hs-library-page .hs-search-track-list > .hs-library-playlist-row {
   padding-left: 8px !important;
 }
+
+/* Desktop Search: unify Tracks/Playlists and entity rows to the compact size. */
+@media (min-width: 980px) {
+  .hs-search-page .hs-search-track-list > .hs-search-track,
+  .hs-search-page .hs-search-track-list > .hs-library-playlist-row,
+  .hs-search-page .hs-search-discovery-grid .hs-search-entity-card.hs-library-entity-row,
+  .hs-search-page .hs-search-discovery-grid .hs-collaboration-song-row {
+    min-height: 58px !important;
+    height: 58px !important;
+    padding-block: 6px !important;
+    gap: 8px !important;
+  }
+
+  .hs-search-page .hs-search-track-list > .hs-search-track,
+  .hs-search-page .hs-search-track-list > .hs-library-playlist-row {
+    grid-template-columns: 24px 40px minmax(0, 1fr) auto !important;
+    padding-inline: 8px !important;
+  }
+
+  .hs-search-page .hs-search-track-list .hs-search-track__art,
+  .hs-search-page .hs-search-discovery-grid .hs-search-entity-card__art,
+  .hs-search-page .hs-search-discovery-grid .hs-collaboration-song-row .hs-search-track__art {
+    width: 40px !important;
+    height: 40px !important;
+    flex-basis: 40px !important;
+  }
+
+  .hs-search-page .hs-search-track-list .hs-search-track__copy strong,
+  .hs-search-page .hs-search-discovery-grid .hs-search-entity-card strong,
+  .hs-search-page .hs-search-discovery-grid .hs-collaboration-song-row strong {
+    font-size: 12px !important;
+    line-height: 1.2 !important;
+  }
+
+  .hs-search-page .hs-search-track-list .hs-search-track__copy small,
+  .hs-search-page .hs-search-discovery-grid .hs-search-entity-card small,
+  .hs-search-page .hs-search-discovery-grid .hs-collaboration-song-row small {
+    font-size: 10px !important;
+    line-height: 1.2 !important;
+  }
+}
