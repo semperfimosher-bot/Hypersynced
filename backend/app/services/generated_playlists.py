@@ -40,7 +40,7 @@ from .search import normalize_text
 
 GENERATOR_VERSION = 3
 
-MIN_GENERATED_TRACKS = 2
+MIN_GENERATED_TRACKS = 1
 
 # Artist-generated playlists should include the full published
 # HyperSync catalog for that artist, bounded only to keep a
