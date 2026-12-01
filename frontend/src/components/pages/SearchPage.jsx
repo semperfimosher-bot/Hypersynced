@@ -4354,10 +4354,9 @@ displayResults.tracks.length > 0 ? (
                         </span>
 
 
-                        <span className="hs-search-track__duration">
-                          {formatDuration(
-                            track.duration_seconds,
-                          )}
+                        <span className="hs-search-track__duration hs-playlist-track-count-tools">
+                          {formatDuration(track.duration_seconds)}
+                          <button {...resultsSortMenu.getSortButtonProps()} className="hs-sort-menu-dots hs-sort-menu-dots--inline" aria-label="Sort tracks" title="Sort tracks">⋮</button>
                         </span>
 
 
