@@ -9570,8 +9570,8 @@ button:disabled {
 /* Final desktop sizing: narrow Albums filter and compact Library rows without wrapping controls. */
 @media (min-width: 980px) {
   .hs-search-filterbar button[data-filter="albums"] {
-    width: 88px !important;
-    min-width: 88px !important;
+    width: 80px !important;
+    min-width: 80px !important;
     padding-inline: 4px !important;
   }
   .hs-search-filterbar button[data-filter="albums"] > strong { right: 5px !important; }
