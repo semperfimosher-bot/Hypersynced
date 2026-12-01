@@ -79,9 +79,9 @@ export default function Avatar({
   cacheKey = "",
   size = "large",
   className = "",
-  cacheProfileImage = size === "hero",
-  loading = size === "hero" ? "eager" : "lazy",
-  fetchPriority = size === "hero" ? "high" : "low",
+  cacheProfileImage = true,
+  loading = "eager",
+  fetchPriority = "high",
 }) {
   const resolved = resolveProfileAssetUrl(src);
   const finalSrc = resolved && cacheKey
