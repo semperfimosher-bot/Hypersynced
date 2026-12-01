@@ -3126,7 +3126,8 @@ useEffect(() => {
     const renderedTracks = tracks;
 
     return (
-      <div className="hs-search-track-list" {...resultsSortMenu.getTriggerProps()}>
+      <div className="hs-search-track-list hs-sortable-block" {...resultsSortMenu.getTriggerProps()}>
+        <button {...resultsSortMenu.getSortButtonProps()}><Icon name="more-vertical" size={18} /></button>
         {renderedTracks.map(
           (
             track,
@@ -4079,7 +4080,8 @@ useEffect(() => {
 
           ) : (
 
-            <div className="hs-search-track-list" {...resultsSortMenu.getTriggerProps()}>
+            <div className="hs-search-track-list hs-sortable-block" {...resultsSortMenu.getTriggerProps()}>
+              <button {...resultsSortMenu.getSortButtonProps()}><Icon name="more-vertical" size={18} /></button>
 
               {renderedSelectedPlaylistTracks.map(
                 (
@@ -5036,7 +5038,8 @@ useEffect(() => {
 
         ) : (
 
-          <div className="hs-search-entity-grid hs-library-entity-grid" {...resultsSortMenu.getTriggerProps()}>
+          <div className="hs-search-entity-grid hs-library-entity-grid hs-sortable-block" {...resultsSortMenu.getTriggerProps()}>
+            <button {...resultsSortMenu.getSortButtonProps()}><Icon name="more-vertical" size={18} /></button>
 
             {renderedActiveLibraryCollection.map(
               (entity, index) => {

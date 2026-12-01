@@ -9330,3 +9330,25 @@ button:disabled {
   font-size: 11px;
   line-height: 1.45;
 }
+
+
+/* Per-block sort controls */
+.hs-sortable-block { position: relative; }
+.hs-sort-menu-dots {
+  position: absolute;
+  z-index: 5;
+  top: 6px;
+  right: 6px;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: 1px solid rgba(50, 143, 180, .28);
+  border-radius: 6px;
+  color: #75b8d0;
+  background: #012036;
+  cursor: pointer;
+}
+.hs-sort-menu-dots:hover { background: #004573; color: #d9f8ff; }
+.hs-sortable-block { padding-top: 38px; }

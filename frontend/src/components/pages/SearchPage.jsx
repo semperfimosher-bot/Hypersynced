@@ -2416,6 +2416,7 @@ async function downloadOpenedPlaylist() {
 
       <SearchEntityPanel
         sortTriggerProps={resultsSortMenu.getTriggerProps()}
+        sortButtonProps={resultsSortMenu.getSortButtonProps()}
         eyebrow="ENTITY INDEX"
         title="Artists"
         count={
@@ -3222,7 +3223,8 @@ async function downloadOpenedPlaylist() {
           </div>
         </div>
       ) : (
-      <div className="hs-search-track-list" {...resultsSortMenu.getTriggerProps()}>
+      <div className="hs-search-track-list hs-sortable-block" {...resultsSortMenu.getTriggerProps()}>
+        <button {...resultsSortMenu.getSortButtonProps()}><Icon name="more-vertical" size={18} /></button>
 
         {filteredOpenedPlaylistTracks.map(
           (
@@ -4463,7 +4465,8 @@ displayResults.tracks.length > 0 ? (
               </div>
 
 
-              <div className="hs-search-people-list" {...resultsSortMenu.getTriggerProps()}>
+              <div className="hs-search-people-list hs-sortable-block" {...resultsSortMenu.getTriggerProps()}>
+                <button {...resultsSortMenu.getSortButtonProps()}><Icon name="more-vertical" size={18} /></button>
 
                 {displayResults.people.map(
                   (person) => {

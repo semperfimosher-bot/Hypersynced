@@ -99,6 +99,27 @@ export default function useResultsSortMenu() {
   ]);
 
 
+  const getSortButtonProps =
+    useCallback(
+      () => ({
+        type: "button",
+        className: "hs-sort-menu-dots",
+        "aria-label": "Sort this block",
+        title: "Sort",
+        onClick: (event) => {
+          event.preventDefault();
+          event.stopPropagation();
+          const rect = event.currentTarget.getBoundingClientRect();
+          setMenu({
+            mode: "desktop",
+            x: rect.right - 280,
+            y: rect.bottom + 4,
+          });
+        },
+      }),
+      [],
+    );
+
   const getTriggerProps =
     useCallback(
       () => ({
@@ -249,5 +270,6 @@ export default function useResultsSortMenu() {
     menu,
     closeMenu,
     getTriggerProps,
+    getSortButtonProps,
   };
 }

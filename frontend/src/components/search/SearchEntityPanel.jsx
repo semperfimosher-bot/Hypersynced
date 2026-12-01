@@ -1,9 +1,12 @@
+import Icon from "../ui/Icon.jsx";
+
 export default function SearchEntityPanel({
   eyebrow,
   title,
   count,
   modifier,
   sortTriggerProps,
+  sortButtonProps,
   children,
 }) {
   return (
@@ -21,7 +24,8 @@ export default function SearchEntityPanel({
         </div>
         <strong>{count}</strong>
       </div>
-      <div className="hs-search-entity-grid" {...sortTriggerProps}>
+      <div className="hs-search-entity-grid hs-sortable-block" {...sortTriggerProps}>
+        <button {...sortButtonProps}><Icon name="more-vertical" size={18} /></button>
         {children}
       </div>
     </section>
