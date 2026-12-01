@@ -1126,6 +1126,7 @@ const [currentTrackIsPlaying, setCurrentTrackIsPlaying] = useState(
           }
 
           let remoteSettled = false;
+          let localFallbackShown = false;
           void getCachedLibraryAsync(offlineOwnerKey).then((cachedLibrary) => {
             if (controller.signal.aborted || remoteSettled) return;
             const cachedTracks = Array.isArray(cachedLibrary?.tracks) ? cachedLibrary.tracks : [];
@@ -1139,7 +1140,10 @@ const [currentTrackIsPlaying, setCurrentTrackIsPlaying] = useState(
               match_label: "LOCAL MATCH",
               matched_field: "local_library",
             }));
-            if (localMatches.length) setLocalResults(localMatches);
+            if (localMatches.length) {
+              localFallbackShown = true;
+              setLocalResults(localMatches);
+            }
           }).catch(() => {});
           try {
             const [data, matchingPlaylists] = await Promise.all([
@@ -1184,6 +1188,11 @@ const [currentTrackIsPlaying, setCurrentTrackIsPlaying] = useState(
             }
 
             remoteSettled = true;
+            if (data?.__searchFallback === true && localFallbackShown) {
+              setCompletedSearchQuery(normalizedQuery);
+              setSearchError("");
+              return;
+            }
             const mergedPlaylists = mergeMatchingPlaylistResults(data, matchingPlaylists);
             warmTrackArtwork(data?.tracks || [], 24, true)
             setResults({
