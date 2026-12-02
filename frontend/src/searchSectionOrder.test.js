@@ -245,8 +245,9 @@ test("collaboration search rows use collaborative songs and preserve queue track
   assert.match(searchPageSource, /const collaborationTracks = sortResultItems\(displayResults\.tracks\.filter\(isCollaborativeTrack\), sortModes\.collaborations/);
   assert.match(searchPageSource, /getTriggerProps\("collaborations"\)/);
   assert.match(searchPageSource, /getSortButtonProps\("collaborations"\)/);
-  assert.match(collaborationMap, /trackIndex = displayResults\.tracks\.findIndex/);
-  assert.match(collaborationMap, /playTrack\(trackIndex\)/);
+  assert.match(collaborationMap, /onClick=\{\(\) => playTrack\(collaborationIndex, collaborationTracks\)\}/);
+  assert.match(searchPageSource, /const selected = localTracks\[trackIndex\]/);
+  assert.match(searchPageSource, /playTrackQueue\(\s*queue,\s*localIndex,\s*\)/);
   assert.match(collaborationMap, /track\.title/);
   assert.match(collaborationMap, /ArtistCreditLinks/);
 });
