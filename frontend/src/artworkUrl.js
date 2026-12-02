@@ -10,9 +10,23 @@ export const OFFLINE_ARTWORK_ROUTE_PREFIX =
 export function resolveArtworkUrl(
   src,
 ) {
-  if (!src) {
+  if (src && typeof src === "object") {
+    src = src.artwork_url
+      ?? src.artworkUrl
+      ?? src.cover_url
+      ?? src.album_artwork_url
+      ?? src.artist_artwork_url
+      ?? src.artist_image_url
+      ?? src.image_url
+      ?? src.avatar_url
+      ?? null;
+  }
+
+  if (typeof src !== "string" || !src.trim()) {
     return null;
   }
+
+  src = src.trim();
 
   /*
    * Only tracks that were explicitly downloaded
