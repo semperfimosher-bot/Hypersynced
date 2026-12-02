@@ -115,8 +115,8 @@ test("Library renders a persisted snapshot before validating it with the network
     "utf8",
   );
   assert.match(libraryPageSource, /getCachedLibraryAsync\(\s*libraryCacheKey,?\s*\)/);
-  assert.match(libraryPageSource, /if \(cached && !quiet\) setLoading\(false\)/);
-  assert.match(libraryPageSource, /if \(!quiet\) setLoading\(false\)/);
+  assert.doesNotMatch(libraryPageSource, /setLoading\(/);
+  assert.doesNotMatch(libraryPageSource, /className="hs-library-loading"/);
   assert.doesNotMatch(
     libraryPageSource,
     /if \(!getCachedLibrary\(libraryCacheKey\) && !quiet\) \{\s*setLoading\(true\);/,
