@@ -9696,11 +9696,11 @@ button:disabled {
 }
 
 
-/* Library playlist detail: six visible columns, with the per-track
-   download state sharing the metadata column instead of stealing a column. */
+/* Library playlist detail: compact rows without the redundant right-side
+   album/playlist metadata column. Duration sits immediately before controls. */
 @media (min-width: 980px) {
   .hs-library-page .hs-search-track--playlist-download.hs-library-track-row {
-    grid-template-columns: 20px 40px minmax(0, 1fr) minmax(68px, max-content) 34px 26px 26px !important;
+    grid-template-columns: 20px 40px minmax(0, 1fr) minmax(48px, max-content) 26px 26px !important;
     height: 58px !important;
     min-height: 58px !important;
     max-height: 58px !important;
@@ -9713,15 +9713,9 @@ button:disabled {
   .hs-library-page .hs-search-track--playlist-download .hs-search-track__rank { grid-column: 1; grid-row: 1; }
   .hs-library-page .hs-search-track--playlist-download .hs-search-track__art { grid-column: 2; grid-row: 1; }
   .hs-library-page .hs-search-track--playlist-download .hs-search-track__copy { grid-column: 3; grid-row: 1; min-width: 0 !important; }
-  .hs-library-page .hs-search-track--playlist-download .hs-search-track__signals {
-    grid-column: 4;
-    grid-row: 1;
-    min-width: 0;
-    box-sizing: border-box;
-  }
-  .hs-library-page .hs-search-track--playlist-download .hs-search-track__duration { grid-column: 5; grid-row: 1; justify-self: end; white-space: nowrap; }
+  .hs-library-page .hs-search-track--playlist-download .hs-search-track__duration { grid-column: 4; grid-row: 1; justify-self: end; white-space: nowrap; }
   .hs-library-page .hs-search-track--playlist-download .hs-search-track__download {
-    grid-column: 6;
+    grid-column: 5;
     grid-row: 1;
     box-sizing: border-box;
     flex: 0 0 26px !important;
@@ -9739,7 +9733,7 @@ button:disabled {
     z-index: 1;
   }
   .hs-library-page .hs-search-track--playlist-download .hs-search-track__play {
-    grid-column: 7;
+    grid-column: 6;
     grid-row: 1;
     width: 26px !important;
     height: 26px !important;
@@ -9883,16 +9877,6 @@ button:disabled {
   }
 }
 
-
-/* Playlist identity label sits directly before each in-playlist track title. */
-.hs-library-page .hs-search-track--playlist-download .hs-playlist-track-type {
-  display: block;
-  margin: 0 0 2px;
-  color: #75d9ef;
-  font: 700 7px/1.1 "JetBrains Mono", monospace;
-  letter-spacing: .045em;
-  text-transform: uppercase;
-}
 
 /* Download-complete indicator stays geometrically square in playlist rows. */
 .hs-library-page .hs-search-track--playlist-download .hs-search-track__download.is-downloaded {
