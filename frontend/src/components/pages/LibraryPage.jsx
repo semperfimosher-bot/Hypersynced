@@ -1059,9 +1059,8 @@ const [
         navigator.onLine ===
           false;
 
-      // Keep the first-playlist empty state hidden until the account's
-      // owned and saved playlists have been confirmed by the server.
-      if (!quiet) setLoading(true);
+      // Library content is never gated behind a blocking loading screen.
+      // Render the persisted snapshot immediately and reconcile in the background.
 
       const cached = await getCachedLibraryAsync(
         libraryCacheKey,
@@ -5027,22 +5026,7 @@ useEffect(() => {
 
         </div>
 
-        {loading ? (
-
-          <div className="hs-library-loading">
-
-            <span className="library-spinner" />
-
-            <span>
-              Loading
-              {" "}
-              {activeTab.toLowerCase()}
-              ...
-            </span>
-
-          </div>
-
-        ) : activeLibraryEntity ? (
+        {activeLibraryEntity ? (
 
           renderLibraryEntityTracks(
             activeLibraryEntity,
@@ -5240,19 +5224,7 @@ useEffect(() => {
         ) : null}
 
 
-        {loading ? (
-
-          <div className="hs-library-loading">
-
-            <span className="library-spinner" />
-
-            <span>
-              Loading playlists...
-            </span>
-
-          </div>
-
-        ) : libraryPlaylistsConfirmed && visiblePlaylists.length ===
+        {libraryPlaylistsConfirmed && visiblePlaylists.length ===
           0 ? (
 
           <div className="hs-library-empty hs-library-playlist-empty">

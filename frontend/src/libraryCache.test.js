@@ -137,7 +137,8 @@ test("Library never shows the first-playlist empty state before saved and owned 
     new URL("./components/pages/LibraryPage.jsx", import.meta.url),
     "utf8",
   );
-  assert.match(libraryPageSource, /if \(!quiet\) setLoading\(true\)/);
+  assert.doesNotMatch(libraryPageSource, /setLoading\(true\)/);
+  assert.doesNotMatch(libraryPageSource, /className="hs-library-loading"/);
   assert.match(libraryPageSource, /setLibraryPlaylistsConfirmed\(true\)/);
   assert.match(libraryPageSource, /libraryPlaylistsConfirmed && visiblePlaylists\.length ===\s*0/);
   assert.doesNotMatch(libraryPageSource, /The Library is useful in its empty state immediately/);
