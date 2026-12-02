@@ -751,26 +751,35 @@ async def _load_track_candidates(
         candidate_conditions = []
         similarity_scores = []
 
-        for field in fields:
+        field_weights = (
+            (1.0,)
+            if parsed.field_hint == "artist"
+            else (1.0, 0.92, 0.78, 0.62)
+        )
+
+        for field, weight in zip(fields, field_weights):
+            # Trigram indexes support both ordinary similarity (%) and
+            # word-similarity (<%). The latter is much better for a query
+            # matching part of a longer title/artist/album value.
             candidate_conditions.extend(
                 [
-                    field.ilike(
-                        contains_pattern,
-                    ),
-                    field.op("%")(
-                        query_literal,
-                    ),
+                    field.ilike(contains_pattern),
+                    field.op("%") (query_literal),
+                    query_literal.bool_op("<%") (field),
                 ]
             )
 
             similarity_scores.append(
-                func.coalesce(
-                    func.similarity(
-                        field,
-                        query_literal,
+                func.greatest(
+                    func.coalesce(
+                        func.similarity(field, query_literal),
+                        0.0,
                     ),
-                    0.0,
-                )
+                    func.coalesce(
+                        func.word_similarity(query_literal, field),
+                        0.0,
+                    ),
+                ) * weight
             )
 
         if (
