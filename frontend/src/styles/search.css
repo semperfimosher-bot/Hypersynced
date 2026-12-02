@@ -9694,3 +9694,58 @@ button:disabled {
 .hs-search-page .hs-search-track--playlist-download.is-playing-track .hs-playing-indicator {
   display: flex !important;
 }
+
+
+/* Library playlist detail: six visible columns, with the per-track
+   download state sharing the metadata column instead of stealing a column. */
+@media (min-width: 980px) {
+  .hs-library-page .hs-search-track--playlist-download.hs-library-track-row {
+    grid-template-columns: 20px 40px minmax(0, 1fr) minmax(68px, max-content) 34px 26px !important;
+    height: 58px !important;
+    min-height: 58px !important;
+    max-height: 58px !important;
+    padding: 6px 8px !important;
+    gap: 7px !important;
+    align-items: center !important;
+    box-sizing: border-box !important;
+  }
+
+  .hs-library-page .hs-search-track--playlist-download .hs-search-track__rank { grid-column: 1; grid-row: 1; }
+  .hs-library-page .hs-search-track--playlist-download .hs-search-track__art { grid-column: 2; grid-row: 1; }
+  .hs-library-page .hs-search-track--playlist-download .hs-search-track__copy { grid-column: 3; grid-row: 1; min-width: 0 !important; }
+  .hs-library-page .hs-search-track--playlist-download .hs-search-track__signals {
+    grid-column: 4;
+    grid-row: 1;
+    min-width: 0;
+    padding-right: 27px;
+    box-sizing: border-box;
+  }
+  .hs-library-page .hs-search-track--playlist-download .hs-search-track__duration { grid-column: 5; grid-row: 1; }
+  .hs-library-page .hs-search-track--playlist-download .hs-search-track__download {
+    grid-column: 4;
+    grid-row: 1;
+    width: 22px !important;
+    min-width: 22px !important;
+    height: 22px !important;
+    justify-self: end;
+    align-self: center;
+    z-index: 1;
+  }
+  .hs-library-page .hs-search-track--playlist-download .hs-search-track__play {
+    grid-column: 6;
+    grid-row: 1;
+    width: 26px !important;
+    height: 26px !important;
+    justify-self: end;
+    align-self: center;
+    display: grid !important;
+  }
+}
+
+/* The active row shows the equalizer instead of the triangle, never both. */
+.hs-library-page .hs-search-track--playlist-download.is-playing-track .hs-search-track__play > svg {
+  display: none !important;
+}
+.hs-library-page .hs-search-track--playlist-download.is-playing-track .hs-search-track__play .hs-playing-indicator {
+  display: flex !important;
+}
