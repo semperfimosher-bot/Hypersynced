@@ -25,7 +25,7 @@ export function resolveArtworkUrl(
     // Cached history can outlive an old signed B2 URL. A track ID lets us
     // rebuild the stable API route even before the next profile refresh.
     if (trackId && image && typeof src.artist === "string" && typeof src.title === "string") {
-      const apiRoot = API_BASE.replace(/\\/+$/, "");
+      const apiRoot = API_BASE.replace(/\/+$/, "");
       const apiPrefix = apiRoot.endsWith("/api") ? apiRoot : `${apiRoot}/api`;
       return `${apiPrefix}/catalog/tracks/${encodeURIComponent(String(trackId))}/artwork`;
     }
