@@ -64,12 +64,6 @@ def artwork_url(
     ):
         return track.artwork_object_key
 
-    settings = get_settings()
-
-    if settings.environment != "production":
-        return f"/api/catalog/tracks/{track.id}/artwork"
-
-    return presigned_or_fallback(
-        track.artwork_object_key,
-        (f"/api/catalog/tracks/{track.id}/artwork"),
-    )
+    # Persisted browser history cannot safely store expiring B2 signatures.
+    # Always use the stable API artwork route, which streams B2 content.
+    return f"/api/catalog/tracks/{track.id}/artwork"
