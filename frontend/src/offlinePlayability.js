@@ -41,3 +41,14 @@ export function isOfflineUnavailableTrack(
 
   return !downloadedIds.has(String(track.id));
 }
+
+
+export function canPlayCachedMediaOffline(record) {
+  if (record?.state !== "PINNED") return false;
+  const fileSize = Number(record.fileSize);
+  const cachedBytes = Number(record.cachedBytes);
+  return Number.isSafeInteger(fileSize) &&
+    fileSize > 0 &&
+    Number.isSafeInteger(cachedBytes) &&
+    cachedBytes >= fileSize;
+}

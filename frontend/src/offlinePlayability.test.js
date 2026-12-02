@@ -47,3 +47,32 @@ test("supports string ids and stringifies downloaded ids", () => {
     [{ id: 5 }],
   );
 });
+
+
+test("partial warm-cache audio never qualifies for offline playback", async () => {
+  const { canPlayCachedMediaOffline } = await import("./offlinePlayability.js");
+  assert.equal(canPlayCachedMediaOffline({
+    state: "PARTIAL",
+    fileSize: 8_000_000,
+    cachedBytes: 4_000_000,
+  }), false);
+  assert.equal(canPlayCachedMediaOffline({
+    state: "COMPLETE",
+    fileSize: 8_000_000,
+    cachedBytes: 8_000_000,
+  }), false);
+});
+
+test("only fully pinned downloads qualify for offline playback", async () => {
+  const { canPlayCachedMediaOffline } = await import("./offlinePlayability.js");
+  assert.equal(canPlayCachedMediaOffline({
+    state: "PINNED",
+    fileSize: 8_000_000,
+    cachedBytes: 8_000_000,
+  }), true);
+  assert.equal(canPlayCachedMediaOffline({
+    state: "PINNED",
+    fileSize: 8_000_000,
+    cachedBytes: 7_999_999,
+  }), false);
+});

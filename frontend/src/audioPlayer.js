@@ -33,6 +33,7 @@ import {
 } from "./playerQueueCache.js";
 
 import { getMediaRecord } from "./mediaStore.js";
+import { canPlayCachedMediaOffline } from "./offlinePlayability.js";
 
 import {
   prepareTrackAudioSource,
@@ -2023,6 +2024,20 @@ function warmCurrentTrackForResume(positionOverride = null) {
         ?.controller,
     );
 
+  if (globalThis.navigator?.onLine === false) {
+    const mediaVersion = playbackMeta.mediaVersion ?? playbackMeta.media_version ?? null;
+    const cachedRecord = mediaVersion
+      ? await getMediaRecord(trackId, mediaVersion).catch(() => null)
+      : null;
+    if (!canPlayCachedMediaOffline(cachedRecord)) {
+      const error = new Error("This track isn't downloaded for offline playback.");
+      setPlaybackPhase("error", error.message);
+      notify();
+      throw error;
+    }
+  }
+
+
   warmPlaybackTaskKey =
     taskKey;
 
@@ -2650,10 +2665,10 @@ rememberAutoplayTrack(
 // Keep recently played tracks' opening audio range warm for quick replay.
 // This is opportunistic and never changes the explicit offline-download state.
 if (globalThis.navigator?.onLine !== false) {
-  void warmTrackForPlayback(trackId, playbackMeta, {
+  void Promise.resolve(warmTrackForPlayback(trackId, playbackMeta, {
     warmBytes: 4 * 1024 * 1024,
     warmRetentionMs: 30 * 24 * 60 * 60 * 1000,
-  }).catch(() => {});
+  })).catch(() => {});
 }
 
 return getState();
