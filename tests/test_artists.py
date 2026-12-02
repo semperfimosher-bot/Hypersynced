@@ -91,6 +91,7 @@ async def test_artist_profile_is_unique_and_reports_stats_and_follow_state(monke
         )
 
         session.add(listener)
+        await session.flush()
 
         public_profile = UserProfile(
             user_id=listener.id,
