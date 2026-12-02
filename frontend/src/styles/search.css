@@ -9910,3 +9910,10 @@ button:disabled {
   display: grid !important;
   place-items: center !important;
 }
+
+
+/* Opened in-playlist rows never show the discovery/playlist signal column.
+   Keep this last so responsive rules cannot re-enable the old PLAYLIST TRACK label. */
+.hs-search-track--playlist-download .hs-search-track__signals {
+  display: none !important;
+}

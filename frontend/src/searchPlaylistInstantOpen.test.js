@@ -63,3 +63,16 @@ test("opened playlist track rows omit the redundant far-right playlist label and
   );
   assert.match(playlistRows, /hs-search-track--playlist-download/);
 });
+
+
+test("opened in-playlist rows forcibly hide the far-right playlist signal label", async () => {
+  const { readFile } = await import("node:fs/promises");
+  const searchStyles = await readFile(
+    new URL("./styles/search.css", import.meta.url),
+    "utf8",
+  );
+  assert.match(
+    searchStyles,
+    /\.hs-search-track--playlist-download\s+\.hs-search-track__signals\s*\{[^}]*display:\s*none\s*!important/s,
+  );
+});
