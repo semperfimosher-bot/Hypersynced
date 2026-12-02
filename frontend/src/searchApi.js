@@ -141,56 +141,6 @@ function writePersistentSearch(cacheKey, cached) {
 }
 
 
-function findPrefixCachedSearch(scopeKey, query, sortMode, now = Date.now()) {
-  const normalized = String(query ?? "").trim().toLocaleLowerCase();
-  if (!normalized) return null;
-
-  const matches = [];
-  const addCandidate = (cached, candidateQuery) => {
-    if (!cached?.value || now - cached.savedAt > SEARCH_CACHE_TTL_MS) return;
-    const candidate = String(candidateQuery ?? "").trim().toLocaleLowerCase();
-    if (candidate.length <= normalized.length || !candidate.startsWith(normalized)) return;
-    matches.push({ cached, candidate });
-  };
-
-  for (const [key, cached] of searchCache) {
-    if (!key.startsWith(scopeKey + "|")) continue;
-    const params = new URLSearchParams(key.slice(scopeKey.length + 1));
-    if ((params.get("sort") || "smart") !== (sortMode || "smart")) continue;
-    addCandidate(cached, params.get("q"));
-  }
-
-  // Also support prefix reuse across page reloads using the bounded localStorage index.
-  try {
-    const storage = globalThis.localStorage;
-    const keys = JSON.parse(storage?.getItem(SEARCH_STORAGE_INDEX_KEY) || "[]");
-    if (Array.isArray(keys)) {
-      for (const persistentKey of keys) {
-        if (typeof persistentKey !== "string" || !persistentKey.startsWith(SEARCH_STORAGE_PREFIX)) continue;
-        let decoded;
-        try { decoded = decodeURIComponent(persistentKey.slice(SEARCH_STORAGE_PREFIX.length)); } catch { continue; }
-        const separator = decoded.indexOf("|");
-        if (separator < 0 || decoded.slice(0, separator) !== scopeKey.replace(/^(user:|username:|token:|anonymous)/, "$1")) continue;
-        const params = new URLSearchParams(decoded.slice(separator + 1));
-        if ((params.get("sort") || "smart") !== (sortMode || "smart")) continue;
-        const candidateQuery = params.get("q");
-        const candidate = String(candidateQuery ?? "").trim().toLocaleLowerCase();
-        if (candidate.length <= normalized.length || !candidate.startsWith(normalized)) continue;
-        const cached = readPersistentSearch(persistentKey, now);
-        if (cached) addCandidate(cached, candidateQuery);
-      }
-    }
-  } catch {
-    // Persistent cache lookup is optional.
-  }
-
-  if (!matches.length) return null;
-  matches.sort((a, b) => a.candidate.length - b.candidate.length || b.cached.savedAt - a.cached.savedAt);
-  const chosen = matches[0].cached;
-  // Refresh its memory LRU entry under the shorter query key for instant repeat use.
-  return chosen;
-}
-
 function getCachedSearch(
   cacheKey,
   now = Date.now(),
@@ -438,14 +388,6 @@ export function searchHypersync(
         searchCache.set(cacheKey, cached);
       }
     }
-    if (!cached) {
-      cached = findPrefixCachedSearch(scopeKey, query, sortMode);
-      if (cached) {
-        // Reuse a broader cached query for this partial input immediately.
-        searchCache.set(cacheKey, cached);
-      }
-    }
-
     if (cached) {
       // Recent results are already accurate enough to reuse. Older snapshots
       // render immediately and refresh in the background without blocking UI.
