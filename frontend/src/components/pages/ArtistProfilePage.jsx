@@ -435,7 +435,13 @@ export default function ArtistProfilePage({
   }
 
   const songs =
-    profile.tracks ?? [];
+    [...(profile.tracks ?? [])].sort((left, right) =>
+      String(left?.title ?? "").localeCompare(
+        String(right?.title ?? ""),
+        undefined,
+        { sensitivity: "base", numeric: true },
+      ),
+    );
 
   const popular =
     profile.popular_tracks ?? [];
