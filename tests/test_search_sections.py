@@ -547,7 +547,9 @@ async def test_general_track_search_does_not_use_new_release_cutoff(
     )
 
     assert results == []
-    assert execute_mock.await_count == 1
+    # PostgreSQL fuzzy search first sets a transaction-local trigram
+    # threshold, then executes the indexed candidate query.
+    assert execute_mock.await_count == 2
 
 
 @pytest.mark.asyncio
