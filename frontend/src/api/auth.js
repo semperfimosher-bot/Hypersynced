@@ -35,6 +35,25 @@ export {
 } from "./storage.js";
 
 
+if (typeof window !== "undefined") {
+  window.addEventListener("pagehide", () => {
+    if (shouldRememberSession()) return;
+    const sessionId = getSessionId();
+    if (!sessionId) return;
+    const visitorToken = getVisitorToken();
+    void fetch(`${API_BASE}/auth/logout`, {
+      method: "POST",
+      keepalive: true,
+      credentials: "omit",
+      headers: {
+        "Content-Type": "application/json",
+        ...(visitorToken ? { "X-HS-Visitor-Id": visitorToken } : {}),
+      },
+      body: JSON.stringify({ session_id: sessionId }),
+    }).catch(() => {});
+  });
+}
+
 let restoreInFlight = null;
 
 
