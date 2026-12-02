@@ -29,8 +29,6 @@ const SEARCH_STORAGE_MAX_ENTRIES =
 const SEARCH_CACHE_MAX_BYTES =
   300_000;
 
-const SEARCH_REQUEST_DEADLINE_MS = 2000;
-
 function emptySearchResponse(query, sortMode) {
   const normalized = String(query ?? "").trim();
   return {
@@ -43,24 +41,12 @@ function emptySearchResponse(query, sortMode) {
 
 function requestSearchWithinDeadline(url, query, sortMode, signal) {
   if (signal?.aborted) return Promise.reject(createSearchAbortError());
-  const controller = new AbortController();
-  const abortFromCaller = () => controller.abort();
-  signal?.addEventListener("abort", abortFromCaller, { once: true });
-  let timeoutId;
-  const fallback = emptySearchResponse(query, sortMode);
-  const timeoutFallback = new Promise((resolve) => {
-    timeoutId = setTimeout(() => {
-      controller.abort();
-      resolve(fallback);
-    }, SEARCH_REQUEST_DEADLINE_MS);
-  });
-  const request = apiRequest(url, { signal: controller.signal }).catch((error) => {
+
+  // A slow first-time catalog lookup is not an empty result. Keep the request
+  // alive until the API responds so uncached searches can populate the UI.
+  return apiRequest(url, { signal }).catch((error) => {
     if (signal?.aborted) throw createSearchAbortError();
-    return fallback;
-  });
-  return Promise.race([request, timeoutFallback]).finally(() => {
-    clearTimeout(timeoutId);
-    signal?.removeEventListener("abort", abortFromCaller);
+    return emptySearchResponse(query, sortMode);
   });
 }
 
