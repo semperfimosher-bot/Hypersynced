@@ -129,6 +129,7 @@ export default function AuthOverlay({
                     form.get("email") ?? "",
                   ).trim(),
                   password,
+                  remember_me: rememberMe,
                   create_admin:
                     createAdmin,
                   admin_verification_password:
