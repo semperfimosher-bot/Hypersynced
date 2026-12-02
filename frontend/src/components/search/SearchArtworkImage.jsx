@@ -6,9 +6,9 @@ export default function SearchArtworkImage({
   src,
   alt = "",
   className,
-  loading = "lazy",
+  loading = "eager",
   decoding = "async",
-  fetchPriority = "auto",
+  fetchPriority = "high",
   fallback = <Icon name="disc" size={20} />,
   onError,
   ...props
