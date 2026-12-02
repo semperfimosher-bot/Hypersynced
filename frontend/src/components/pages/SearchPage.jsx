@@ -733,11 +733,11 @@ const [currentTrackIsPlaying, setCurrentTrackIsPlaying] = useState(
     if (globalThis.navigator?.onLine === false) return;
     // Start artwork requests as soon as the search payload arrives, before
     // the result rows paint. Keep this bounded and independent of playback.
-    warmTrackArtwork(tracks, 48, true);
+    warmTrackArtwork(tracks.map((track) => ({ ...track, artwork_url: resolveArtworkUrl(track) })), 48, true);
     warmArtworkUrls(
       [
-        ...(Array.isArray(results?.albums) ? results.albums.map((item) => item?.artwork_url) : []),
-        ...(Array.isArray(results?.artists) ? results.artists.map((item) => item?.artwork_url) : []),
+        ...(Array.isArray(results?.albums) ? results.albums.map((item) => resolveArtworkUrl(item)) : []),
+        ...(Array.isArray(results?.artists) ? results.artists.map((item) => resolveArtworkUrl(item)) : []),
         ...(Array.isArray(results?.playlists) ? results.playlists.flatMap((item) => item?.artwork_urls ?? [item?.artwork_url]) : []),
       ],
       48,
@@ -2587,9 +2587,7 @@ async function downloadOpenedPlaylist() {
               <span className="hs-search-track__art hs-search-entity-card__art">
 
                 <SearchArtworkImage
-                  src={resolveArtworkUrl(
-                    artist.artwork_url,
-                  )}
+                  src={resolveArtworkUrl(artist)}
                   alt=""
                   loading="eager"
                   fetchPriority="high"
@@ -2740,14 +2738,10 @@ async function downloadOpenedPlaylist() {
 
               <span className="hs-search-entity-card__art">
 
-                {resolveArtworkUrl(
-                  album.artwork_url,
-                ) ? (
+                {resolveArtworkUrl(album) ? (
                   <SearchArtworkImage
                     src={
-                      resolveArtworkUrl(
-                        album.artwork_url,
-                      )
+                      resolveArtworkUrl(album)
                     }
                     alt=""
                   />
@@ -3332,9 +3326,7 @@ async function downloadOpenedPlaylist() {
           ) => {
 
             const artworkUrl =
-              resolveArtworkUrl(
-                track.artwork_url,
-              );
+              resolveArtworkUrl(track);
 
             const isCurrentTrack =
               currentTrackId !== null &&
@@ -3737,9 +3729,7 @@ async function downloadOpenedPlaylist() {
                       trackIndex,
                     ) => {
                       const artworkUrl =
-                        resolveArtworkUrl(
-                          track.artwork_url,
-                        );
+                        resolveArtworkUrl(track);
 
                       const isCurrentTrack =
                         currentTrackId !== null &&
