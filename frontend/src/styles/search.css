@@ -4079,16 +4079,13 @@ button.is-active strong {
 
   padding: 0;
 
-  border:
-    1px solid
-    rgba(78, 173, 206, 0.13);
+  border: 1px solid #00bce8;
 
-  border-radius: 6px;
+  border-radius: 7px;
 
-  color: #537b8c;
+  color: #343b43;
 
-  background:
-    var(--hs-surface);;
+  background: #00bce8;
 
   cursor: pointer;
 
