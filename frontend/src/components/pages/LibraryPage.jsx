@@ -5572,66 +5572,65 @@ useEffect(() => {
 
 
                     <span className="hs-search-track__play">
-
-                      {rowDownload?.status ===
-                      "downloading" ? (
-                        <span
-                          className="hs-search-track__download is-downloading hs-playlist-row-download-progress"
-                          style={{
-                            "--download-progress":
-                              `${rowDownloadPercent}%`,
-                          }}
-                          title={`Downloading ${playlist.title}: ${rowDownloadPercent}%`}
-                          aria-label={`Downloading ${playlist.title}: ${rowDownloadPercent}%`}
-                        >
-                          <span className="hs-search-track__download-progress">
-                            {rowDownloadPercent}
-                          </span>
-                        </span>
-                      ) : opening ? (
-                        <span className="library-spinner" />
-                      ) : (playlist.is_offline_download || rowDownload?.status === "downloaded") ? (
-                        <button
-                          type="button"
-                          className="hs-search-track__download is-downloaded hs-download-remove-trigger"
-                          title="Remove download"
-                          aria-label={`Remove ${playlist.title} from downloads`}
-                          onClick={(event) => {
-                            event.stopPropagation();
-
-                            setRemoveDownloadTarget(
-                              playlist,
-                            );
-                          }}
-                          onKeyDown={(event) => {
-                            event.stopPropagation();
-                          }}
-                        >
+                      <button
+                        type="button"
+                        className={`hs-search-track__download hs-library-playlist-download-control ${rowDownload?.status === "downloading" ? "is-downloading" : ""} ${playlist.is_offline_download || rowDownload?.status === "downloaded" ? "is-downloaded" : ""}`}
+                        style={rowDownload?.status === "downloading" ? { "--download-progress": `${rowDownloadPercent}%` } : undefined}
+                        title={
+                          rowDownload?.status === "downloading"
+                            ? `Downloading ${playlist.title}: ${rowDownloadPercent}%`
+                            : playlist.is_offline_download || rowDownload?.status === "downloaded"
+                              ? "Remove download"
+                              : rowDownload?.status === "paused"
+                                ? "Resume download"
+                                : "Download for offline"
+                        }
+                        aria-label={
+                          rowDownload?.status === "downloading"
+                            ? `Downloading ${playlist.title}: ${rowDownloadPercent}%`
+                            : playlist.is_offline_download || rowDownload?.status === "downloaded"
+                              ? `${playlist.title} downloaded`
+                              : rowDownload?.status === "paused"
+                                ? `Resume download for ${playlist.title}`
+                                : `Download ${playlist.title} for offline playback`
+                        }
+                        disabled={opening || rowDownload?.status === "downloading"}
+                        onClick={(event) => {
+                          event.stopPropagation();
+                          if (playlist.is_offline_download || rowDownload?.status === "downloaded") {
+                            setRemoveDownloadTarget(playlist);
+                            return;
+                          }
+                          setPersistedPlaylistDownloads((current) => ({
+                            ...current,
+                            [String(playlist.id)]: {
+                              ...(current[String(playlist.id)] ?? {}),
+                              state: "downloading",
+                              progress: rowDownload?.progress ?? 0,
+                            },
+                          }));
+                          void downloadPlaylistByIdForOffline(playlist.id, currentUser).catch((requestError) => {
+                            setPersistedPlaylistDownloads((current) => ({
+                              ...current,
+                              [String(playlist.id)]: {
+                                ...(current[String(playlist.id)] ?? {}),
+                                state: "paused",
+                              },
+                            }));
+                            setError(requestError instanceof Error ? requestError.message : "Unable to download playlist.");
+                          });
+                        }}
+                        onKeyDown={(event) => event.stopPropagation()}
+                      >
+                        {rowDownload?.status === "downloading" ? (
+                          <span className="hs-search-track__download-progress">{rowDownloadPercent}</span>
+                        ) : (
                           <Icon
-                            name="check"
+                            name={playlist.is_offline_download || rowDownload?.status === "downloaded" ? "check" : "download"}
                             size={15}
                           />
-                        </button>
-                      ) : (
-                        <button
-                          type="button"
-                          className="hs-search-library-toggle is-saved"
-                          title={rowDownload?.status === "paused" ? "Resume download" : "Download for offline"}
-                          aria-label={rowDownload?.status === "paused" ? `Resume download for ${playlist.title}` : `Download ${playlist.title} for offline playback`}
-                          onClick={(event) => {
-                            event.stopPropagation();
-                            setPersistedPlaylistDownloads((current) => ({ ...current, [String(playlist.id)]: { ...(current[String(playlist.id)] ?? {}), state: "downloading", progress: rowDownload?.progress ?? 0 } }));
-                            void downloadPlaylistByIdForOffline(playlist.id, currentUser).catch((requestError) => {
-                              setPersistedPlaylistDownloads((current) => ({ ...current, [String(playlist.id)]: { ...(current[String(playlist.id)] ?? {}), state: "paused" } }));
-                              setError(requestError instanceof Error ? requestError.message : "Unable to download playlist.");
-                            });
-                          }}
-                          onKeyDown={(event) => event.stopPropagation()}
-                        >
-                          <Icon name="download" size={15} />
-                        </button>
-                      )}
-
+                        )}
+                      </button>
                     </span>
 
                   </div>
