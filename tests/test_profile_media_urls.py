@@ -347,3 +347,73 @@ async def test_recently_played_endpoint_uses_one_focused_database_query() -> Non
     assert result[0].play_count == 3
     assert result[0].last_played_at == now
     assert result[0].audio_url is not None
+
+
+@pytest.mark.asyncio
+async def test_profile_top_artists_include_their_own_stable_artwork_url() -> None:
+    now = datetime.now(UTC)
+    artist_track = SimpleNamespace(
+        id=uuid4(),
+        title="Top Track",
+        artist="HyperSync",
+        album="Artwork",
+        artwork_object_key="artwork/top-track.jpg",
+    )
+
+    class FakeResult:
+        def __init__(self, *, scalar=0, rows=None, first=None):
+            self.scalar = scalar
+            self.rows = rows or []
+            self.first = first
+
+        def scalar_one(self):
+            return self.scalar
+
+        def all(self):
+            return self.rows
+
+        def scalars(self):
+            return self
+
+        def first(self):
+            return self.first
+
+    class FakeSession:
+        def __init__(self):
+            self.results = iter([
+                FakeResult(scalar=0),
+                FakeResult(scalar=0),
+                FakeResult(scalar=0),
+                FakeResult(scalar=4),
+                FakeResult(scalar=120),
+                FakeResult(rows=[]),
+                FakeResult(rows=[("HyperSync", 4)]),
+                FakeResult(first=artist_track),
+            ])
+
+        async def execute(self, _statement):
+            return next(self.results)
+
+    user = cast(
+        User,
+        SimpleNamespace(
+            id=uuid4(),
+            username="listener",
+            created_at=now,
+            role=SimpleNamespace(value="user"),
+            profile=SimpleNamespace(
+                display_name="Listener",
+                bio=None,
+                music_activity_public=True,
+                avatar_object_key=None,
+            ),
+        ),
+    )
+    dashboard = await users_route.build_dashboard(
+        cast(AsyncSession, FakeSession()),
+        user,
+    )
+    assert dashboard.top_artists[0].artist == "HyperSync"
+    assert dashboard.top_artists[0].artwork_url == (
+        f"/api/catalog/tracks/{artist_track.id}/artwork"
+    )
