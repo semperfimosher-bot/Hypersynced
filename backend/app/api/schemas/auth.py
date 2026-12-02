@@ -8,6 +8,7 @@ class RegisterRequest(BaseModel):
     email: EmailStr
     password: str = Field(min_length=8, max_length=128)
     create_admin: bool = False
+    remember_me: bool = True
     admin_verification_password: str | None = Field(default=None, max_length=256)
 
 
