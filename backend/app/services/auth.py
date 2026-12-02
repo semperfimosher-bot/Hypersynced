@@ -545,6 +545,16 @@ def set_refresh_cookie(
         == "https"
     )
 
+    if not remember_me:
+        response.delete_cookie(
+            key="hypersync_refresh",
+            path="/api/auth",
+            secure=settings.environment == "production" or request_is_https,
+            httponly=True,
+            samesite="lax",
+        )
+        return
+
     response.set_cookie(
         key="hypersync_refresh",
         value=refresh_token,
@@ -858,6 +868,38 @@ async def refresh_authenticated_session(
         current_session,
         replacement_refresh_token,
     )
+
+
+async def delete_browser_sessions(
+    *,
+    database_session,
+    session_id=None,
+    visitor_token: str | None = None,
+    refresh_token: str | None = None,
+) -> int:
+    """Physically delete this browser's DB sessions, not just revoke them."""
+    conditions = []
+    if session_id is not None:
+        conditions.append(UserSession.id == session_id)
+    if visitor_token:
+        visitor_hash = hashlib.sha256(visitor_token.encode("utf-8")).hexdigest()
+        conditions.append(UserSession.visitor_token_hash == visitor_hash)
+    if refresh_token:
+        matched = await _refresh_session_for_token(
+            database_session,
+            refresh_token,
+            now=datetime.now(UTC),
+            lock=True,
+        )
+        if matched is not None:
+            conditions.append(UserSession.id == matched.id)
+    if not conditions:
+        return 0
+    result = await database_session.execute(
+        delete(UserSession).where(or_(*conditions))
+    )
+    await database_session.commit()
+    return int(result.rowcount or 0)
 
 
 async def delete_refresh_session(
