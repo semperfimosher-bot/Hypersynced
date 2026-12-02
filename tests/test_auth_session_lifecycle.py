@@ -967,6 +967,14 @@ async def test_admin_device_revoke_invalidates_linked_access_session() -> None:
                 visit_count=1,
             )
             session.add(device)
+            session.add(
+                UserSession(
+                    user_id=claims.user_id,
+                    visitor_token_hash=token_hash,
+                    refresh_token_hash=hash_refresh_token(create_refresh_token()),
+                    expires_at=datetime.now(UTC) + timedelta(days=2),
+                )
+            )
             await session.commit()
             device_number = device.id
 
@@ -981,6 +989,11 @@ async def test_admin_device_revoke_invalidates_linked_access_session() -> None:
             headers={"Authorization": f"Bearer {registered['access_token']}"},
         )
         assert protected.status_code == 401, protected.text
+        async with session_factory() as session:
+            remaining = await session.execute(
+                select(UserSession).where(UserSession.visitor_token_hash == token_hash)
+            )
+            assert remaining.scalars().all() == []
 
         heartbeat = await client.post(
             "/api/visitors/heartbeat",
