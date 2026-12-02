@@ -5,6 +5,7 @@ import {
 } from "react";
 
 import * as player from "../../audioPlayer.js";
+import { resolveArtworkUrl } from "../../artworkUrl.js";
 
 import {
   followUser,
@@ -600,13 +601,12 @@ export default function PublicProfilePage({
                     >
                       <div className="hs-recent-card__art">
                         <TrackArtwork
-                          src={
-                            track.artwork_url
-                          }
+                          src={resolveArtworkUrl(track)}
                           alt={
                             track.title
                           }
                           variant={1}
+                          priority
                         />
 
                         <span className="hs-play-count">
