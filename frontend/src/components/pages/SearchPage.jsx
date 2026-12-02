@@ -738,7 +738,7 @@ const [currentTrackIsPlaying, setCurrentTrackIsPlaying] = useState(
       [
         ...(Array.isArray(results?.albums) ? results.albums.map((item) => resolveArtworkUrl(item)) : []),
         ...(Array.isArray(results?.artists) ? results.artists.map((item) => resolveArtworkUrl(item)) : []),
-        ...(Array.isArray(results?.playlists) ? results.playlists.flatMap((item) => item?.artwork_urls ?? [item?.artwork_url]) : []),
+        ...(Array.isArray(results?.playlists) ? results.playlists.flatMap((item) => item?.artwork_urls ?? [resolveArtworkUrl(item)]) : []),
       ],
       48,
       true,
@@ -2628,7 +2628,7 @@ async function downloadOpenedPlaylist() {
     >
       {collaborationTracks.map((track, collaborationIndex) => {
         const trackIndex = displayResults.tracks.findIndex((item) => String(item.id) === String(track.id));
-        const artwork = resolveArtworkUrl(track.artwork_url);
+        const artwork = resolveArtworkUrl(track);
         const artists = splitArtistCredits(trackArtistCredits(track));
         return (
           <button
