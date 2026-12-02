@@ -16,13 +16,13 @@ function mockStorage(name) {
 test("profile snapshot returns instant-display data and removes playable URLs", () => {
   const mock = mockStorage("localStorage");
   try {
-    const source = { display_name: "Test", tracks_played: 9, recently_played: [{ id: 2, title: "Song", audio_url: "secret", artwork_url: "/art" }], top_artists: [{ artist: "Artist", plays: 3 }] };
+    const source = { display_name: "Test", tracks_played: 9, recently_played: [{ id: 2, title: "Song", audio_url: "secret", artwork_url: "/art" }], top_artists: [{ artist: "Artist", plays: 3, artwork_url: "/artist-art" }] };
     assert.equal(writeProfileSnapshot("user-1", source, 1000), true);
     const cached = readProfileSnapshot("user-1", 1001);
     assert.equal(cached.display_name, "Test");
     assert.equal(cached.recently_played[0].audio_url, undefined);
     assert.equal(cached.recently_played[0].title, "Song");
-    assert.deepEqual(cached.top_artists, [{ artist: "Artist", plays: 3 }]);
+    assert.deepEqual(cached.top_artists, [{ artist: "Artist", plays: 3, artwork_url: "/artist-art" }]);
     assert.equal(readProfileSnapshot("user-2", 1001), null);
   } finally { mock.restore(); }
 });
