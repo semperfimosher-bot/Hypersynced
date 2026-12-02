@@ -18,12 +18,12 @@ test("global app header search is restored and Search page remains wired", () =>
   assert.match(app, /onQueryChange=\{onQueryChange\}/);
 });
 
-test("playlist artwork requests eagerly with high priority and prewarms at high priority", () => {
+test("playlist artwork defers non-visible tiles while keeping a small warm-cache batch", () => {
   const artwork = read("./components/ui/PlaylistArtwork.jsx");
   const warmCache = read("./artworkWarmCache.js");
 
-  assert.match(artwork, /loading = ["']eager["']/);
-  assert.match(artwork, /fetchPriority = ["']high["']/);
+  assert.match(artwork, /loading = ["']lazy["']/);
+  assert.match(artwork, /fetchPriority = ["']auto["']/);
   assert.match(warmCache, /warmArtworkUrls\(urls, limit, true\)/);
 });
 
@@ -34,8 +34,8 @@ test("Home and Search cards request artwork eagerly at high priority", () => {
   const searchPage = read("./components/pages/SearchPage.jsx");
 
   assert.match(homeCards, /loading="eager" decoding="async" fetchPriority="high"/);
-  assert.match(searchArtwork, /loading = ["']eager["']/);
-  assert.match(searchArtwork, /fetchPriority = ["']high["']/);
+  assert.match(searchArtwork, /loading = ["']lazy["']/);
+  assert.match(searchArtwork, /fetchPriority = ["']auto["']/);
   assert.doesNotMatch(searchPage, /loading=\{\s*trackIndex < 6/);
 });
 
