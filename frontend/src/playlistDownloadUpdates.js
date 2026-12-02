@@ -172,3 +172,15 @@ export function missingPlaylistDownloadProgress(
       : 0
   );
 }
+
+
+export function buildPersistedPlaylistDownloadSnapshot(job, records = []) {
+  if (!job?.playlistId || !job?.ownerKey) return null;
+  const totalBytes = Math.max(0, Number(job.totalBytes) || 0);
+  const measuredBytes = (Array.isArray(records) ? records : []).reduce((sum, record) => sum + Math.max(0, Number(record?.cachedBytes) || 0), 0);
+  const savedBytes = Math.max(0, Number(job.downloadedBytes) || 0);
+  const downloadedBytes = Math.min(totalBytes || Number.MAX_SAFE_INTEGER, Math.max(measuredBytes, savedBytes));
+  const progress = totalBytes > 0 ? Math.max(0, Math.min(1, downloadedBytes / totalBytes)) : 0;
+  const state = job.state === "complete" ? "downloaded" : job.state === "downloading" || job.state === "error" || job.state === "paused" ? "paused" : "queued";
+  return { ownerKey: String(job.ownerKey), playlistId: String(job.playlistId), jobId: String(job.id ?? ""), state, progress: state === "downloaded" ? 1 : progress, downloadedBytes: state === "downloaded" ? totalBytes : downloadedBytes, totalBytes, trackKeys: Array.isArray(job.trackKeys) ? job.trackKeys : [], updatedAt: Number(job.updatedAt) || 0 };
+}

@@ -112,6 +112,7 @@ import {
   getOfflineArtworkUrl,
   getPlaylistDownloadJob,
   getPlaylistDownloadJobId,
+  getPlaylistDownloadSnapshot,
   reconcileDownloadedPlaylistMembership,
   removePlaylistFromOffline,
   removeTrackFromOffline,
@@ -680,11 +681,34 @@ const [
   trackProgress: {},
 });
 
+  const [persistedPlaylistDownloads, setPersistedPlaylistDownloads] = useState({});
+
+  useEffect(() => {
+    let cancelled = false;
+    const refreshPersistedPlaylistJobs = async () => {
+      const uniqueIds = [...new Set([...ownedPlaylists, ...savedPlaylists].map((item) => String(item?.id ?? "")).filter(Boolean))];
+      const entries = await Promise.all(uniqueIds.map(async (id) => [id, await getPlaylistDownloadSnapshot(offlineOwnerKey, id).catch(() => null)]));
+      if (!cancelled) setPersistedPlaylistDownloads(Object.fromEntries(entries.filter(([, value]) => value)));
+    };
+    void refreshPersistedPlaylistJobs();
+    const refresh = () => void refreshPersistedPlaylistJobs();
+    window.addEventListener("hypersync:offline-download-progress", refresh);
+    window.addEventListener("hypersync:offline-downloads-changed", refresh);
+    window.addEventListener("focus", refresh);
+    return () => {
+      cancelled = true;
+      window.removeEventListener("hypersync:offline-download-progress", refresh);
+      window.removeEventListener("hypersync:offline-downloads-changed", refresh);
+      window.removeEventListener("focus", refresh);
+    };
+  }, [offlineOwnerKey, ownedPlaylists, savedPlaylists, resetToken]);
+
   const playlistRowDownloads =
     useMemo(
       () =>
-        Object.fromEntries(
-          activePlaylistDownloads.map(
+        Object.fromEntries([
+          ...Object.entries(persistedPlaylistDownloads).map(([id, download]) => [id, { status: download.state, progress: download.progress }]),
+          ...activePlaylistDownloads.map(
             (download) => [
               String(
                 download.playlistId,
@@ -697,9 +721,10 @@ const [
               },
             ],
           ),
-        ),
+        ]),
       [
         activePlaylistDownloads,
+        persistedPlaylistDownloads,
       ],
     );
 
@@ -5567,7 +5592,7 @@ useEffect(() => {
                         </span>
                       ) : opening ? (
                         <span className="library-spinner" />
-                      ) : playlist.is_offline_download ? (
+                      ) : (playlist.is_offline_download || rowDownload?.status === "downloaded") ? (
                         <button
                           type="button"
                           className="hs-search-track__download is-downloaded hs-download-remove-trigger"
@@ -5590,10 +5615,23 @@ useEffect(() => {
                           />
                         </button>
                       ) : (
-                        <Icon
-                          name="chevron"
-                          size={16}
-                        />
+                        <button
+                          type="button"
+                          className="hs-search-library-toggle is-saved"
+                          title={rowDownload?.status === "paused" ? "Resume download" : "Download for offline"}
+                          aria-label={rowDownload?.status === "paused" ? `Resume download for ${playlist.title}` : `Download ${playlist.title} for offline playback`}
+                          onClick={(event) => {
+                            event.stopPropagation();
+                            setPersistedPlaylistDownloads((current) => ({ ...current, [String(playlist.id)]: { ...(current[String(playlist.id)] ?? {}), state: "downloading", progress: rowDownload?.progress ?? 0 } }));
+                            void downloadPlaylistByIdForOffline(playlist.id, currentUser).catch((requestError) => {
+                              setPersistedPlaylistDownloads((current) => ({ ...current, [String(playlist.id)]: { ...(current[String(playlist.id)] ?? {}), state: "paused" } }));
+                              setError(requestError instanceof Error ? requestError.message : "Unable to download playlist.");
+                            });
+                          }}
+                          onKeyDown={(event) => event.stopPropagation()}
+                        >
+                          <Icon name="download" size={15} />
+                        </button>
                       )}
 
                     </span>

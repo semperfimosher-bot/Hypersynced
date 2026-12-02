@@ -195,3 +195,15 @@ test(
     );
   },
 );
+
+
+test("persisted playlist download state restores progress and resumes interrupted jobs", async () => {
+  const { buildPersistedPlaylistDownloadSnapshot } = await import("./playlistDownloadUpdates.js");
+  const snapshot = buildPersistedPlaylistDownloadSnapshot({ id: "playlist:user:one", ownerKey: "user", playlistId: "one", state: "downloading", totalBytes: 1000, downloadedBytes: 100, trackKeys: ["a:v1", "b:v1"] }, [{ cachedBytes: 350 }, { cachedBytes: 250 }]);
+  assert.equal(snapshot.state, "paused");
+  assert.equal(snapshot.progress, 0.6);
+  assert.equal(snapshot.downloadedBytes, 600);
+  const complete = buildPersistedPlaylistDownloadSnapshot({ id: "job", ownerKey: "user", playlistId: "one", state: "complete", totalBytes: 1000 }, []);
+  assert.equal(complete.state, "downloaded");
+  assert.equal(complete.progress, 1);
+});

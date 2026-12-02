@@ -8373,6 +8373,14 @@ button:disabled {
 .hs-search-library-toggle:active:not(:disabled) {
   transform: scale(0.94);
 }
+.hs-search-track__download.hs-download-action {
+  width: 30px; height: 30px; min-width: 30px; border: 1px solid #00bce8;
+  border-radius: 7px; color: #343b43; background: #00bce8; cursor: pointer; box-shadow: none;
+}
+.hs-search-track__download.hs-download-action svg { stroke: #343b43; stroke-width: 2.8; }
+.hs-search-track__download.hs-download-action:hover:not(:disabled) { border-color: #35d5f7; color: #202a31; background: #35d5f7; transform: scale(0.97); }
+.hs-search-track__download.hs-download-action.is-downloaded { border-color: #00bce8; color: #343b43; background: #00bce8; }
+
 .hs-search-library-toggle.is-saved {
   border-color: #00bce8;
   background: #00bce8;

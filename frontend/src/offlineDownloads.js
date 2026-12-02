@@ -30,6 +30,10 @@ import {
 } from "./mediaNetworkCache.js";
 
 import {
+  buildPersistedPlaylistDownloadSnapshot,
+} from "./playlistDownloadUpdates.js";
+
+import {
   getMissingDownloadBytes,
   getOfflineDownloadWorkerCount,
 } from "./offlineDownloadMath.js";
@@ -165,8 +169,9 @@ function emitPlaylistDownloadProgress(
   };
 
   if (
-    normalizedSnapshot.state ===
-      "downloading"
+    normalizedSnapshot.state === "downloading" ||
+    normalizedSnapshot.state === "paused" ||
+    normalizedSnapshot.state === "error"
   ) {
     activePlaylistDownloadJobs.set(
       key,
@@ -3645,6 +3650,17 @@ export async function getPlaylistDownloadJob(
 }
 
 
+export async function getPlaylistDownloadSnapshot(ownerKey, playlistId) {
+  const job = await getPlaylistDownloadJob(ownerKey, playlistId);
+  if (!job) return null;
+  const records = await Promise.all((Array.isArray(job.trackKeys) ? job.trackKeys : []).map(async (key) => {
+    const parts = mediaKeyParts(key);
+    return parts ? getMediaRecord(parts.trackId, parts.mediaVersion).catch(() => null) : null;
+  }));
+  return buildPersistedPlaylistDownloadSnapshot(job, records);
+}
+
+
 export async function cleanupLegacyUnscopedDownloads() {
   const [
     records,
@@ -3932,6 +3948,7 @@ export async function recoverInterruptedDownloadJobs(
       1;
   }
 
+  if (recovered > 0) emitOfflineDownloadsChanged();
   return recovered;
 }
 
