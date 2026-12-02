@@ -201,7 +201,7 @@ function TrackArtwork({
             fallback.style.display = "grid";
           }
         }}
-      />
+      /> : null}
 
       <CoverPlaceholder
         variant={variant}
