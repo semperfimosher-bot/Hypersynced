@@ -14,12 +14,13 @@ test("cached track artwork rebuilds expired signed URLs from stable track IDs", 
   );
 });
 
-test("track artwork accepts the full track object and preserves image-less fallback", () => {
+test("track artwork resolves by track ID even when a cached history entry omitted artwork_url", () => {
   assert.equal(
     resolveArtworkUrl({ id: "track-456", title: "Song", artist: "Artist", artwork_url: "/api/catalog/tracks/track-456/artwork" }),
     "/api/catalog/tracks/track-456/artwork",
   );
   assert.equal(resolveArtworkUrl({ id: "track-789" }), null);
+  assert.equal(resolveArtworkUrl({ id: "track-789", title: "Song", artist: "Artist" }), "/api/catalog/tracks/track-789/artwork");
   assert.equal(
     resolveArtworkUrl({ id: "playlist-1", title: "Playlist", artwork_url: "https://images.example/cover.jpg" }),
     "https://images.example/cover.jpg",
