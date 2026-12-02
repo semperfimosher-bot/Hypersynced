@@ -766,6 +766,27 @@ const [
     selectedPlaylist?.id,
   ]);
 
+  useEffect(() => {
+    const playlistId = selectedPlaylist?.id;
+    if (!playlistId) return undefined;
+    const active = activePlaylistDownloads.some((item) => String(item.playlistId) === String(playlistId) && item.state === "downloading");
+    if (active) return undefined;
+    let cancelled = false;
+    void getPlaylistDownloadSnapshot(offlineOwnerKey, playlistId).then((snapshot) => {
+      if (cancelled) return;
+      if (!snapshot) {
+        setPlaylistDownload((current) => current.status === "downloading" ? current : { status: "idle", progress: 0, trackProgress: {} });
+        return;
+      }
+      setPlaylistDownload({
+        status: snapshot.state === "downloaded" ? "downloaded" : snapshot.state === "paused" ? "paused" : "idle",
+        progress: snapshot.progress,
+        trackProgress: {},
+      });
+    }).catch(() => {});
+    return () => { cancelled = true; };
+  }, [offlineOwnerKey, selectedPlaylist?.id, activePlaylistDownloads]);
+
   const [
     downloadedTracks,
     setDownloadedTracks,
