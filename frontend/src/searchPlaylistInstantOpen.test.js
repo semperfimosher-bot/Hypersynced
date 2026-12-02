@@ -76,3 +76,19 @@ test("opened in-playlist rows forcibly hide the far-right playlist signal label"
     /\.hs-search-track--playlist-download\s+\.hs-search-track__signals\s*\{[^}]*display:\s*none\s*!important/s,
   );
 });
+
+
+test("search playlist rows use a cyan square download action and show library membership", async () => {
+  const { readFile } = await import("node:fs/promises");
+  const searchPage = await readFile(new URL("./components/pages/SearchPage.jsx", import.meta.url), "utf8");
+  const searchStyles = await readFile(new URL("./styles/search.css", import.meta.url), "utf8");
+  assert.match(searchPage, /hs-search-playlist-download-button/);
+  assert.match(searchPage, /hs-search-playlist-library-label/);
+  assert.match(searchStyles, /\.hs-search-playlist-result-row[\s\S]*?\.hs-search-playlist-download-button/);
+});
+test("search track rows replace duration with a download check for downloaded tracks", async () => {
+  const { readFile } = await import("node:fs/promises");
+  const searchPage = await readFile(new URL("./components/pages/SearchPage.jsx", import.meta.url), "utf8");
+  assert.match(searchPage, /downloadedTrackIds\.has\(String\(track\.id\)\)/);
+  assert.match(searchPage, /hs-search-track-download-check/);
+});

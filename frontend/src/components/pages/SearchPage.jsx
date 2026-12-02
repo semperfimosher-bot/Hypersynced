@@ -706,15 +706,24 @@ const [currentTrackIsPlaying, setCurrentTrackIsPlaying] = useState(
   };
 
   const [downloadedMusicCount, setDownloadedMusicCount] = useState(null);
+  const [downloadedTrackIds, setDownloadedTrackIds] = useState(() => new Set());
+  const [optimisticSavedPlaylistIds, setOptimisticSavedPlaylistIds] = useState(() => new Set());
 
   useEffect(() => {
     let cancelled = false;
     const refreshDownloadedMusicCount = async () => {
       try {
         const tracks = await getDownloadedTracks(offlineOwnerKey);
-        if (!cancelled) setDownloadedMusicCount(Array.isArray(tracks) ? tracks.length : 0);
+        if (!cancelled) {
+          const downloaded = Array.isArray(tracks) ? tracks : [];
+          setDownloadedMusicCount(downloaded.length);
+          setDownloadedTrackIds(new Set(downloaded.map((track) => String(track.id ?? track.trackId ?? track.track_id ?? "")).filter(Boolean)));
+        }
       } catch {
-        if (!cancelled) setDownloadedMusicCount(0);
+        if (!cancelled) {
+          setDownloadedMusicCount(0);
+          setDownloadedTrackIds(new Set());
+        }
       }
     };
     void refreshDownloadedMusicCount();
@@ -4072,6 +4081,7 @@ async function downloadOpenedPlaylist() {
                                     ...playlist,
                                     is_saved: true,
                                   };
+                                  setOptimisticSavedPlaylistIds((current) => new Set([...current, playlistId]));
                                   setOptimisticPlaylistRowDownloads(current => ({
                                     ...current,
                                     [playlistId]: { status: "downloading", progress: 0 },
@@ -4180,7 +4190,7 @@ async function downloadOpenedPlaylist() {
                           </strong>
 
                           <small>
-                            {playlist.is_saved ? "✓ In Library" : "HyperSynced"}
+                            {playlist.is_saved || optimisticSavedPlaylistIds.has(String(playlist.id)) ? <em className="hs-search-playlist-library-label">In Library</em> : "HyperSynced"}
                           </small>
 
                         </span>
@@ -4209,29 +4219,38 @@ async function downloadOpenedPlaylist() {
 
 
 
-                        <span className="hs-search-track__play">
-                          {rowDownload?.status ===
-                          "downloading" ? (
-                            <span
-                              className="hs-search-track__download is-downloading hs-playlist-row-download-progress"
-                              style={{
-                                "--download-progress":
-                                  `${rowDownloadPercent}%`,
-                              }}
-                              title={`Downloading ${playlist.title}: ${rowDownloadPercent}%`}
-                              aria-label={`Downloading ${playlist.title}: ${rowDownloadPercent}%`}
-                            >
-                              <span className="hs-search-track__download-progress">
-                                {rowDownloadPercent}
-                              </span>
-                            </span>
-                          ) : (
-                            <Icon
-                              name="chevron"
-                              size={16}
-                            />
-                          )}
-                        </span>
+                        <button
+                          type="button"
+                          className={`hs-search-track__download hs-search-playlist-download-button ${rowDownload?.status === "downloaded" ? "is-downloaded" : rowDownload?.status === "downloading" ? "is-downloading" : ""}`}
+                          title={rowDownload?.status === "downloaded" ? "Downloaded for offline" : rowDownload?.status === "downloading" ? `Downloading ${rowDownloadPercent}%` : "Download playlist"}
+                          aria-label={rowDownload?.status === "downloaded" ? `${playlist.title} downloaded` : `Download ${playlist.title}`}
+                          disabled={Boolean(playlist.transient) || rowDownload?.status === "downloaded" || rowDownload?.status === "downloading"}
+                          onClick={async (event) => {
+                            event.stopPropagation();
+                            if (playlist.transient || rowDownload?.status === "downloaded" || rowDownload?.status === "downloading") return;
+                            if (!isRegistered) {
+                              onOpenAuth?.();
+                              return;
+                            }
+                            const playlistId = String(playlist.id);
+                            setOptimisticSavedPlaylistIds((current) => new Set([...current, playlistId]));
+                            setOptimisticPlaylistRowDownloads((current) => ({ ...current, [playlistId]: { status: "downloading", progress: 0 } }));
+                            if (!playlist.is_owner && !playlist.is_saved) {
+                              const ownerKey = currentUser?.id ?? currentUser?.username ?? "anonymous";
+                              applySavedPlaylistMembership(ownerKey, { ...playlist, is_saved: true }, true);
+                              window.dispatchEvent(new CustomEvent("hypersync:library-changed", { detail: { phase: "optimistic", playlist: { ...playlist, is_saved: true }, saved: true, ownerKey } }));
+                            }
+                            try {
+                              await downloadPlaylistByIdForOffline(playlist.id, currentUser, { ensureSaved: true });
+                              setOptimisticPlaylistRowDownloads((current) => ({ ...current, [playlistId]: { status: "downloaded", progress: 1 } }));
+                            } catch (requestError) {
+                              setOptimisticPlaylistRowDownloads((current) => ({ ...current, [playlistId]: { status: "error", progress: 0 } }));
+                              setPlaylistError(requestError instanceof Error ? requestError.message : "Unable to download playlist.");
+                            }
+                          }}
+                        >
+                          {rowDownload?.status === "downloaded" ? <Icon name="check" size={16} /> : rowDownload?.status === "downloading" ? <span className="hs-search-track__download-progress">{rowDownloadPercent}</span> : <Icon name="download" size={16} />}
+                        </button>
 
                       </div>
                     );
@@ -4424,8 +4443,8 @@ displayResults.tracks.length > 0 ? (
                         </span>
 
 
-                        <span className="hs-search-track__duration">
-                          {formatDuration(track.duration_seconds)}
+                        <span className={`hs-search-track__duration ${downloadedTrackIds.has(String(track.id)) ? "is-track-downloaded" : ""}`} title={downloadedTrackIds.has(String(track.id)) ? "Downloaded for offline" : formatDuration(track.duration_seconds)} aria-label={downloadedTrackIds.has(String(track.id)) ? `${track.title} downloaded` : formatDuration(track.duration_seconds)}>
+                          {downloadedTrackIds.has(String(track.id)) ? <span className="hs-search-track__download is-downloaded hs-search-track-download-check"><Icon name="check" size={15} /></span> : formatDuration(track.duration_seconds)}
                         </span>
 
 

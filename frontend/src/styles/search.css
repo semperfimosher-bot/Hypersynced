@@ -9917,3 +9917,71 @@ button:disabled {
 .hs-search-track--playlist-download .hs-search-track__signals {
   display: none !important;
 }
+
+
+/* Search result refinements: playlist download action and library membership. */
+.hs-search-playlist-result-row {
+  grid-template-columns: 28px 46px minmax(0, 1fr) minmax(78px, auto) 34px !important;
+}
+.hs-search-playlist-result-row .hs-search-track__copy {
+  grid-column: 3;
+}
+.hs-search-playlist-result-row .hs-search-track__signals {
+  grid-column: 4;
+}
+.hs-search-playlist-result-row .hs-search-playlist-download-button {
+  grid-column: 5;
+  width: 30px;
+  height: 30px;
+  justify-self: end;
+  border-radius: 7px;
+  background: #00bce8;
+  border-color: #00bce8;
+  color: #06131b;
+}
+.hs-search-playlist-result-row .hs-search-playlist-download-button svg {
+  stroke: #06131b;
+  stroke-width: 2.8;
+}
+.hs-search-playlist-result-row .hs-search-playlist-download-button:disabled {
+  cursor: default;
+  opacity: 1;
+}
+.hs-search-playlist-library-label {
+  color: #58dff5;
+  font-size: 7px;
+  font-style: italic;
+  font-weight: 600;
+}
+.hs-search-track__duration.is-track-downloaded {
+  display: grid;
+  place-items: center;
+}
+.hs-search-track-download-check {
+  width: 28px;
+  height: 28px;
+  min-width: 28px;
+  min-height: 28px;
+  border-radius: 7px;
+}
+.hs-search-track-download-check svg {
+  stroke: #06131b;
+  stroke-width: 2.8;
+}
+@media (max-width: 720px) {
+  .hs-search-playlist-result-row {
+    grid-template-columns: 42px minmax(0, 1fr) 34px !important;
+  }
+  .hs-search-playlist-result-row .hs-search-track__copy {
+    grid-column: 2;
+  }
+  .hs-search-playlist-result-row .hs-search-playlist-download-button {
+    grid-column: 3;
+  }
+  .hs-search-track-download-check {
+    width: 26px;
+    height: 26px;
+    min-width: 26px;
+    min-height: 26px;
+  }
+}
