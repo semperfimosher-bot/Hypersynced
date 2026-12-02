@@ -436,6 +436,7 @@ app.add_middleware(
     MemoryAdmissionMiddleware,
     upload_limit=settings.media_max_concurrent_uploads,
     stream_limit=settings.media_max_concurrent_streams,
+    artwork_limit=settings.media_max_concurrent_artwork,
     catalog_limit=settings.catalog_max_concurrent_exports,
 )
 

@@ -232,3 +232,26 @@ jobs:
             cat /tmp/hypersynced-public-health.json
           fi
           exit 1
+
+      - name: Verify frontend same-origin API proxy
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          endpoint="https://hypersynced.app/api/catalog/status"
+          for attempt in $(seq 1 12); do
+            status="$(curl --connect-timeout 5 --max-time 10 --silent --show-error --output /tmp/hypersynced-frontend-api.json --write-out '%{http_code}' --header 'Cache-Control: no-cache' "$endpoint" || true)"
+            if [ "$status" = "200" ]; then
+              echo "Frontend same-origin API proxy returned HTTP 200."
+              cat /tmp/hypersynced-frontend-api.json
+              exit 0
+            fi
+            echo "Frontend same-origin API proxy returned HTTP ${status:-000} (attempt $attempt/12)."
+            if [ "$attempt" -lt 12 ]; then
+              sleep 5
+            fi
+          done
+          echo "Frontend same-origin API proxy did not return HTTP 200."
+          if [ -f /tmp/hypersynced-frontend-api.json ]; then
+            cat /tmp/hypersynced-frontend-api.json
+          fi
+          exit 1

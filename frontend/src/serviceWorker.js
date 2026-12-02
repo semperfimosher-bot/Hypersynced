@@ -1020,6 +1020,36 @@ async function handleSameOriginImageRequest(request, networkFallback, scheduleBa
 const HTTP_ARTWORK_CACHE_NAME = "hypersynced-http-artwork-v1";
 const HTTP_ARTWORK_CACHE_LIMIT = 320;
 const HTTP_ARTWORK_MAX_BYTES = 12 * 1024 * 1024;
+// Cached catalog artwork is stable. Revalidating every cached image on every
+// render creates a request storm that can starve search and playback APIs.
+const HTTP_ARTWORK_REVALIDATE_INTERVAL_MS = 6 * 60 * 60 * 1000;
+const HTTP_ARTWORK_RETRY_INTERVAL_MS = 30 * 1000;
+const artworkRefreshAttempts = new Map();
+
+function rememberArtworkRefresh(url, timestamp = Date.now()) {
+  artworkRefreshAttempts.delete(url);
+  artworkRefreshAttempts.set(url, timestamp);
+  while (artworkRefreshAttempts.size > HTTP_ARTWORK_CACHE_LIMIT) {
+    artworkRefreshAttempts.delete(artworkRefreshAttempts.keys().next().value);
+  }
+}
+
+function shouldRefreshArtwork(url) {
+  const previous = artworkRefreshAttempts.get(url);
+  const now = Date.now();
+  if (previous !== undefined && now - previous < HTTP_ARTWORK_REVALIDATE_INTERVAL_MS) {
+    return false;
+  }
+  rememberArtworkRefresh(url, now);
+  return true;
+}
+
+function deferArtworkRefreshRetry(url) {
+  rememberArtworkRefresh(
+    url,
+    Date.now() - HTTP_ARTWORK_REVALIDATE_INTERVAL_MS + HTTP_ARTWORK_RETRY_INTERVAL_MS,
+  );
+}
 
 function isCatalogArtworkRequest(request) {
   if (request.method !== "GET") return false;
@@ -1057,14 +1087,29 @@ export async function handleCatalogArtworkRequest(request, networkFallback, sche
   const cached = await cache.match(request);
   const refreshRequest = new Request(request, { cache: "no-cache" });
   if (cached) {
-    if (typeof scheduleBackgroundTask === "function") {
+    if (
+      typeof scheduleBackgroundTask === "function" &&
+      shouldRefreshArtwork(request.url)
+    ) {
       scheduleBackgroundTask(networkFallback(refreshRequest)
-        .then((response) => cacheArtworkResponse(cache, request, response, true))
-        .catch(() => null));
+        .then((response) => {
+          if (!response?.ok) {
+            deferArtworkRefreshRetry(request.url);
+            return null;
+          }
+          rememberArtworkRefresh(request.url);
+          return cacheArtworkResponse(cache, request, response, true);
+        })
+        .catch(() => {
+          deferArtworkRefreshRetry(request.url);
+          return null;
+        }));
     }
     return cached;
   }
   const response = await networkFallback(refreshRequest);
+  if (response?.ok) rememberArtworkRefresh(request.url);
+  else deferArtworkRefreshRetry(request.url);
   await cacheArtworkResponse(cache, request, response).catch(() => {});
   return response;
 }

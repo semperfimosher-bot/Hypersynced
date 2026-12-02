@@ -117,6 +117,44 @@ async def test_artwork_has_its_own_budget_and_cannot_block_audio():
 
 
 @pytest.mark.asyncio
+async def test_artwork_budget_allows_a_bounded_visible_image_burst():
+    started = 0
+    all_started = asyncio.Event()
+    release = asyncio.Event()
+
+    async def app(scope, receive, send):
+        nonlocal started
+        started += 1
+        if started == 4:
+            all_started.set()
+        await release.wait()
+        await send({"type": "http.response.start", "status": 200, "headers": []})
+        await send({"type": "http.response.body", "body": b"ok"})
+
+    async def receive():
+        return {"type": "http.request", "body": b"", "more_body": False}
+
+    async def send(message):
+        pass
+
+    middleware = MemoryAdmissionMiddleware(
+        app,
+        artwork_limit=4,
+        admission_timeout_seconds=0.5,
+    )
+    tasks = [
+        asyncio.create_task(
+            middleware(make_scope(f"/api/catalog/tracks/song-{index}/artwork"), receive, send)
+        )
+        for index in range(4)
+    ]
+    await asyncio.wait_for(all_started.wait(), timeout=0.2)
+    assert started == 4
+    release.set()
+    await asyncio.gather(*tasks)
+
+
+@pytest.mark.asyncio
 async def test_uploads_still_reject_immediately_without_reading_body():
     entered = asyncio.Event()
     release_upload = asyncio.Event()

@@ -1266,9 +1266,12 @@ test(
   },
 );
 
-test("service worker artwork requests return cache immediately and refresh in background", async () => {
+test("service worker artwork cache avoids repeated revalidation storms", async () => {
   const serviceWorker = await loadServiceWorkerModule();
   const originalCaches = globalThis.caches;
+  const originalNow = Date.now;
+  let now = originalNow();
+  Date.now = () => now;
   const entries = new Map();
   const cache = {
     match: async (request) => entries.get(request.url)?.clone() ?? null,
@@ -1287,16 +1290,39 @@ test("service worker artwork requests return cache immediately and refresh in ba
     const first = await serviceWorker.handleCatalogArtworkRequest(request, network);
     assert.equal(first.status, 200);
     assert.equal(networkCalls, 1);
-    const scheduled = [];
-    const second = await serviceWorker.handleCatalogArtworkRequest(request, network, (task) => scheduled.push(task));
+
+    const immediateTasks = [];
+    const second = await serviceWorker.handleCatalogArtworkRequest(
+      request,
+      network,
+      (task) => immediateTasks.push(task),
+    );
     assert.equal(second.status, 200);
-    assert.equal(networkCalls, 2, "cached response is returned while the background refresh starts");
+    assert.equal(networkCalls, 1, "fresh cached artwork does not trigger another API request");
     assert.deepEqual(await second.arrayBuffer(), new Uint8Array([1]).buffer);
+    assert.deepEqual(immediateTasks, []);
+
+    now += 6 * 60 * 60 * 1000 + 1;
+    const scheduled = [];
+    const third = await serviceWorker.handleCatalogArtworkRequest(
+      request,
+      network,
+      (task) => scheduled.push(task),
+    );
+    assert.equal(third.status, 200);
+    assert.equal(networkCalls, 2, "stale artwork refreshes in the background");
+    assert.deepEqual(await third.arrayBuffer(), new Uint8Array([1]).buffer);
     await Promise.all(scheduled);
-    assert.equal(networkCalls, 2, "the refresh task is awaited without another network request");
-    const third = await serviceWorker.handleCatalogArtworkRequest(request, network);
-    assert.deepEqual(await third.arrayBuffer(), new Uint8Array([2]).buffer);
+
+    const fourth = await serviceWorker.handleCatalogArtworkRequest(
+      request,
+      network,
+      (task) => scheduled.push(task),
+    );
+    assert.deepEqual(await fourth.arrayBuffer(), new Uint8Array([2]).buffer);
+    assert.equal(networkCalls, 2, "a successful refresh starts a new freshness window");
   } finally {
+    Date.now = originalNow;
     if (originalCaches === undefined) delete globalThis.caches;
     else globalThis.caches = originalCaches;
   }

@@ -74,6 +74,7 @@ class Settings(BaseSettings):
     audio_max_upload_bytes: int = 512 * 1024 * 1024
     media_max_concurrent_uploads: int = 1
     media_max_concurrent_streams: int = 4
+    media_max_concurrent_artwork: int = 4
     catalog_max_concurrent_exports: int = 1
 
     jwt_secret: str = ""
@@ -329,8 +330,12 @@ class Settings(BaseSettings):
                 "AUDIO_MAX_UPLOAD_BYTES must be between 1 and "
                 "5,000,000,000 for single-request B2 uploads."
             )
-        if min(self.media_max_concurrent_uploads, self.media_max_concurrent_streams,
-               self.catalog_max_concurrent_exports) < 1:
+        if min(
+            self.media_max_concurrent_uploads,
+            self.media_max_concurrent_streams,
+            self.media_max_concurrent_artwork,
+            self.catalog_max_concurrent_exports,
+        ) < 1:
             raise ValueError("Media and catalog concurrency limits must be at least 1.")
         if self.api_max_concurrent_requests < 1:
             raise ValueError("API_MAX_CONCURRENT_REQUESTS must be at least 1.")

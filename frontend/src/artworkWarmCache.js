@@ -3,10 +3,12 @@ import { resolveArtworkUrl } from "./artworkUrl.js";
 const MAX_WARMED_ARTWORK_URLS = 600;
 const PERSISTED_ARTWORK_URLS_KEY = "hypersynced:warmed-artwork-urls:v1";
 const PERSISTED_ARTWORK_URL_LIMIT = 600;
-const MAX_PRIORITY_ARTWORKS = 48;
+const MAX_PRIORITY_ARTWORKS = 16;
 
 const warmedArtworkUrls = new Set();
-const MAX_ARTWORKS_PER_BATCH = 48;
+// Keep eager warming below the backend's bounded artwork-stream capacity.
+// Call sites may request larger batches, but the shared cap always wins.
+const MAX_ARTWORKS_PER_BATCH = 8;
 const warmedPriorityUrls = new Set();
 
 function readPersistedArtworkUrls() {
@@ -35,8 +37,12 @@ function rawArtwork(track) {
 export function warmArtworkUrls(rawUrls, limit = MAX_ARTWORKS_PER_BATCH, priority = false) {
   if (typeof Image === "undefined" || !Array.isArray(rawUrls)) return 0;
   let warmed = 0;
+  const batchLimit = Math.min(
+    MAX_ARTWORKS_PER_BATCH,
+    Math.max(0, Number(limit) || 0),
+  );
   for (const raw of rawUrls) {
-    if (warmed >= limit) break;
+    if (warmed >= batchLimit) break;
     const url = resolveArtworkUrl(raw);
     if (!url || warmedArtworkUrls.has(url)) continue;
     warmedArtworkUrls.add(url);
@@ -79,4 +85,4 @@ export function warmPlaylistArtwork(playlists, limit = MAX_ARTWORKS_PER_BATCH) {
 }
 
 // Warm a small subset from the previous session before the first page renders.
-if (typeof Image !== "undefined") warmArtworkUrls(readPersistedArtworkUrls(), 64, true);
+if (typeof Image !== "undefined") warmArtworkUrls(readPersistedArtworkUrls(), 8, true);
