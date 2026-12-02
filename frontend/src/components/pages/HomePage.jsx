@@ -5,7 +5,7 @@ import TrackActionMenu from "../music/TrackActionMenu.jsx";
 import useTrackActionMenu from "../../hooks/useTrackActionMenu.js";
 import { readCachedHomeSuggestions, writeCachedHomeSuggestions } from "../../homeSuggestions.js";
 import { warmTrackArtwork } from "../../artworkWarmCache.js";
-import { getCachedLibraryAsync } from "../../libraryCache.js";
+import { getCachedLibraryAsync, getCachedLibrary } from "../../libraryCache.js";
 import { getOfflineOwnerKey } from "../../offlineDownloads.js";
 import { getSuggestedMusic } from "../../profileApi.js";
 import {
@@ -110,11 +110,17 @@ function HomePage({ currentUser, onNavigate, onOpenAuth, onOpenArtist }) {
   const menu = useTrackActionMenu();
   const recentOwner = currentUser?.id ?? currentUser?.username ?? "guest-device";
   const artworkOwner = getOfflineOwnerKey(currentUser);
+  const [cachedLibraryTracks, setCachedLibraryTracks] = useState(() => {
+    const cached = getCachedLibrary(artworkOwner);
+    return Array.isArray(cached?.tracks) ? cached.tracks : [];
+  });
   useEffect(() => {
     let cancelled = false;
     void getCachedLibraryAsync(artworkOwner).then((library) => {
       if (cancelled) return;
-      warmTrackArtwork(Array.isArray(library?.tracks) ? library.tracks : [], 48, true);
+      const tracks = Array.isArray(library?.tracks) ? library.tracks : [];
+      setCachedLibraryTracks(tracks);
+      warmTrackArtwork(tracks, 48, true);
     }).catch(() => {});
     return () => { cancelled = true; };
   }, [artworkOwner]);
@@ -230,14 +236,13 @@ function HomePage({ currentUser, onNavigate, onOpenAuth, onOpenArtist }) {
   const playNext = (track) => { if (player.playTrackNext(track)) window.dispatchEvent(new CustomEvent("hypersynced:status-message", { detail: "Added to Play Next" })); };
   // Request a broad recommendation pool so Home cannot disappear when every song is recently played.
   // Quick Picks prioritize songs outside the locally known recent-history set, then fill from the catalog.
-  const homeDiscoveryPool = suggestedTracks.length ? suggestedTracks : recentlyAdded;
-  const discovery = [...homeDiscoveryPool].filter((track, index, all) =>
-    track?.id && all.findIndex((candidate) => String(candidate?.id) === String(track.id)) === index
-  ).slice(0, 12);
-  const recentTrackIds = new Set(recentlyPlayed.map((track) => String(track?.id ?? "")).filter(Boolean));
-  const quickPickPool = [...homeDiscoveryPool, ...recentlyAdded].filter((track, index, all) =>
+  const homeDiscoveryPool = [...suggestedTracks, ...recentlyAdded, ...cachedLibraryTracks, ...recentlyPlayed];
+  const uniqueHomeTracks = homeDiscoveryPool.filter((track, index, all) =>
     track?.id && all.findIndex((candidate) => String(candidate?.id) === String(track.id)) === index
   );
+  const discovery = uniqueHomeTracks.slice(0, 12);
+  const recentTrackIds = new Set(recentlyPlayed.map((track) => String(track?.id ?? "")).filter(Boolean));
+  const quickPickPool = uniqueHomeTracks;
   const quickPicks = [...quickPickPool.filter((track) => !recentTrackIds.has(String(track.id))), ...quickPickPool.filter((track) => recentTrackIds.has(String(track.id)))].slice(0, 6);
   const artworkWarmTracks = [...quickPicks, ...recentlyPlayed, ...suggestedTracks, ...recentlyAdded];
   const artworkWarmKey = artworkWarmTracks.map((track) => track?.id).filter(Boolean).join("|");
