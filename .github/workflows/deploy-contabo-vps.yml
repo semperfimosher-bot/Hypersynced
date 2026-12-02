@@ -203,3 +203,32 @@ jobs:
           docker image rm "hypersynced-backend:rollback-$DEPLOY_RUN_ID" >/dev/null 2>&1 || true
           echo "Deployment successful: $DEPLOY_COMMIT"
           REMOTE
+
+  public-api-health:
+    name: Verify public API health endpoint
+    needs: deploy
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Require HTTP 200 from production API health endpoint
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          endpoint="https://api.hypersynced.app/health"
+          for attempt in $(seq 1 12); do
+            status="$(curl --connect-timeout 5 --max-time 10 --silent --show-error --output /tmp/hypersynced-public-health.json --write-out '%{http_code}' --header 'Cache-Control: no-cache' "$endpoint" || true)"
+            if [ "$status" = "200" ]; then
+              echo "Production API health endpoint returned HTTP 200."
+              cat /tmp/hypersynced-public-health.json
+              exit 0
+            fi
+            echo "Production API health endpoint returned HTTP ${status:-000} (attempt $attempt/12)."
+            if [ "$attempt" -lt 12 ]; then
+              sleep 5
+            fi
+          done
+          echo "Production API health endpoint did not return HTTP 200."
+          if [ -f /tmp/hypersynced-public-health.json ]; then
+            cat /tmp/hypersynced-public-health.json
+          fi
+          exit 1
