@@ -364,7 +364,7 @@ async def test_profile_top_artists_include_their_own_stable_artwork_url() -> Non
         def __init__(self, *, scalar=0, rows=None, first=None):
             self.scalar = scalar
             self.rows = rows or []
-            self.first = first
+            self._first = first
 
         def scalar_one(self):
             return self.scalar
@@ -376,7 +376,7 @@ async def test_profile_top_artists_include_their_own_stable_artwork_url() -> Non
             return self
 
         def first(self):
-            return self.first
+            return self._first
 
     class FakeSession:
         def __init__(self):
