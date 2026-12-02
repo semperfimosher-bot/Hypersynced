@@ -4326,7 +4326,10 @@ useEffect(() => {
                           {track.title}
                         </strong>
 
-
+                        <small>
+                          {track.artist || "Unknown Artist"}
+                          {track.album ? ` • ${track.album}` : ""}
+                        </small>
 
                       </span>
 
