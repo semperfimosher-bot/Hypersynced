@@ -3894,30 +3894,7 @@ useEffect(() => {
 
               <button
                 type="button"
-                className="hs-search-playlist-primary"
-                disabled={
-                  selectedPlaylist.tracks.length ===
-                  0
-                }
-                onClick={() => {
-                  playPlaylist(
-                    0,
-                    selectedPlaylist.tracks,
-                  );
-                }}
-              >
-                <Icon
-                  name="play"
-                  size={15}
-                />
-
-                Play
-              </button>
-
-
-              <button
-                type="button"
-                className="hs-search-playlist-action"
+                className="hs-search-playlist-action hs-search-playlist-download-header"
                 disabled={
                   selectedPlaylist.tracks.length ===
                     0 ||
