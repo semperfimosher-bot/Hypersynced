@@ -36,6 +36,7 @@ test("playlist artwork warming extracts covers and respects a request cap", asyn
   ], 3);
 
   assert.equal(warmed, 3);
+  assert.ok(images.every((image) => image.fetchPriority === "high"));
   assert.deepEqual(
     images.map((image) => image.url),
     [
