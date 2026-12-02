@@ -713,8 +713,6 @@ async def _load_track_candidates(
         )
         return genre_candidates
 
-    prefix_pattern = f"{term}%"
-
     contains_pattern = f"%{term}%"
 
     stmt = select(
@@ -756,7 +754,7 @@ async def _load_track_candidates(
             else (1.0, 0.92, 0.78)
         )
 
-        for field, weight in zip(fields, field_weights):
+        for field, weight in zip(fields, field_weights, strict=True):
             # Trigram indexes support both ordinary similarity (%) and
             # word-similarity (<%). The latter is much better for a query
             # matching part of a longer title/artist/album value.
@@ -1157,7 +1155,13 @@ def _match_for_track(
         closest = max(
             [
                 (
-                    SequenceMatcher(None, normalized_query, normalize_text(value)).ratio() * 100 + bonus,
+                    SequenceMatcher(
+                        None,
+                        normalized_query,
+                        normalize_text(value),
+                    ).ratio()
+                    * 100
+                    + bonus,
                     field,
                 )
                 for field, value, bonus in fuzzy_fields
