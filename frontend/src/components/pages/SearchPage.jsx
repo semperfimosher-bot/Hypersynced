@@ -149,6 +149,7 @@ import {
 
 import {
   warmTrackArtwork,
+  warmArtworkUrls,
 } from "../../artworkWarmCache.js";
 
 import {
@@ -729,7 +730,20 @@ const [currentTrackIsPlaying, setCurrentTrackIsPlaying] = useState(
   // This fetches their first media range before the user clicks Play.
   useEffect(() => {
     const tracks = Array.isArray(results?.tracks) ? results.tracks : [];
-    if (!tracks.length || globalThis.navigator?.onLine === false) return;
+    if (globalThis.navigator?.onLine === false) return;
+    // Start artwork requests as soon as the search payload arrives, before
+    // the result rows paint. Keep this bounded and independent of playback.
+    warmTrackArtwork(tracks, 24, true);
+    warmArtworkUrls(
+      [
+        ...(Array.isArray(results?.albums) ? results.albums.map((item) => item?.artwork_url) : []),
+        ...(Array.isArray(results?.artists) ? results.artists.map((item) => item?.artwork_url) : []),
+        ...(Array.isArray(results?.playlists) ? results.playlists.flatMap((item) => item?.artwork_urls ?? [item?.artwork_url]) : []),
+      ],
+      24,
+      true,
+    );
+    if (!tracks.length) return;
     let cancelled = false;
     const candidates = tracks.slice(0, 5).filter((track) => track?.id);
     let cursor = 0;
