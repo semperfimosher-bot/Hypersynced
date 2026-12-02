@@ -21,6 +21,8 @@ import {
   readCachedUserProfile,
   saveAuthSession,
   shouldRememberSession,
+  getSessionId,
+  getVisitorToken,
 } from "./storage.js";
 
 export {
@@ -326,12 +328,19 @@ export function restoreSession() {
 export function logoutSession() {
   // Clear local authenticated state immediately. Logout must never trigger
   // automatic refresh/re-authentication through apiRequest.
+  const sessionId = getSessionId();
+  const visitorToken = getVisitorToken();
   clearAuthSession();
   void clearOfflineIdentity().catch(() => {});
 
   return fetch(`${API_BASE}/auth/logout`, {
     method: "POST",
     credentials: "include",
+    headers: {
+      "Content-Type": "application/json",
+      ...(visitorToken ? { "X-HS-Visitor-Id": visitorToken } : {}),
+    },
+    body: JSON.stringify({ session_id: sessionId }),
   }).catch(() => {
     // Local logout remains complete even if the server is unreachable.
     // The server-side session will expire; cookie deletion requires a
