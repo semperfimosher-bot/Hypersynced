@@ -39,6 +39,12 @@ async def visitor_heartbeat(
         )
     hashed = token_hash(token)
     now = datetime.now(UTC)
+    # Remove expired/revoked rows during routine device activity so abandoned sessions do not accumulate.
+    await session.execute(
+        delete(UserSession).where(
+            (UserSession.revoked_at.is_not(None)) | (UserSession.expires_at <= now)
+        )
+    )
     result = await session.execute(select(VisitorDevice).where(VisitorDevice.token_hash == hashed))
     device = result.scalar_one_or_none()
     if device is not None and device.revoked_at is not None:
