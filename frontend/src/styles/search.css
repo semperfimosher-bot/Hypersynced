@@ -10073,9 +10073,21 @@ button:disabled {
   display: none !important;
 }
 .hs-library-playlist-row .hs-search-track__play {
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  /* This is only the layout wrapper, not a second visible control. */
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: auto !important;
+  min-width: 0 !important;
+  height: auto !important;
+  min-height: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  color: inherit !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  transform: none !important;
 }
 .hs-library-playlist-row .hs-library-playlist-download-control {
   display: inline-grid !important;
