@@ -46,6 +46,7 @@ import {
   getMyRecentlyPlayed,
 } from "../../profileApi.js";
 import { readFollowedArtistsCache, writeFollowedArtistsCache } from "../../followedArtistsCache.js";
+import { artistArtworkCacheKey, readArtistArtworkCache, writeArtistArtworkCache } from "../../artistArtworkCache.js";
 import { getArtistProfile } from "../../artistApi.js";
 
 import Icon from
@@ -499,7 +500,10 @@ const [
   selectedLibraryEntity,
   setSelectedLibraryEntity,
 ] = useState(null);
-const [artistCatalogProfiles, setArtistCatalogProfiles] = useState({});
+const [artistCatalogProfiles, setArtistCatalogProfiles] = useState(() => {
+  const cachedArtwork = readArtistArtworkCache(followedArtistsCacheOwner);
+  return Object.fromEntries(Object.entries(cachedArtwork).map(([name, artwork_url]) => [artistArtworkCacheKey(name), { name, artwork_url }]));
+});
 
 const [
   focusedLibraryTrack,
@@ -3041,6 +3045,58 @@ useEffect(() => {
   useEffect(() => {
     warmArtworkUrls(libraryArtists.map((artist) => artist.artwork_url), 48, true);
   }, [libraryArtists]);
+
+  useEffect(() => {
+    const cachedArtwork = readArtistArtworkCache(followedArtistsCacheOwner);
+    setArtistCatalogProfiles((current) => {
+      const next = { ...current };
+      for (const [name, artwork_url] of Object.entries(cachedArtwork)) {
+        const key = artistArtworkCacheKey(name);
+        if (!next[key]?.artwork_url) next[key] = { ...next[key], name, artwork_url };
+      }
+      return next;
+    });
+  }, [followedArtistsCacheOwner]);
+
+  useEffect(() => {
+    if (!online || currentUser?.account_type !== "registered" || !followedArtists.length) return undefined;
+    let active = true;
+    const known = readArtistArtworkCache(followedArtistsCacheOwner);
+    const pending = followedArtists
+      .map((artist) => String(artist?.name ?? "").trim())
+      .filter((name) => name && !known[artistArtworkCacheKey(name)] && !artistCatalogProfiles[artistArtworkCacheKey(name)]?.artwork_url)
+      .slice(0, 48);
+    const loadBatch = async () => {
+      for (let index = 0; index < pending.length; index += 4) {
+        const batch = pending.slice(index, index + 4);
+        const profiles = await Promise.all(batch.map((name) =>
+          getArtistProfile(name, followedArtistsCacheOwner).catch(() => null)
+        ));
+        if (!active) return;
+        const updates = {};
+        profiles.forEach((profile, profileIndex) => {
+          const name = String(profile?.name ?? batch[profileIndex] ?? "").trim();
+          const artwork_url = profile?.artwork_url
+            || profile?.image_url
+            || profile?.albums?.find((album) => album?.artwork_url)?.artwork_url
+            || profile?.tracks?.find((track) => track?.artwork_url)?.artwork_url
+            || null;
+          if (name && artwork_url) updates[artistArtworkCacheKey(name)] = { ...profile, name, artwork_url };
+        });
+        if (Object.keys(updates).length) {
+          setArtistCatalogProfiles((current) => {
+            const next = { ...current, ...updates };
+            const persisted = { ...known };
+            for (const [key, profile] of Object.entries(next)) if (profile?.artwork_url) persisted[key] = profile.artwork_url;
+            writeArtistArtworkCache(followedArtistsCacheOwner, persisted);
+            return next;
+          });
+        }
+      }
+    };
+    void loadBatch();
+    return () => { active = false; };
+  }, [online, currentUser?.account_type, followedArtistsCacheOwner, followedArtists, artistCatalogProfiles]);
 
   useEffect(() => {
     const ownerScope = String(followedArtistsCacheOwner ?? "guest");
