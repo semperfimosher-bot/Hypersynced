@@ -10067,6 +10067,46 @@ button:disabled {
 }
 
 
+
+/* Library playlist rows: one download control only; never render the legacy second button. */
+.hs-library-playlist-row .hs-search-track__play > :not(.hs-library-playlist-download-control) {
+  display: none !important;
+}
+.hs-library-playlist-row .hs-search-track__play {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.hs-library-playlist-row .hs-library-playlist-download-control {
+  display: inline-grid !important;
+  width: 30px !important;
+  height: 30px !important;
+  min-width: 30px !important;
+  min-height: 30px !important;
+  padding: 0 !important;
+  place-items: center !important;
+  border: 1px solid rgba(130, 170, 192, 0.35) !important;
+  border-radius: 7px !important;
+  color: rgba(155, 184, 199, 0.85) !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+.hs-library-playlist-row .hs-library-playlist-download-control.is-downloaded {
+  border-color: #00bce8 !important;
+  color: #06131b !important;
+  background: #00bce8 !important;
+}
+.hs-library-playlist-row .hs-library-playlist-download-control svg {
+  stroke: currentColor;
+  stroke-width: 2.8;
+}
+.hs-library-playlist-row .hs-library-playlist-download-control.is-downloaded svg {
+  stroke: #06131b;
+}
+.hs-library-playlist-row .hs-library-playlist-download-control.is-downloading {
+  background: conic-gradient(#00bce8 var(--download-progress, 0%), rgba(130,170,192,.16) 0) !important;
+}
+
 /* Playlist detail header download control deliberately matches Add to Library. */
 .hs-search-playlist-view__actions .hs-search-playlist-download-header {
   min-height: 32px;
