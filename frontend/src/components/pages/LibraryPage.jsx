@@ -3894,7 +3894,7 @@ useEffect(() => {
 
               <button
                 type="button"
-                className="hs-search-playlist-action hs-search-playlist-download-header"
+                className={`hs-search-playlist-action hs-search-playlist-download-header ${playlistDownload.status === "downloaded" ? "is-downloaded" : ""}`}
                 disabled={
                   selectedPlaylist.tracks.length ===
                     0 ||
