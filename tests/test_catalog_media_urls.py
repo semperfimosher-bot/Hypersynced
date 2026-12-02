@@ -281,8 +281,14 @@ async def test_get_track_returns_media_cache_metadata(
 
 
 @pytest.mark.asyncio
-async def test_artwork_proxy_redirects_to_b2_without_server_side_stream(monkeypatch) -> None:
-    track = SimpleNamespace(id=uuid4(), is_published=True, artwork_object_key="artwork/private.jpg")
+async def test_artwork_proxy_redirects_to_b2_without_server_side_stream(
+    monkeypatch,
+) -> None:
+    track = SimpleNamespace(
+        id=uuid4(),
+        is_published=True,
+        artwork_object_key="artwork/private.jpg",
+    )
 
     class FakeResult:
         @staticmethod
@@ -294,10 +300,15 @@ async def test_artwork_proxy_redirects_to_b2_without_server_side_stream(monkeypa
             return self
         async def __aexit__(self, exc_type, exc, tb):
             return False
+
         async def execute(self, *args, **kwargs):
             return FakeResult()
 
-    monkeypatch.setattr(catalog_route, "get_session_factory", lambda: lambda: FakeSession())
+    monkeypatch.setattr(
+        catalog_route,
+        "get_session_factory",
+        lambda: lambda: FakeSession(),
+    )
     monkeypatch.setattr(
         catalog_route,
         "create_presigned_download_url",
@@ -321,10 +332,16 @@ async def test_artwork_proxy_redirects_to_b2_without_server_side_stream(monkeypa
 
 
 @pytest.mark.asyncio
-async def test_artwork_proxy_returns_retryable_503_when_signing_fails(monkeypatch) -> None:
+async def test_artwork_proxy_returns_retryable_503_when_signing_fails(
+    monkeypatch,
+) -> None:
     from fastapi import HTTPException
 
-    track = SimpleNamespace(id=uuid4(), is_published=True, artwork_object_key="artwork/private.jpg")
+    track = SimpleNamespace(
+        id=uuid4(),
+        is_published=True,
+        artwork_object_key="artwork/private.jpg",
+    )
 
     class FakeResult:
         @staticmethod
@@ -344,7 +361,11 @@ async def test_artwork_proxy_returns_retryable_503_when_signing_fails(monkeypatc
     def fail_signing(object_key: str) -> str:
         raise RuntimeError("private-storage-credentials-detail")
 
-    monkeypatch.setattr(catalog_route, "create_presigned_download_url", fail_signing)
+    monkeypatch.setattr(
+        catalog_route,
+        "create_presigned_download_url",
+        fail_signing,
+    )
     with pytest.raises(HTTPException) as caught:
         await catalog_route.get_track_artwork(track.id)
 
