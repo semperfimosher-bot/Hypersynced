@@ -1580,9 +1580,7 @@ const [currentTrackIsPlaying, setCurrentTrackIsPlaying] = useState(
             track.audio_url,
 
           artworkUrl:
-            resolveArtworkUrl(
-              track.artwork_url,
-            ),
+            resolveArtworkUrl(track),
 
           mimeType:
             track.mime_type ??
@@ -4296,9 +4294,7 @@ displayResults.tracks.length > 0 ? (
                   ) => {
 
                     const artworkUrl =
-                      resolveArtworkUrl(
-                        track.artwork_url,
-                      );
+                      resolveArtworkUrl(track);
 
                     const isCurrentTrack =
                       activeFilter === "all" &&
