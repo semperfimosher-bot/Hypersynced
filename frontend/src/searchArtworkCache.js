@@ -1,86 +1,116 @@
-const DB = "hs-search-art";
-const STORE = "imgs";
-const MAX = 200;
-const MAX_BYTES = 40 * 1024 * 1024;
+import {
+  getArtworkCacheResponse,
+  putArtworkCacheResponse,
+} from "./artworkCacheStorage.js";
+
 const REVALIDATE_MS = 24 * 60 * 60 * 1000;
+const MAX_SEARCH_ARTWORK_BYTES = 2 * 1024 * 1024;
 const inflight = new Map();
 
-function open() {
-  if (!globalThis.indexedDB) return Promise.resolve(null);
+async function getLegacyArtwork(url) {
+  if (!globalThis.indexedDB) return null;
   return new Promise((resolve) => {
-    const req = indexedDB.open(DB, 1);
-    req.onupgradeneeded = () => req.result.createObjectStore(STORE, { keyPath: "url" });
-    req.onsuccess = () => resolve(req.result);
-    req.onerror = () => resolve(null);
-  });
-}
-async function get(url) {
-  const db = await open();
-  if (!db) return null;
-  return new Promise((resolve) => {
-    const tx = db.transaction(STORE);
-    const req = tx.objectStore(STORE).get(url);
-    req.onsuccess = () => resolve(req.result || null);
-    req.onerror = () => resolve(null);
-    tx.oncomplete = () => db.close();
-  });
-}
-async function put(entry) {
-  const db = await open();
-  if (!db) return;
-  return new Promise((resolve) => {
-    const tx = db.transaction(STORE, "readwrite");
-    tx.objectStore(STORE).put(entry);
-    tx.oncomplete = () => { db.close(); resolve(true); };
-    tx.onerror = tx.onabort = () => { db.close(); resolve(false); };
-  });
-}
-async function trim() {
-  const db = await open();
-  if (!db) return;
-  return new Promise((resolve) => {
-    const tx = db.transaction(STORE, "readwrite");
-    const store = tx.objectStore(STORE);
-    const req = store.getAll();
-    req.onsuccess = () => {
-      const items = (req.result || []).sort((a, b) => a.last - b.last);
-      let bytes = items.reduce((sum, item) => sum + (item.blob?.size || 0), 0);
-      while (items.length > MAX || bytes > MAX_BYTES) {
-        const item = items.shift();
-        if (!item) break;
-        bytes -= item.blob?.size || 0;
-        store.delete(item.url);
+    let request;
+    try {
+      request = indexedDB.open("hs-search-art", 1);
+    } catch {
+      resolve(null);
+      return;
+    }
+    request.onupgradeneeded = () => {
+      if (!request.result.objectStoreNames.contains("imgs")) {
+        request.result.createObjectStore("imgs", { keyPath: "url" });
       }
     };
-    tx.oncomplete = () => { db.close(); resolve(); };
-    tx.onerror = () => { db.close(); resolve(); };
+    request.onsuccess = () => {
+      const db = request.result;
+      if (!db.objectStoreNames.contains("imgs")) {
+        db.close();
+        resolve(null);
+        return;
+      }
+      const tx = db.transaction("imgs", "readonly");
+      const getRequest = tx.objectStore("imgs").get(url);
+      getRequest.onsuccess = () => resolve(getRequest.result || null);
+      getRequest.onerror = () => resolve(null);
+      tx.oncomplete = () => db.close();
+      tx.onerror = () => db.close();
+    };
+    request.onerror = () => resolve(null);
   });
 }
-export async function getSearchArtwork(url) {
-  const item = await get(url);
-  if (!item?.blob) return null;
-  void put({ ...item, last: Date.now() });
-  return { blob: item.blob, stale: Date.now() - item.saved > REVALIDATE_MS };
+
+async function deleteLegacyArtwork(url) {
+  if (!globalThis.indexedDB) return;
+  await new Promise((resolve) => {
+    let request;
+    try {
+      request = indexedDB.open("hs-search-art", 1);
+    } catch {
+      resolve();
+      return;
+    }
+    request.onsuccess = () => {
+      const db = request.result;
+      if (!db.objectStoreNames.contains("imgs")) {
+        db.close();
+        resolve();
+        return;
+      }
+      const tx = db.transaction("imgs", "readwrite");
+      tx.objectStore("imgs").delete(url);
+      tx.oncomplete = () => { db.close(); resolve(); };
+      tx.onerror = tx.onabort = () => { db.close(); resolve(); };
+    };
+    request.onerror = () => resolve();
+  });
 }
+
+export async function getSearchArtwork(url) {
+  if (!url) return null;
+  const response = await getArtworkCacheResponse(url);
+  if (response) {
+    try {
+      const blob = await response.blob();
+      if (!blob.size) return null;
+      const saved = Number(response.headers.get("X-Hypersynced-Cached-At")) || Date.now();
+      return { blob, stale: Date.now() - saved > REVALIDATE_MS };
+    } catch {
+      return null;
+    }
+  }
+
+  // One-time compatibility path: move artwork saved by older app builds out
+  // of IndexedDB and into the dedicated CacheStorage artwork cache.
+  const legacy = await getLegacyArtwork(url);
+  if (!legacy?.blob) return null;
+  await putArtworkCacheResponse(url, new Response(legacy.blob, {
+    headers: { "Content-Type": legacy.blob.type || "image/jpeg" },
+  }), { maxBytes: MAX_SEARCH_ARTWORK_BYTES });
+  void deleteLegacyArtwork(url);
+  return { blob: legacy.blob, stale: Date.now() - Number(legacy.saved || 0) > REVALIDATE_MS };
+}
+
 export async function refreshSearchArtwork(url) {
   if (!url) return null;
   if (inflight.has(url)) return inflight.get(url);
   const task = (async () => {
     try {
       const response = await fetch(url, { cache: "default", credentials: "omit" });
-      if (!response.ok || !response.headers.get("content-type")?.startsWith("image/")) return null;
+      if (!response.ok || !response.headers.get("content-type")?.toLowerCase().startsWith("image/")) return null;
       const blob = await response.blob();
-      if (!blob.size || blob.size > 2 * 1024 * 1024) return null;
-      const old = await get(url);
-      if (old?.blob?.size === blob.size && old.blob.type === blob.type) {
-        await put({ ...old, saved: Date.now(), last: Date.now() });
-        return old.blob;
-      }
-      await put({ url, blob, saved: Date.now(), last: Date.now() });
-      await trim();
+      if (!blob.size || blob.size > MAX_SEARCH_ARTWORK_BYTES) return null;
+      await putArtworkCacheResponse(url, new Response(blob, {
+        headers: {
+          "Content-Type": blob.type || response.headers.get("Content-Type") || "image/jpeg",
+          "Content-Length": String(blob.size),
+          ...(response.headers.get("ETag") ? { ETag: response.headers.get("ETag") } : {}),
+          ...(response.headers.get("Last-Modified") ? { "Last-Modified": response.headers.get("Last-Modified") } : {}),
+        },
+      }), { maxBytes: MAX_SEARCH_ARTWORK_BYTES });
       return blob;
     } catch {
-      // Direct <img src> still renders even when cross-origin cache fetch is blocked.
+      // Direct image rendering remains the fallback when CacheStorage is unavailable.
       return null;
     } finally {
       inflight.delete(url);

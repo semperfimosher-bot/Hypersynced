@@ -6,8 +6,11 @@ import {
   getArtwork,
   getMediaRecord,
   MEDIA_CHUNK_SIZE,
-  saveArtwork,
 } from "./mediaStore.js";
+import {
+  getArtworkCacheResponse,
+  putArtworkCacheResponse,
+} from "./artworkCacheStorage.js";
 
 import {
   createCachedMediaRangeResponse,
@@ -552,43 +555,6 @@ export async function handleArtworkRequest(
     );
   }
 
-  const cached =
-    await getArtwork(
-      identity.trackId,
-    );
-
-  const versionMatches =
-    !identity.artworkVersion ||
-    cached?.artworkVersion ===
-      identity.artworkVersion;
-
-  if (
-    versionMatches &&
-    cached?.data instanceof
-      ArrayBuffer &&
-    cached.data.byteLength > 0
-  ) {
-    return new Response(
-      cached.data.slice(0),
-      {
-        status: 200,
-        headers: {
-          "Content-Type":
-            cached.mimeType ??
-            "image/jpeg",
-          "Content-Length":
-            String(
-              cached.data.byteLength,
-            ),
-          "Cache-Control":
-            identity.artworkVersion
-              ? "private, max-age=31536000, immutable"
-              : "private, no-store",
-        },
-      },
-    );
-  }
-
   const networkRequest =
     createNetworkArtworkRequest(
       request,
@@ -596,68 +562,43 @@ export async function handleArtworkRequest(
       apiBaseUrl,
     );
 
-  const response =
-    await networkFallback(
-      networkRequest,
-    );
+  const cachedResponse = await getArtworkCacheResponse(networkRequest);
+  if (cachedResponse) return cachedResponse;
 
-  if (
-    response.ok &&
-    typeof scheduleBackgroundTask ===
-      "function"
-  ) {
-    const contentLength =
-      Number(
-        response.headers.get(
-          "Content-Length",
-        ),
-      );
-
-    if (
-      !Number.isFinite(
-        contentLength,
-      ) ||
-      contentLength <=
-        MAX_CACHED_ARTWORK_BYTES
-    ) {
-      const task =
-        readBoundedResponse(response.clone(), MAX_CACHED_ARTWORK_BYTES)
-          .then(
-            (data) => {
-              if (
-                data.byteLength <= 0 ||
-                data.byteLength >
-                  MAX_CACHED_ARTWORK_BYTES
-              ) {
-                return null;
-              }
-
-              return saveArtwork({
-                trackId:
-                  identity.trackId,
-                data,
-                mimeType:
-                  response.headers.get(
-                    "Content-Type",
-                  ) ??
-                  "image/jpeg",
-                sourceUrl:
-                  networkRequest.url,
-                artworkVersion:
-                  identity.artworkVersion,
-              });
-            },
-          )
-          .catch(
-            () => null,
-          );
-
-      scheduleBackgroundTask(
-        task,
-      );
-    }
+  // Older builds stored track artwork in IndexedDB. Keep it readable during
+  // rollout, then migrate the image response into the dedicated CacheStorage cache.
+  const legacy = await getArtwork(identity.trackId).catch(() => null);
+  const legacyVersionMatches = !identity.artworkVersion
+    || legacy?.artworkVersion === identity.artworkVersion;
+  if (legacyVersionMatches && legacy?.data instanceof ArrayBuffer && legacy.data.byteLength > 0) {
+    const legacyResponse = new Response(legacy.data.slice(0), {
+      status: 200,
+      headers: {
+        "Content-Type": legacy.mimeType || "image/jpeg",
+        "Content-Length": String(legacy.data.byteLength),
+        "Cache-Control": identity.artworkVersion
+          ? "private, max-age=31536000, immutable"
+          : "private, no-store",
+      },
+    });
+    const migrate = putArtworkCacheResponse(networkRequest, legacyResponse, {
+      maxBytes: MAX_CACHED_ARTWORK_BYTES,
+    });
+    if (typeof scheduleBackgroundTask === "function") scheduleBackgroundTask(migrate);
+    else await migrate;
+    return legacyResponse;
   }
 
+  const response = await networkFallback(networkRequest);
+  if (response.ok && typeof scheduleBackgroundTask === "function") {
+    scheduleBackgroundTask(putArtworkCacheResponse(networkRequest, response.clone(), {
+      maxBytes: MAX_CACHED_ARTWORK_BYTES,
+    }));
+  } else if (response.ok) {
+    await putArtworkCacheResponse(networkRequest, response.clone(), {
+      maxBytes: MAX_CACHED_ARTWORK_BYTES,
+    });
+  }
   return response;
 }
 
@@ -1017,7 +958,6 @@ async function handleSameOriginImageRequest(request, networkFallback, scheduleBa
   return response;
 }
 
-const HTTP_ARTWORK_CACHE_NAME = "hypersynced-http-artwork-v1";
 const HTTP_ARTWORK_CACHE_LIMIT = 320;
 const HTTP_ARTWORK_MAX_BYTES = 12 * 1024 * 1024;
 // Cached catalog artwork is stable. Revalidating every cached image on every
@@ -1095,19 +1035,12 @@ function isCatalogArtworkRequest(request) {
   return /\/(?:api\/)?catalog\/tracks\/[^/]+\/artwork$/.test(url.pathname);
 }
 
-async function cacheArtworkResponse(cache, request, response, notifyClient = false) {
+async function cacheArtworkResponse(request, response, notifyClient = false) {
   if (!response?.ok || response.type === "opaque") return;
-  const previous = notifyClient ? await cache.match(request) : null;
+  const previous = notifyClient ? await getArtworkCacheResponse(request) : null;
   const length = Number(response.headers.get("Content-Length"));
   if (Number.isFinite(length) && length > HTTP_ARTWORK_MAX_BYTES) return;
-  const cacheCopy = response.clone();
-  const cacheHeaders = new Headers(cacheCopy.headers);
-  cacheHeaders.set("X-Hypersynced-Cached-At", String(Date.now()));
-  await cache.put(request, new Response(cacheCopy.body, {
-    status: cacheCopy.status,
-    statusText: cacheCopy.statusText,
-    headers: cacheHeaders,
-  }));
+  await putArtworkCacheResponse(request, response, { maxBytes: HTTP_ARTWORK_MAX_BYTES });
   if (notifyClient && previous) {
     const oldTag = previous.headers.get("ETag");
     const newTag = response.headers.get("ETag");
@@ -1119,16 +1052,11 @@ async function cacheArtworkResponse(cache, request, response, notifyClient = fal
       clients.forEach((client) => client.postMessage({ type: "HYPERSYNC_ARTWORK_REFRESHED", url: request.url }));
     }
   }
-  const keys = await cache.keys();
-  if (keys.length > HTTP_ARTWORK_CACHE_LIMIT) {
-    await Promise.all(keys.slice(0, keys.length - HTTP_ARTWORK_CACHE_LIMIT).map((key) => cache.delete(key)));
-  }
 }
 
 export async function handleCatalogArtworkRequest(request, networkFallback, scheduleBackgroundTask = null) {
   if (!isCatalogArtworkRequest(request)) return networkFallback(request);
-  const cache = await caches.open(HTTP_ARTWORK_CACHE_NAME);
-  const cached = await cache.match(request);
+  const cached = await getArtworkCacheResponse(request);
   const refreshRequest = new Request(request, { cache: "no-cache" });
   if (cached) {
     if (
@@ -1143,7 +1071,7 @@ export async function handleCatalogArtworkRequest(request, networkFallback, sche
               return null;
             }
             rememberArtworkRefresh(request.url);
-            return cacheArtworkResponse(cache, request, response, true);
+            return cacheArtworkResponse(request, response, true);
           })
           .catch(() => {
             deferArtworkRefreshRetry(request.url);
@@ -1156,7 +1084,7 @@ export async function handleCatalogArtworkRequest(request, networkFallback, sche
   const response = await networkFallback(refreshRequest);
   if (response?.ok) rememberArtworkRefresh(request.url);
   else deferArtworkRefreshRetry(request.url);
-  await cacheArtworkResponse(cache, request, response).catch(() => {});
+  await cacheArtworkResponse(request, response).catch(() => {});
   return response;
 }
 
