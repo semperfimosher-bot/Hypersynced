@@ -71,8 +71,8 @@ export default function PlaylistArtwork({
   artworkUrl = null,
   className = "",
   fallbackSize = 24,
-  loading = "eager",
-  fetchPriority = "high",
+  loading = "lazy",
+  fetchPriority = "auto",
 }) {
   const sources =
     artworkSources({

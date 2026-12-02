@@ -79,3 +79,41 @@ test("artwork cache skips oversized entries and tolerates unavailable CacheStora
     else globalThis.caches = originalCaches;
   }
 });
+
+
+test("concurrent requests for the same artwork share one network fetch", async () => {
+  const originalCaches = globalThis.caches;
+  const originalFetch = globalThis.fetch;
+  const originalIndexedDB = globalThis.indexedDB;
+  const cache = createMemoryCache();
+  let fetches = 0;
+  globalThis.caches = { open: async () => cache };
+  globalThis.fetch = async () => {
+    fetches += 1;
+    await new Promise((resolve) => setTimeout(resolve, 10));
+    return new Response(new Uint8Array([4, 5, 6]), {
+      headers: { "Content-Type": "image/jpeg" },
+    });
+  };
+  delete globalThis.indexedDB;
+
+  try {
+    const artwork = await import(`./searchArtworkCache.js?concurrent-test=${Date.now()}`);
+    const url = "https://cdn.example.test/shared-cover.jpg";
+    const [first, second, third] = await Promise.all([
+      artwork.refreshSearchArtwork(url),
+      artwork.refreshSearchArtwork(url),
+      artwork.refreshSearchArtwork(url),
+    ]);
+    assert.equal(fetches, 1);
+    assert.equal(first.size, 3);
+    assert.equal(second.size, 3);
+    assert.equal(third.size, 3);
+  } finally {
+    if (originalCaches === undefined) delete globalThis.caches;
+    else globalThis.caches = originalCaches;
+    if (originalFetch === undefined) delete globalThis.fetch;
+    else globalThis.fetch = originalFetch;
+    if (originalIndexedDB !== undefined) globalThis.indexedDB = originalIndexedDB;
+  }
+});

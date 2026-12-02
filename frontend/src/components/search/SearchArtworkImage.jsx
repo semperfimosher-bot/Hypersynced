@@ -8,9 +8,9 @@ export default function SearchArtworkImage({
   src,
   alt = "",
   className,
-  loading = "eager",
+  loading = "lazy",
   decoding = "async",
-  fetchPriority = "high",
+  fetchPriority = "auto",
   fallback = <Icon name="disc" size={20} />,
   onError,
   ...props
@@ -33,7 +33,7 @@ export default function SearchArtworkImage({
     retryTimer.current = null;
     if (objectUrl.current) URL.revokeObjectURL(objectUrl.current);
     objectUrl.current = "";
-    setImageState({ src: src || "", cachedSrc: "", failed: false });
+    setImageState({ src: src || "", cachedSrc: "", failed: false, direct: false });
 
     if (!src) return () => { active = false; };
 
@@ -42,18 +42,28 @@ export default function SearchArtworkImage({
       const nextUrl = URL.createObjectURL(blob);
       if (objectUrl.current) URL.revokeObjectURL(objectUrl.current);
       objectUrl.current = nextUrl;
-      setImageState({ src, cachedSrc: nextUrl, failed: false });
+      setImageState({ src, cachedSrc: nextUrl, failed: false, direct: false });
     };
 
+    const useDirectFallback = () => {
+      if (active) setImageState({ src, cachedSrc: "", failed: false, direct: true });
+    };
     void getSearchArtwork(src).then((cached) => {
       if (!active) return;
-      if (cached?.blob) showBlob(cached.blob);
-      if (!cached || cached.stale) {
-        void refreshSearchArtwork(src).then(showBlob);
+      if (cached?.blob) {
+        showBlob(cached.blob);
+        if (cached.stale) {
+          void refreshSearchArtwork(src).then((blob) => {
+            if (blob) showBlob(blob);
+          });
+        }
+        return;
       }
-    }).catch(() => {
-      // The browser's native image request remains the no-cache-API fallback.
-    });
+      return refreshSearchArtwork(src).then((blob) => {
+        if (blob) showBlob(blob);
+        else useDirectFallback();
+      });
+    }).catch(useDirectFallback);
 
     return () => {
       active = false;
@@ -78,7 +88,7 @@ export default function SearchArtworkImage({
         const nextUrl = URL.createObjectURL(blob);
         if (objectUrl.current) URL.revokeObjectURL(objectUrl.current);
         objectUrl.current = nextUrl;
-        setImageState({ src, cachedSrc: nextUrl, failed: false });
+        setImageState({ src, cachedSrc: nextUrl, failed: false, direct: false });
         return;
       }
 
@@ -96,16 +106,16 @@ export default function SearchArtworkImage({
 
   const currentState = imageState.src === (src || "")
     ? imageState
-    : { src: src || "", cachedSrc: "", failed: false };
+    : { src: src || "", cachedSrc: "", failed: false, direct: false };
 
-  if (!src || currentState.failed) {
+  if (!src || currentState.failed || (!currentState.cachedSrc && !currentState.direct)) {
     return <span className={className} aria-hidden="true">{fallback}</span>;
   }
 
   return (
     <img
       key={`${src}:${retryKey}:${currentState.cachedSrc}`}
-      src={currentState.cachedSrc || src}
+      src={currentState.cachedSrc || (currentState.direct ? src : undefined)}
       alt={alt}
       className={className}
       loading={loading}

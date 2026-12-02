@@ -94,19 +94,18 @@ function TrackArtwork({
   const artworkUrl = resolveArtworkUrl(src);
   const [refreshKey, setRefreshKey] = useState(0);
   const [cachedSrc, setCachedSrc] = useState("");
-  const refreshArtworkCache = (url) => {
-    void import("../../searchArtworkCache.js")
-      .then(({ refreshSearchArtwork }) => refreshSearchArtwork(url))
-      .catch(() => {});
-  };
+  const [directSrc, setDirectSrc] = useState(false);
 
   useEffect(() => {
     if (!artworkUrl) {
       setCachedSrc("");
+      setDirectSrc(false);
       return undefined;
     }
     let active = true;
     let objectUrl = "";
+    setCachedSrc("");
+    setDirectSrc(false);
     const show = (blob) => {
       if (!active || !blob) return;
       const next = URL.createObjectURL(blob);
@@ -114,14 +113,28 @@ function TrackArtwork({
       objectUrl = next;
       setCachedSrc(next);
     };
+    const useDirectFallback = () => {
+      if (active) setDirectSrc(true);
+    };
     void import("../../searchArtworkCache.js").then(({ getSearchArtwork, refreshSearchArtwork }) => {
       if (!active) return;
       return getSearchArtwork(artworkUrl).then((cached) => {
         if (!active) return;
-        if (cached?.blob) show(cached.blob);
-        if (!cached || cached.stale) void refreshSearchArtwork(artworkUrl).then(show);
+        if (cached?.blob) {
+          show(cached.blob);
+          if (cached.stale) {
+            void refreshSearchArtwork(artworkUrl).then((blob) => {
+              if (blob) show(blob);
+            });
+          }
+          return;
+        }
+        return refreshSearchArtwork(artworkUrl).then((blob) => {
+          if (blob) show(blob);
+          else useDirectFallback();
+        });
       });
-    }).catch(() => {});
+    }).catch(useDirectFallback);
     return () => {
       active = false;
       if (objectUrl) URL.revokeObjectURL(objectUrl);
@@ -153,20 +166,23 @@ function TrackArtwork({
 
   return (
     <div className="track-artwork-shell">
-      <img
+      {(cachedSrc || directSrc) ? <img
         key={refreshKey}
         className="track-artwork"
-        src={cachedSrc || artworkUrl}
+        src={cachedSrc || (directSrc ? artworkUrl : undefined)}
         alt={alt || "Track artwork"}
         loading={priority ? "eager" : "lazy"}
         fetchPriority={priority ? "high" : "auto"}
         decoding="async"
         onLoad={(event) => {
           resetArtworkRetry(event.currentTarget);
-          if (!cachedSrc) refreshArtworkCache(artworkUrl);
         }}
         onError={(event) => {
-          if (!cachedSrc) refreshArtworkCache(artworkUrl);
+          if (cachedSrc) {
+            setCachedSrc("");
+            setDirectSrc(true);
+            return;
+          }
           if (
             retryTransientArtwork(
               event,
