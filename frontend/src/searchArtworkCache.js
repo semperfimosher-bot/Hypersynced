@@ -67,7 +67,7 @@ export async function refreshSearchArtwork(url) {
   if (inflight.has(url)) return inflight.get(url);
   const task = (async () => {
     try {
-      const response = await fetch(url, { cache: "no-cache", credentials: "omit" });
+      const response = await fetch(url, { cache: "default", credentials: "omit" });
       if (!response.ok || !response.headers.get("content-type")?.startsWith("image/")) return null;
       const blob = await response.blob();
       if (!blob.size || blob.size > 2 * 1024 * 1024) return null;
