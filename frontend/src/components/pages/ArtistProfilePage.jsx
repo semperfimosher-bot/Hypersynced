@@ -11,6 +11,8 @@ import {
   followArtist,
   getArtistProfile,
   getCachedArtistProfile,
+  getArtistFollowers,
+  getArtistListeners,
   unfollowArtist,
 } from "../../artistApi.js";
 
@@ -172,6 +174,11 @@ export default function ArtistProfilePage({
     setFollowBusy,
   ] = useState(false);
 
+  const [statsPage, setStatsPage] = useState(null);
+  const [statsData, setStatsData] = useState(null);
+  const [statsLoading, setStatsLoading] = useState(false);
+  const [statsError, setStatsError] = useState("");
+
   const artistCacheOwner = currentUser?.id ? String(currentUser.id) : "guest";
   const artworkUrl = resolveArtworkUrl(profile?.albums?.find((album) => album?.artwork_url)?.artwork_url ?? profile?.tracks?.find((track) => track?.artwork_url)?.artwork_url ?? profile?.artwork_url);
 
@@ -217,6 +224,36 @@ export default function ArtistProfilePage({
   }, [
     load,
   ]);
+
+  useEffect(() => {
+    if (statsPage !== "followers" && statsPage !== "listeners") {
+      setStatsData(null);
+      setStatsLoading(false);
+      setStatsError("");
+      return undefined;
+    }
+
+    let cancelled = false;
+    setStatsLoading(true);
+    setStatsError("");
+    const request = statsPage === "followers"
+      ? getArtistFollowers(artistName)
+      : getArtistListeners(artistName);
+
+    request.then((data) => {
+      if (!cancelled) setStatsData(data);
+    }).catch((loadError) => {
+      if (!cancelled) {
+        setStatsError(loadError instanceof Error ? loadError.message : "Unable to load artist details.");
+      }
+    }).finally(() => {
+      if (!cancelled) setStatsLoading(false);
+    });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [artistName, statsPage]);
   
     useEffect(() => {
     return player.subscribe(
@@ -446,8 +483,111 @@ export default function ArtistProfilePage({
   const popular =
     profile.popular_tracks ?? [];
 
+
   const releases =
     profile.new_releases ?? [];
+
+  if (statsPage) {
+    const pageTitles = {
+      followers: "Followers",
+      listeners: "Monthly listeners",
+      plays: "Total plays",
+      songs: "All songs",
+    };
+    const detailTracks = statsPage === "plays"
+      ? [...songs].sort((left, right) =>
+          Number(right.global_play_count || 0) - Number(left.global_play_count || 0)
+          || String(left.title || "").localeCompare(String(right.title || ""), undefined, { sensitivity: "base", numeric: true }),
+        )
+      : songs;
+
+    return (
+      <div className="hs-profile-page hs-artist-profile-page hs-artist-stats-page">
+        <section className="hs-profile-section">
+          <header className="hs-section-header hs-artist-stats-page__header">
+            <div>
+              <span className="hs-eyebrow">{profile.name}</span>
+              <h2>{pageTitles[statsPage]}</h2>
+            </div>
+            <button type="button" className="hs-secondary-button" onClick={() => setStatsPage(null)}>
+              <Icon name="arrow-left" size={16} />
+              Back to artist
+            </button>
+          </header>
+
+          {statsPage === "followers" || statsPage === "listeners" ? (
+            <>
+              {statsLoading ? <div className="hs-empty-card">Loading {pageTitles[statsPage].toLowerCase()}…</div> : null}
+              {statsError ? <div className="hs-empty-card">{statsError}</div> : null}
+              {!statsLoading && !statsError && statsData ? (
+                <>
+                  <p className="hs-artist-stats-page__summary">
+                    {statValue(statsData.visible_count)} visible {statsPage === "followers" ? "followers" : "listeners"}
+                    {statsData.private_count > 0 ? ` · ${statValue(statsData.private_count)} private or guest accounts are included in the total` : ""}
+                  </p>
+                  {statsPage === "followers" ? (
+                    statsData.followers?.length ? (
+                      <div className="hs-artist-stat-list">
+                        {statsData.followers.map((user) => (
+                          <div className="hs-artist-stat-row" key={user.id}>
+                            {user.avatar_url ? <img src={user.avatar_url} alt="" loading="lazy" /> : <span className="hs-artist-stat-row__avatar"><Icon name="user" size={18} /></span>}
+                            <span className="hs-artist-stat-row__copy">
+                              <strong>{user.display_name}</strong>
+                              <small>@{user.username}</small>
+                            </span>
+                          </div>
+                        ))}
+                      </div>
+                    ) : <div className="hs-empty-card">No public followers to show yet.</div>
+                  ) : (
+                    statsData.listeners?.length ? (
+                      <div className="hs-artist-stat-list">
+                        {statsData.listeners.map((listener, index) => (
+                          <div className="hs-artist-stat-row hs-artist-stat-row--listener" key={`${listener.id}-${listener.track_id}-${index}`}>
+                            {listener.avatar_url ? <img src={listener.avatar_url} alt="" loading="lazy" /> : <span className="hs-artist-stat-row__avatar"><Icon name="user" size={18} /></span>}
+                            <span className="hs-artist-stat-row__copy">
+                              <strong>{listener.display_name}</strong>
+                              <small>@{listener.username}</small>
+                            </span>
+                            <span className="hs-artist-stat-row__track">
+                              <strong>{listener.track_title}</strong>
+                              <small>{listener.track_album || profile.name} · {statValue(listener.play_count)} {Number(listener.play_count) === 1 ? "play" : "plays"}</small>
+                            </span>
+                            <time dateTime={listener.last_listened_at}>{new Date(listener.last_listened_at).toLocaleDateString()}</time>
+                          </div>
+                        ))}
+                      </div>
+                    ) : <div className="hs-empty-card">No public listening activity to show yet.</div>
+                  )}
+                </>
+              ) : null}
+            </>
+          ) : (
+            <>
+              <p className="hs-artist-stats-page__summary">
+                {statsPage === "plays" ? "All recorded plays across this artist’s published songs, including guest-account listening events." : `${songs.length} songs, sorted alphabetically from A to Z.`}
+              </p>
+              {detailTracks.length ? (
+                <div className="hs-artist-stat-list hs-artist-stat-list--tracks">
+                  {detailTracks.map((track, index) => (
+                    <button type="button" className="hs-artist-stat-row hs-artist-stat-row--track" key={track.id} onClick={() => playArtistTrack(track)}>
+                      <span className="hs-artist-stat-row__rank">{String(index + 1).padStart(2, "0")}</span>
+                      <TrackArtwork src={track.artwork_url} alt="" variant={1} />
+                      <span className="hs-artist-stat-row__copy">
+                        <strong>{track.title}</strong>
+                        <small>{track.album || "Single"}{track.release_year ? ` · ${track.release_year}` : ""}</small>
+                      </span>
+                      {statsPage === "plays" ? <em>{statValue(track.global_play_count)} {Number(track.global_play_count) === 1 ? "play" : "plays"}</em> : <Icon name="play" size={16} />}
+                    </button>
+                  ))}
+                </div>
+              ) : <div className="hs-empty-card">No songs have been published by this artist yet.</div>}
+            </>
+          )}
+        </section>
+      </div>
+    );
+  }
 
   return (
     <div className="hs-profile-page hs-artist-profile-page">
@@ -523,72 +663,28 @@ export default function ArtistProfilePage({
         </div>
       </section>
 
+
       <section className="hs-profile-stats hs-artist-stats">
-        <div className="hs-profile-stat">
-          <Icon
-            name="headphones"
-            size={19}
-          />
-
-          <strong>
-            {statValue(
-              profile.monthly_listeners,
-            )}
-          </strong>
-
-          <span>
-            Monthly listeners
-          </span>
-        </div>
-
-        <div className="hs-profile-stat">
-          <Icon
-            name="people"
-            size={19}
-          />
-
-          <strong>
-            {statValue(
-              profile.followers_count,
-            )}
-          </strong>
-
-          <span>
-            Followers
-          </span>
-        </div>
-
-        <div className="hs-profile-stat">
-          <Icon
-            name="play"
-            size={19}
-          />
-
-          <strong>
-            {statValue(
-              profile.total_plays,
-            )}
-          </strong>
-
-          <span>
-            Total plays
-          </span>
-        </div>
-
-        <div className="hs-profile-stat">
-          <Icon
-            name="music"
-            size={19}
-          />
-
-          <strong>
-            {profile.track_count}
-          </strong>
-
-          <span>
-            Songs
-          </span>
-        </div>
+        <button type="button" className="hs-profile-stat" onClick={() => setStatsPage("listeners")}>
+          <Icon name="headphones" size={19} />
+          <strong>{statValue(profile.monthly_listeners)}</strong>
+          <span>Monthly listeners</span>
+        </button>
+        <button type="button" className="hs-profile-stat" onClick={() => setStatsPage("followers")}>
+          <Icon name="people" size={19} />
+          <strong>{statValue(profile.followers_count)}</strong>
+          <span>Followers</span>
+        </button>
+        <button type="button" className="hs-profile-stat" onClick={() => setStatsPage("plays")}>
+          <Icon name="play" size={19} />
+          <strong>{statValue(profile.total_plays)}</strong>
+          <span>Total plays</span>
+        </button>
+        <button type="button" className="hs-profile-stat" onClick={() => setStatsPage("songs")}>
+          <Icon name="music" size={19} />
+          <strong>{profile.track_count}</strong>
+          <span>Songs</span>
+        </button>
       </section>
 
       {error ? (
