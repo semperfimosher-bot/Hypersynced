@@ -751,7 +751,7 @@ const [
     if (activeSelectedDownload) {
       setPlaylistDownload({
         status:
-          "downloading",
+          activeSelectedDownload.state === "downloading" ? "downloading" : activeSelectedDownload.state === "error" ? "paused" : activeSelectedDownload.state,
         progress:
           activeSelectedDownload
             .progress,

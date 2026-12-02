@@ -1958,7 +1958,7 @@ const [currentTrackIsPlaying, setCurrentTrackIsPlaying] = useState(
 
       if (activeDownload) {
         setPlaylistDownload({
-          status: "downloading",
+          status: activeDownload.state === "downloading" ? "downloading" : activeDownload.state === "error" ? "paused" : activeDownload.state,
           progress: activeDownload.progress,
           trackProgress: activeDownload.trackProgress ?? {},
         });
