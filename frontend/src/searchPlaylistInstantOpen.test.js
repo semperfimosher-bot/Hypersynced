@@ -52,7 +52,14 @@ test("search playlist prewarms artwork from cached and hydrated tracks", () => {
 
 
 test("opened playlist track rows omit the redundant far-right playlist label and album column", () => {
-  const rowStart = searchPageSource.indexOf('className="hs-search-track__signals"', searchPageSource.indexOf("function openSearchPlaylist"));
-  assert.equal(rowStart, -1, "Opened playlist rows must not render the redundant signal column.");
-  assert.match(searchPageSource, /\.hs-search-track--playlist-download/);
+  const rowsStart = searchPageSource.indexOf("filteredOpenedPlaylistTracks.map(");
+  const rowsEnd = searchPageSource.indexOf("</section>", rowsStart);
+  assert.ok(rowsStart >= 0 && rowsEnd > rowsStart);
+  const playlistRows = searchPageSource.slice(rowsStart, rowsEnd);
+  assert.doesNotMatch(
+    playlistRows,
+    /hs-search-track__signals/,
+    "Opened playlist rows must not render the redundant signal column.",
+  );
+  assert.match(playlistRows, /hs-search-track--playlist-download/);
 });
