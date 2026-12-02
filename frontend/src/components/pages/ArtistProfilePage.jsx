@@ -226,6 +226,18 @@ export default function ArtistProfilePage({
   ]);
 
   useEffect(() => {
+    setStatsPage(null);
+    setStatsData(null);
+  }, [artistName]);
+
+  useEffect(() => {
+    if (statsPage) {
+      const mainContent = document.querySelector(".main-content");
+      if (mainContent) mainContent.scrollTop = 0;
+    }
+  }, [statsPage]);
+
+  useEffect(() => {
     if (statsPage !== "followers" && statsPage !== "listeners") {
       setStatsData(null);
       setStatsLoading(false);
@@ -523,7 +535,7 @@ export default function ArtistProfilePage({
                 <>
                   <p className="hs-artist-stats-page__summary">
                     {statValue(statsData.visible_count)} visible {statsPage === "followers" ? "followers" : "listeners"}
-                    {statsData.private_count > 0 ? ` · ${statValue(statsData.private_count)} private or guest accounts are included in the total` : ""}
+                    {statsData.private_count > 0 ? ` · ${statValue(statsData.private_count)} additional accounts are not publicly listed` : ""}
                   </p>
                   {statsPage === "followers" ? (
                     statsData.followers?.length ? (
