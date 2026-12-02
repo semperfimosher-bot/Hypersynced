@@ -26,7 +26,8 @@ export function resolveArtworkUrl(
     // rebuild the stable API route even before the next profile refresh.
     if (trackId && image) {
       const apiRoot = API_BASE.replace(/\\/+$/, "");
-      return `${apiRoot}/api/catalog/tracks/${encodeURIComponent(String(trackId))}/artwork`;
+      const apiPrefix = apiRoot.endsWith("/api") ? apiRoot : `${apiRoot}/api`;
+      return `${apiPrefix}/catalog/tracks/${encodeURIComponent(String(trackId))}/artwork`;
     }
     src = image;
   }
