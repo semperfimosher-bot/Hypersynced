@@ -1062,11 +1062,10 @@ async def create_session(
         ),
         expires_at=(
             now
-            + timedelta(
-                days=(
-                    settings
-                    .refresh_token_ttl_days
-                ),
+            + (
+                timedelta(days=settings.refresh_token_ttl_days)
+                if remember_me
+                else timedelta(minutes=max(1, settings.access_token_ttl_minutes))
             )
         ),
         last_used_at=now,
