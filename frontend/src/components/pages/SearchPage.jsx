@@ -2623,9 +2623,7 @@ async function downloadOpenedPlaylist() {
       modifier="hs-search-discovery-panel--collaborations"
     >
       {collaborationTracks.map((track, collaborationIndex) => {
-        const trackIndex = displayResults.tracks.findIndex((item) => String(item.id) === String(track.id));
         const artwork = resolveArtworkUrl(track);
-        const artists = splitArtistCredits(trackArtistCredits(track));
         return (
           <button
             type="button"
