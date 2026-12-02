@@ -1972,6 +1972,48 @@ const clearPlaylistToOpen =
     ],
   );
 
+  const updateTopbarSearch =
+  useCallback(
+    (value) => {
+      if (
+        activePage !==
+        "search"
+      ) {
+        return;
+      }
+
+      updateSearch(
+        value,
+      );
+    },
+    [
+      activePage,
+      updateSearch,
+    ],
+  );
+
+
+  const openSearchFromTopbar =
+  useCallback(
+    () => {
+      if (
+        activePage ===
+        "search"
+      ) {
+        return;
+      }
+
+      navigate(
+        "search",
+      );
+    },
+    [
+      activePage,
+      navigate,
+    ],
+  );
+
+
   const openAuth = useCallback((mode = "signin") => {
     setAuthMode(mode);
     setAuthOpen(true);
@@ -2362,6 +2404,9 @@ const clearPlaylistToOpen =
 
         <DesktopTopbar
           activePage={activePage}
+          searchQuery={searchQuery}
+          onSearchChange={updateTopbarSearch}
+          onSearchFocus={openSearchFromTopbar}
           currentUser={currentUser}
           onNavigate={navigate}
           onOpenAuth={() => {
