@@ -283,9 +283,9 @@ export async function refreshAccessToken() {
     const error = new Error("Authentication required.");
     error.status = 401;
     error.detail = "Session-only login cannot be restored after refresh.";
+    if (typeof window !== "undefined") window.dispatchEvent(new Event("hypersync:session-revoked"));
     clearAuthSession();
     void clearOfflineIdentity().catch(() => {});
-    if (typeof window !== "undefined") window.dispatchEvent(new Event("hypersync:session-revoked"));
     throw error;
   }
 
@@ -348,9 +348,9 @@ export async function refreshAccessToken() {
          * continue to preserve the remembered
          * session.
          */
+        if (typeof window !== "undefined") window.dispatchEvent(new Event("hypersync:session-revoked"));
         clearAuthSession();
         void clearOfflineIdentity().catch(() => {});
-        if (typeof window !== "undefined") window.dispatchEvent(new Event("hypersync:session-revoked"));
       }
 
       rememberRefreshFailure(
