@@ -9,7 +9,7 @@ test("artist statistic cards open dedicated detail views", () => {
 
   for (const view of ["listeners", "followers", "plays", "songs"]) {
     assert.match(page, new RegExp(`setStatsPage\\(["']${view}["']\\)`));
-    assert.ok(page.includes(`statsPage === "${view}"`));
+    assert.match(page, new RegExp(`${view}:\\\\s*["']`));
   }
   assert.match(page, /Back to artist/);
   assert.match(page, /sort\(\(left, right\)/);
