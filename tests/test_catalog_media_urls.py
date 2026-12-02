@@ -16,7 +16,7 @@ from backend.app.models.media import Track
 
 
 @pytest.mark.asyncio
-async def test_catalog_returns_direct_signed_media_urls(
+async def test_catalog_returns_stable_artwork_and_signed_audio_urls(
     monkeypatch,
 ) -> None:
     track_id = uuid4()
@@ -121,7 +121,7 @@ async def test_catalog_returns_direct_signed_media_urls(
     )
 
     assert payload[0]["artwork_url"] == (
-        "https://s3.example.test/bucket/artwork/fast-song.jpg?X-Amz-Signature=test"
+        f"/api/catalog/tracks/{track_id}/artwork"
     )
 
     assert payload[0]["mime_type"] == ("audio/mpeg")
