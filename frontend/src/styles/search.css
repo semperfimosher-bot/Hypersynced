@@ -9767,21 +9767,25 @@ button:disabled {
   line-height: 1;
 }
 .hs-search-track__download.is-downloading {
-  width: 30px;
-  min-width: 30px;
-  max-width: 30px;
-  height: 30px;
-  min-height: 30px;
-  max-height: 30px;
+  box-sizing: border-box;
+  flex: 0 0 24px;
+  width: 24px;
+  min-width: 24px;
+  max-width: 24px;
+  height: 24px;
+  min-height: 24px;
+  max-height: 24px;
   aspect-ratio: 1 / 1;
   border: 0;
   border-radius: 50%;
   background: transparent;
+  display: grid;
+  place-items: center;
 }
 .hs-search-track__download.is-downloading::before {
   inset: 0;
-  width: 30px;
-  height: 30px;
+  width: 24px;
+  height: 24px;
   border-radius: 50%;
 }
 .hs-search-track__download.is-downloading .hs-search-track__download-progress {
@@ -9790,7 +9794,7 @@ button:disabled {
   height: 100%;
   min-width: 0;
   place-items: center;
-  font-size: 9px;
+  font-size: 8px;
   font-weight: 800;
   font-variant-numeric: tabular-nums;
   line-height: 1;
@@ -9846,34 +9850,48 @@ button:disabled {
 }
 
 
-/* Playlist detail rows: put duration in the former download/check slot,
-   and keep the download check in a compact square beside it. */
+/* Playlist detail rows: duration sits directly before the download square,
+   followed by the play square. Keep the metadata column out of this layout. */
 @media (min-width: 980px) {
-  .hs-search-page .hs-search-track--playlist-download {
+  .hs-search-page .hs-search-track--playlist-download,
+  .hs-library-page .hs-search-track--playlist-download {
     grid-template-columns:
-      24px 40px minmax(0, 1fr) minmax(72px, 112px) 28px 34px 26px !important;
+      20px 40px minmax(0, 1fr) 44px 24px 26px !important;
+    gap: 7px !important;
   }
 
-  .hs-search-page .hs-search-track--playlist-download .hs-search-track__download {
-    grid-column: 5 !important;
-    grid-row: 1 !important;
-    justify-self: end !important;
-    align-self: center !important;
-    box-sizing: border-box !important;
-    width: 26px !important;
-    min-width: 26px !important;
-    max-width: 26px !important;
-    height: 26px !important;
-    min-height: 26px !important;
-    max-height: 26px !important;
-    aspect-ratio: 1 / 1 !important;
-  }
-
-  .hs-search-page .hs-search-track--playlist-download .hs-search-track__duration {
-    grid-column: 6 !important;
+  .hs-search-page .hs-search-track--playlist-download .hs-search-track__duration,
+  .hs-library-page .hs-search-track--playlist-download .hs-search-track__duration {
+    grid-column: 4 !important;
     grid-row: 1 !important;
     justify-self: end !important;
     white-space: nowrap !important;
+    margin-right: 2px !important;
+  }
+
+  .hs-search-page .hs-search-track--playlist-download .hs-search-track__download,
+  .hs-library-page .hs-search-track--playlist-download .hs-search-track__download {
+    grid-column: 5 !important;
+    grid-row: 1 !important;
+    justify-self: center !important;
+    align-self: center !important;
+    box-sizing: border-box !important;
+    flex: 0 0 24px !important;
+    width: 24px !important;
+    min-width: 24px !important;
+    max-width: 24px !important;
+    height: 24px !important;
+    min-height: 24px !important;
+    max-height: 24px !important;
+    aspect-ratio: 1 / 1 !important;
+    padding: 0 !important;
+  }
+
+  .hs-search-page .hs-search-track--playlist-download .hs-search-track__play,
+  .hs-library-page .hs-search-track--playlist-download .hs-search-track__play {
+    grid-column: 6 !important;
+    grid-row: 1 !important;
+    justify-self: center !important;
   }
 }
 
