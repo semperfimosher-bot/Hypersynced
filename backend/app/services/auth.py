@@ -1024,6 +1024,13 @@ async def create_session(
                 and existing_session.remember_me == remember_me
             ):
                 existing_session.visitor_token_hash = visitor_token_hash
+                if visitor_token_hash:
+                    await database_session.execute(
+                        delete(UserSession).where(
+                            UserSession.visitor_token_hash == visitor_token_hash,
+                            UserSession.id != existing_session.id,
+                        )
+                    )
                 replacement_refresh_token = (
                     await _rotate_refresh_session_secret(
                         database_session,
