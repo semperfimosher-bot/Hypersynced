@@ -5,6 +5,7 @@ import {
   getAccessToken,
   saveAuthSession,
   shouldRememberSession,
+  getVisitorToken,
 } from "./storage.js";
 
 export const API_BASE =
@@ -304,6 +305,7 @@ export async function refreshAccessToken() {
       {
         method: "POST",
         credentials: "include",
+        headers: getVisitorToken() ? { "X-HS-Visitor-Id": getVisitorToken() } : {},
       },
     );
 
@@ -347,6 +349,7 @@ export async function refreshAccessToken() {
          */
         clearAuthSession();
         void clearOfflineIdentity().catch(() => {});
+        if (typeof window !== "undefined") window.dispatchEvent(new Event("hypersync:session-revoked"));
       }
 
       rememberRefreshFailure(
@@ -458,7 +461,9 @@ export async function apiRequest(
   const isFormData =
     options.body instanceof FormData;
 
+  const visitorToken = getVisitorToken();
   const headers = {
+    ...(visitorToken ? { "X-HS-Visitor-Id": visitorToken } : {}),
     ...(isFormData
       ? {}
       : {
