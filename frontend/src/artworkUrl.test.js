@@ -21,7 +21,7 @@ test("track artwork resolves by track ID even when a cached history entry omitte
     "/api/catalog/tracks/track-456/artwork",
   );
   assert.equal(resolveArtworkUrl({ id: "track-789" }), null);
-  assert.equal(resolveArtworkUrl({ id: "track-789", title: "Song", artist: "Artist" }), "/api/catalog/tracks/track-789/artwork");
+  assert.equal(resolveArtworkUrl({ id: "track-789", title: "Song", artist: "Artist", duration_seconds: 180 }), "/api/catalog/tracks/track-789/artwork");
   assert.equal(
     resolveArtworkUrl({ id: "album-1", title: "Album", artist: "Artist", artwork_url: "https://images.example/album.jpg" }),
     "https://images.example/album.jpg",
