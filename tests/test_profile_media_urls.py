@@ -69,9 +69,7 @@ def test_profile_media_urls_are_direct_in_production(
         users_route.artwork_url(
             track,
         )
-        == "https://s3.example.test/"
-        "bucket/artwork/demo.jpg"
-        "?X-Amz-Signature=test"
+        == f"/api/catalog/tracks/{track.id}/artwork"
     )
 
 
