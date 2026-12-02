@@ -69,7 +69,7 @@ export function TrackTile({ track, onPlay, onWarm, menuProps, onPlayNext, simple
   const art = resolveArtworkUrl(track.artwork_url ?? track.artworkUrl);
   const button = (
     <button type="button" className="home-track-tile" {...menuProps} onMouseDown={() => onWarm?.(track)} onMouseEnter={() => onWarm?.(track)} onFocus={() => onWarm?.(track)} onClick={() => onPlay?.(track)} aria-label={`Play ${track.title || "track"}`}>
-      <span className="home-track-tile__cover">{art ? <img src={art} alt="" loading="lazy" decoding="async" fetchPriority="auto" /> : <span className="home-track-tile__placeholder">♫</span>}<span className="home-track-tile__play">▶</span></span>
+      <span className="home-track-tile__cover">{art ? <img src={art} alt="" loading="eager" decoding="async" fetchPriority="high" /> : <span className="home-track-tile__placeholder">♫</span>}<span className="home-track-tile__play">▶</span></span>
       <span className="home-track-tile__copy"><strong>{track.title || "Untitled track"}</strong><small>{track.artist || "Unknown artist"}</small></span>{simple ? <span className="home-track-tile__sparkles" aria-hidden="true"><i>✦</i><i>✧</i><i>✦</i></span> : null}
     </button>
   );
@@ -120,7 +120,7 @@ export function MoodCards({ tracks, onChange, activeMood = "All" }) {
     <section className="home-feed-row">
       <div className="home-feed-heading"><div><span>SET THE MOOD</span><h2>Made for the moment</h2></div></div>
       <div className="home-mood-cards">
-        {cards.map(([name, subtitle, artwork, mood]) => <button key={name} type="button" className={`home-mood-card home-mood-card--${mood} ${activeMood === name ? "is-active" : ""}`} aria-pressed={activeMood === name} onClick={() => onChange(mood)}>{artwork ? <img src={resolveArtworkUrl(artwork)} alt="" loading="lazy" /> : null}<span className="home-mood-card__overlay" /><span className="home-mood-card__copy"><strong>{name}</strong><small>{subtitle}</small></span></button>)}
+        {cards.map(([name, subtitle, artwork, mood]) => <button key={name} type="button" className={`home-mood-card home-mood-card--${mood} ${activeMood === name ? "is-active" : ""}`} aria-pressed={activeMood === name} onClick={() => onChange(mood)}>{artwork ? <img src={resolveArtworkUrl(artwork)} alt="" loading="eager" fetchPriority="high" /> : null}<span className="home-mood-card__overlay" /><span className="home-mood-card__copy"><strong>{name}</strong><small>{subtitle}</small></span></button>)}
       </div>
     </section>
   );
