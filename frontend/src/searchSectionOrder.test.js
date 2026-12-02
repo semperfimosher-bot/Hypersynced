@@ -163,9 +163,12 @@ test(
     assert.match(searchPageSource, /const \[completedSearchQuery, setCompletedSearchQuery\] = useState/);
     assert.match(searchPageSource, /completedSearchQuery === normalizedQuery/);
     assert.match(searchPageSource, /setCompletedSearchQuery\(normalizedQuery\)/);
-    const timerIndex = searchPageSource.indexOf("const timer =");
-    const timerBody = searchPageSource.slice(timerIndex, timerIndex + 12000);
-    assert.match(timerBody, /\},\s*1800\s*\);/);
+    const playlistSearchStart = searchPageSource.indexOf("async function searchAllMatchingPlaylists");
+    const playlistSearchEnd = searchPageSource.indexOf("function mergeMatchingPlaylistResults", playlistSearchStart);
+    const playlistSearchSource = searchPageSource.slice(playlistSearchStart, playlistSearchEnd);
+    assert.match(playlistSearchSource, /completed = false/);
+    assert.match(playlistSearchSource, /if \(completed && !signal\?\.aborted && !controller\.signal\.aborted\)/);
+    assert.doesNotMatch(playlistSearchSource, /setTimeout/);
   },
 );
 
