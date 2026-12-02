@@ -110,6 +110,7 @@ async def register(
             payload.email,
         ),
         password=payload.password,
+        remember_me=payload.remember_me,
         create_admin=(
             payload.create_admin
         ),
@@ -154,6 +155,7 @@ async def register(
         response,
         refresh_token,
         request,
+        remember_me=user_session.remember_me,
     )
 
     return AuthResponse(
