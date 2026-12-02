@@ -40,15 +40,11 @@ if (typeof window !== "undefined") {
     if (shouldRememberSession()) return;
     const sessionId = getSessionId();
     if (!sessionId) return;
-    const visitorToken = getVisitorToken();
     void fetch(`${API_BASE}/auth/logout`, {
       method: "POST",
       keepalive: true,
       credentials: "omit",
-      headers: {
-        "Content-Type": "application/json",
-        ...(visitorToken ? { "X-HS-Visitor-Id": visitorToken } : {}),
-      },
+      headers: { "Content-Type": "text/plain;charset=UTF-8" },
       body: JSON.stringify({ session_id: sessionId }),
     }).catch(() => {});
   });
