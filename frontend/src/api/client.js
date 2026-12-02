@@ -285,6 +285,7 @@ export async function refreshAccessToken() {
     error.detail = "Session-only login cannot be restored after refresh.";
     clearAuthSession();
     void clearOfflineIdentity().catch(() => {});
+    if (typeof window !== "undefined") window.dispatchEvent(new Event("hypersync:session-revoked"));
     throw error;
   }
 
