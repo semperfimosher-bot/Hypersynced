@@ -889,35 +889,10 @@ async def _load_track_candidates(
     if not smart_query_has_semantic_signal(
         parsed.raw,
     ):
-        if len(term) < 2:
-            return []
-
-        # No direct hit: find the nearest catalog entries instead of
-        # returning an empty search. Use a bounded published catalog set.
-        fuzzy_result = await session.execute(
-            select(Track)
-            .where(Track.is_published.is_(True))
-            .order_by(Track.created_at.desc())
-            .limit(SMART_VIBE_CANDIDATE_LIMIT)
-        )
-        fuzzy_candidates = list(fuzzy_result.scalars().all())
-        from difflib import SequenceMatcher
-
-        normalized_term = normalize_text(term)
-        def closest_score(track: Track) -> float:
-            values = [track.title, track.artist, track.album or "", track.genre or ""]
-            return max(
-                SequenceMatcher(None, normalized_term, normalize_text(value)).ratio()
-                for value in values if value
-            )
-        fuzzy_candidates.sort(
-            key=lambda track: (
-                -closest_score(track),
-                track.artist.casefold(),
-                track.title.casefold(),
-            )
-        )
-        return fuzzy_candidates[:TRACK_CANDIDATE_LIMIT]
+        # Avoid ranking an arbitrary slice of the newest catalog as if it
+        # were a genuine match. Indexed trigram/word-trigram candidates above
+        # are the only safe textual fallback at large catalog sizes.
+        return []
 
     smart_result = await session.execute(
         select(
