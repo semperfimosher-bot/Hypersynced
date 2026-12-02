@@ -92,8 +92,9 @@ async def _register(
 
 
 @pytest.mark.asyncio
-async def test_session_only_login_cookie_is_session_scoped_and_refresh_revokes_it() -> None:
+async def test_session_only_login_uses_no_refresh_cookie_and_logout_deletes_database_row() -> None:
     transport = ASGITransport(app=app)
+    visitor_token = "session-only-visitor-" + uuid4().hex
     async with AsyncClient(transport=transport, base_url="http://test") as client:
         registered = await _register(client)
         username = registered["user"]["username"]
@@ -104,21 +105,32 @@ async def test_session_only_login_cookie_is_session_scoped_and_refresh_revokes_i
                 "password": "stable-session-test-password",
                 "remember_me": False,
             },
+            headers={"x-hs-visitor-id": visitor_token},
         )
         assert login.status_code == 200, login.text
         login_cookie = login.headers.get("set-cookie", "").lower()
         assert "hypersync_refresh=" in login_cookie
-        assert "max-age=" not in login_cookie
-        assert "expires=" not in login_cookie
+        assert "max-age=0" in login_cookie
         claims = decode_access_token(login.json()["access_token"])
         session_factory = get_session_factory()
         async with session_factory() as session:
             row = await session.get(UserSession, claims.session_id)
             assert row is not None
             assert row.remember_me is False
+            assert row.visitor_token_hash == hashlib.sha256(visitor_token.encode()).hexdigest()
 
         refresh = await client.post("/api/auth/refresh")
         assert refresh.status_code == 401
+        async with session_factory() as session:
+            row = await session.get(UserSession, claims.session_id)
+            assert row is not None
+
+        logout = await client.post(
+            "/api/auth/logout",
+            json={"session_id": str(claims.session_id)},
+            headers={"x-hs-visitor-id": visitor_token},
+        )
+        assert logout.status_code == 200
         async with session_factory() as session:
             row = await session.get(UserSession, claims.session_id)
             assert row is None
