@@ -29,25 +29,12 @@ const SEARCH_STORAGE_MAX_ENTRIES =
 const SEARCH_CACHE_MAX_BYTES =
   300_000;
 
-function emptySearchResponse(query, sortMode) {
-  const normalized = String(query ?? "").trim();
-  return {
-    query: normalized, interpreted_query: normalized, intent: "general",
-    sort_mode: sortMode || "smart", processing_ms: SEARCH_REQUEST_DEADLINE_MS, __searchFallback: true,
-    counts: { tracks: 0, artists: 0, collaborations: 0, albums: 0, people: 0, playlists: 0 },
-    tracks: [], artists: [], collaborations: [], albums: [], people: [], playlists: [],
-  };
-}
-
-function requestSearchWithinDeadline(url, query, sortMode, signal) {
+function requestSearchWithinDeadline(url, signal) {
   if (signal?.aborted) return Promise.reject(createSearchAbortError());
 
-  // A slow first-time catalog lookup is not an empty result. Keep the request
-  // alive until the API responds so uncached searches can populate the UI.
-  return apiRequest(url, { signal }).catch((error) => {
-    if (signal?.aborted) throw createSearchAbortError();
-    return emptySearchResponse(query, sortMode);
-  });
+  // Do not turn a slow or failed uncached catalog lookup into a successful
+  // empty result. Keep the request alive until it responds or is cancelled.
+  return apiRequest(url, { signal });
 }
 
 const searchCache =
@@ -463,7 +450,7 @@ export function searchHypersync(
       // Recent results are already accurate enough to reuse. Older snapshots
       // render immediately and refresh in the background without blocking UI.
       if (Date.now() - cached.savedAt >= SEARCH_REVALIDATE_AFTER_MS) {
-        void requestSearchWithinDeadline(url, query, sortMode, options.signal)
+        void requestSearchWithinDeadline(url, options.signal)
           .then((fresh) => {
             if (options.signal?.aborted) return;
             if (fresh?.__searchFallback !== true) {
@@ -485,7 +472,7 @@ export function searchHypersync(
   if (
     options.bypassCache
   ) {
-    return requestSearchWithinDeadline(url, query, sortMode, options.signal).then(
+    return requestSearchWithinDeadline(url, options.signal).then(
       (value) => {
         if (!options.signal?.aborted && value?.__searchFallback !== true) {
           cacheSearchResult(cacheKey, value, Date.now(), persistentKey);
@@ -514,7 +501,7 @@ export function searchHypersync(
     };
 
     entry.promise =
-      requestSearchWithinDeadline(url, query, sortMode, controller.signal)
+      requestSearchWithinDeadline(url, controller.signal)
         .then(
           (value) => {
             if (
