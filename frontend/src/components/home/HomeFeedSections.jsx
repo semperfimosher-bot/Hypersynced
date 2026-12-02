@@ -66,7 +66,7 @@ export function MoodFilterBar({ activeMood, onChange }) {
 }
 
 export function TrackTile({ track, onPlay, onWarm, menuProps, onPlayNext, simple = false }) {
-  const art = resolveArtworkUrl(track.artwork_url ?? track.artworkUrl);
+  const art = resolveArtworkUrl(track);
   const button = (
     <button type="button" className="home-track-tile" {...menuProps} onMouseDown={() => onWarm?.(track)} onMouseEnter={() => onWarm?.(track)} onFocus={() => onWarm?.(track)} onClick={() => onPlay?.(track)} aria-label={`Play ${track.title || "track"}`}>
       <span className="home-track-tile__cover">{art ? <img src={art} alt="" loading="eager" decoding="async" fetchPriority="high" /> : <span className="home-track-tile__placeholder">♫</span>}<span className="home-track-tile__play">▶</span></span>
@@ -89,7 +89,7 @@ export function ArtistRow({ tracks, fallbackTracks = [], onNavigate, onOpenArtis
     const name = String(track?.artist ?? "").trim();
     if (!name || seen.has(name.toLowerCase())) continue;
     seen.add(name.toLowerCase());
-    artists.push({ name, art: resolveArtworkUrl(track.artwork_url ?? track.artworkUrl) });
+    artists.push({ name, art: resolveArtworkUrl(track) });
     if (artists.length >= 8) break;
   }
   if (!artists.length) return (
@@ -112,9 +112,9 @@ export function ArtistRow({ tracks, fallbackTracks = [], onNavigate, onOpenArtis
 
 export function MoodCards({ tracks, onChange, activeMood = "All" }) {
   const cards = [
-    ["Chill", "Slow down and settle in", tracks?.[0]?.artwork_url, "chill"],
-    ["Workout", "Keep your energy moving", tracks?.[2]?.artwork_url || tracks?.[0]?.artwork_url, "workout"],
-    ["Focus", "Find your flow", tracks?.[4]?.artwork_url || tracks?.[0]?.artwork_url, "focus"],
+    ["Chill", "Slow down and settle in", tracks?.[0], "chill"],
+    ["Workout", "Keep your energy moving", tracks?.[2] || tracks?.[0], "workout"],
+    ["Focus", "Find your flow", tracks?.[4] || tracks?.[0], "focus"],
   ];
   return (
     <section className="home-feed-row">
