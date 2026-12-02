@@ -28,3 +28,14 @@ test("mobile player swipes skip tracks in both directions", () => {
   assert.match(player, /if\s*\(dx\s*<\s*0\)\s*handleNext\(\);\s*else\s*handlePrevious\(\);/);
   assert.match(css, /\.player-bar\s*\{\s*touch-action:\s*pan-y;/);
 });
+
+test("desktop opened-playlist tracks keep all seven controls in one fixed-height row", () => {
+  assert.match(css, /hs-search-track-list > \.hs-search-track--playlist-download[\s\S]*?grid-template-columns:[\s\S]*?24px 40px minmax\(0, 1fr\) minmax\(72px, 112px\) 34px 28px 26px[\s\S]*?height:\s*58px !important/);
+});
+
+test("playing playlist tracks replace the play triangle with the animated equalizer", () => {
+  const search = readFileSync(new URL("./components/pages/SearchPage.jsx", import.meta.url), "utf8");
+  assert.match(search, /isCurrentTrack && currentTrackIsPlaying \? \([\s\S]*?<PlayingIndicator \/>[\s\S]*?: \([\s\S]*?name="play"/);
+  assert.match(css, /hs-search-track--playlist-download\.is-playing-track \.hs-search-track__play > svg[\s\S]*?display:\s*none !important/);
+  assert.match(css, /hs-search-track--playlist-download\.is-playing-track \.hs-playing-indicator[\s\S]*?display:\s*flex !important/);
+});
