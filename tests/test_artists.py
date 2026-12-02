@@ -17,6 +17,7 @@ from backend.app.models.account import (
     AccountType,
     ListeningEvent,
     User,
+    UserProfile,
 )
 from backend.app.models.artist import (
     ArtistFollow,
@@ -48,6 +49,9 @@ async def test_artist_profile_is_unique_and_reports_stats_and_follow_state(monke
             tables=[
                 Base.metadata.tables[
                     User.__tablename__
+                ],
+                Base.metadata.tables[
+                    UserProfile.__tablename__
                 ],
                 Base.metadata.tables[
                     Track.__tablename__
@@ -87,6 +91,31 @@ async def test_artist_profile_is_unique_and_reports_stats_and_follow_state(monke
         )
 
         session.add(listener)
+
+        public_profile = UserProfile(
+            user_id=listener.id,
+            display_name="Public Listener",
+            is_public=True,
+            music_activity_public=True,
+        )
+        private_listener = User(
+            account_type=AccountType.REGISTERED,
+            email="private-listener@example.test",
+            username="private-listener",
+            username_normalized="private-listener",
+            password_hash="hash",
+        )
+        session.add(private_listener)
+        await session.flush()
+        session.add_all([
+            public_profile,
+            UserProfile(
+                user_id=private_listener.id,
+                display_name="Private Listener",
+                is_public=True,
+                music_activity_public=False,
+            ),
+        ])
 
         release_base = datetime(
             2026,
@@ -148,6 +177,10 @@ async def test_artist_profile_is_unique_and_reports_stats_and_follow_state(monke
                     user_id=listener.id,
                     track_id=second.id,
                 ),
+                ListeningEvent(
+                    user_id=private_listener.id,
+                    track_id=first.id,
+                ),
             ]
         )
 
@@ -186,8 +219,8 @@ async def test_artist_profile_is_unique_and_reports_stats_and_follow_state(monke
         assert response.artwork_url == "https://art.example/cover.jpg"
         assert response.track_count == 2
         assert response.album_count == 2
-        assert response.total_plays == 3
-        assert response.monthly_listeners == 1
+        assert response.total_plays == 4
+        assert response.monthly_listeners == 2
         assert response.followers_count == 0
         assert response.is_following is False
         assert len(
@@ -217,6 +250,25 @@ async def test_artist_profile_is_unique_and_reports_stats_and_follow_state(monke
 
         assert followed.is_following is True
         assert followed.followers_count == 1
+
+        followers = await artist_routes.get_artist_followers(
+            "Example Artist",
+            session,
+        )
+        assert followers.total_count == 1
+        assert followers.visible_count == 1
+        assert followers.private_count == 0
+        assert followers.followers[0].username == "artist-listener"
+
+        listeners = await artist_routes.get_artist_listeners(
+            "Example Artist",
+            session,
+        )
+        assert listeners.total_count == 2
+        assert listeners.visible_count == 1
+        assert listeners.private_count == 1
+        assert {item.display_name for item in listeners.listeners} == {"Public Listener"}
+        assert {item.track_title for item in listeners.listeners} == {"First Song", "New Single"}
 
         unfollowed = await artist_routes.unfollow_artist(
             "Example Artist",
