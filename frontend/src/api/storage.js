@@ -18,7 +18,7 @@ clearLegacyAuth(); loadCachedProfile();
 export function shouldRememberSession(){ try{return safeStorage("sessionStorage")?.getItem(REMEMBER_ME_KEY)!=="false";}catch{return true;} }
 export function getActiveStorage(){return null;}
 export function getAccessToken(){return memoryAccessToken;}
-export function getSessionId(){return memorySessionId;}
+export function getSessionId(){try{return memorySessionId || safeStorage("sessionStorage")?.getItem(SESSION_ID_KEY) || null;}catch{return memorySessionId;}}
 export function getVisitorToken(){try{return safeStorage("localStorage")?.getItem("hs-visitor-token") || "";}catch{return "";}}
 export function hasStoredSession(){return memorySessionActive;}
 export function readCachedUserProfile(){return memoryUserProfile;}
