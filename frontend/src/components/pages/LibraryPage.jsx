@@ -614,13 +614,6 @@ const [
 ]);
 
   const [
-    loading,
-    setLoading,
-  ] = useState(
-    false,
-  );
-
-  const [
     openingPlaylistId,
     setOpeningPlaylistId,
   ] = useState(
@@ -1104,7 +1097,6 @@ const [
         warmPlaylistArtwork([...cachedOwned, ...cachedSaved]);
         setOwnedPlaylists(cachedOwned);
         setSavedPlaylists(cachedSaved);
-        if (cachedOwned.length || cachedSaved.length) setLoading(false);
         setLibraryTracks(cachedTracks);
         libraryTracksRef.current = cachedTracks;
         libraryNextOffsetRef.current =
@@ -1117,7 +1109,6 @@ const [
         hydratedLibraryOwnerRef.current = libraryCacheKey;
       }
         // Cached rows are ready to render; do not keep the Library waiting for network validation.
-        if (cached && !quiet) setLoading(false);
 
 
       /*
@@ -1172,8 +1163,6 @@ const [
               : "This Library has not been cached on this device yet.",
           );
         }
-
-        setLoading(false);
 
         return;
       }
@@ -1336,7 +1325,6 @@ const [
         libraryChangeTokenRef.current = changeToken;
         // Persist the first complete snapshot and first page after the data has rendered.
         // Await the writes to guarantee first-visit caching without delaying visible content.
-        if (!quiet) setLoading(false);
         await Promise.all([
           setCachedLibrary(
             libraryCacheKey,
@@ -1412,7 +1400,6 @@ const [
       } finally {
         libraryLoadInFlightRef.current = false;
         if (!quiet) {
-          setLoading(false);
         }
       }
     },
