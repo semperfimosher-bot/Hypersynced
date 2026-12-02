@@ -144,15 +144,9 @@ def _track_artwork_url(
     ):
         return track.artwork_object_key
 
-    settings = get_settings()
-
-    if settings.environment != "production":
-        return f"/api/catalog/tracks/{track.id}/artwork"
-
-    return _presigned_or_fallback(
-        track.artwork_object_key,
-        (f"/api/catalog/tracks/{track.id}/artwork"),
-    )
+    # Catalog artwork URLs are persisted in browser caches. Never return
+    # expiring B2 signatures; the stable route streams the object instead.
+    return f"/api/catalog/tracks/{track.id}/artwork"
 
 
 def _track_media_version(
