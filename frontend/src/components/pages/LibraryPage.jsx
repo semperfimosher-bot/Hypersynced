@@ -435,6 +435,7 @@ useEffect(() => {
   getCachedLibrary(
     libraryCacheKey,
   );
+const [libraryPlaylistsConfirmed, setLibraryPlaylistsConfirmed] = useState(false);
 
 const [
   ownedPlaylists,
@@ -547,6 +548,7 @@ const [
         libraryCacheKey,
       ),
     );
+    setLibraryPlaylistsConfirmed(false);
   }, [
     libraryCacheKey,
   ]);
@@ -1057,10 +1059,9 @@ const [
         navigator.onLine ===
           false;
 
-      // The Library is useful in its empty state immediately. Hydrate any
-      // IndexedDB snapshot and validate it in the background without hiding
-      // the page behind a blocking spinner on cold visits.
-      if (!quiet) setLoading(false);
+      // Keep the first-playlist empty state hidden until the account's
+      // owned and saved playlists have been confirmed by the server.
+      if (!quiet) setLoading(true);
 
       const cached = await getCachedLibraryAsync(
         libraryCacheKey,
@@ -1104,6 +1105,7 @@ const [
         warmPlaylistArtwork([...cachedOwned, ...cachedSaved]);
         setOwnedPlaylists(cachedOwned);
         setSavedPlaylists(cachedSaved);
+        if (cachedOwned.length || cachedSaved.length) setLoading(false);
         setLibraryTracks(cachedTracks);
         libraryTracksRef.current = cachedTracks;
         libraryNextOffsetRef.current =
@@ -1263,6 +1265,7 @@ const [
           Array.isArray(saved)
             ? saved
             : [];
+        setLibraryPlaylistsConfirmed(true);
         warmPlaylistArtwork([...nextOwned, ...nextSaved]);
 
         // Preserve local optimistic mutations while requests are in flight,
@@ -5292,7 +5295,7 @@ useEffect(() => {
 
           </div>
 
-        ) : visiblePlaylists.length ===
+        ) : libraryPlaylistsConfirmed && visiblePlaylists.length ===
           0 ? (
 
           <div className="hs-library-empty hs-library-playlist-empty">

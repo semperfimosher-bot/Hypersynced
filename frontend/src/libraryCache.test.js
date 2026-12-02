@@ -130,3 +130,15 @@ test("Library renders a persisted snapshot before validating it with the network
   assert.match(libraryPageSource, /await Promise\.all\(\s*\[\s*setCachedLibrary\([\s\S]*?setCachedLibraryPageAsync\(/);
   assert.match(libraryPageSource, /getLibraryTracks\(\s*\{\s*limit:\s*LIBRARY_TRACKS_PAGE_SIZE,\s*offset:\s*0/);
 });
+
+
+test("Library never shows the first-playlist empty state before saved and owned playlists are confirmed", () => {
+  const libraryPageSource = readFileSync(
+    new URL("./components/pages/LibraryPage.jsx", import.meta.url),
+    "utf8",
+  );
+  assert.match(libraryPageSource, /if \(!quiet\) setLoading\(true\)/);
+  assert.match(libraryPageSource, /setLibraryPlaylistsConfirmed\(true\)/);
+  assert.match(libraryPageSource, /libraryPlaylistsConfirmed && visiblePlaylists\.length ===\s*0/);
+  assert.doesNotMatch(libraryPageSource, /The Library is useful in its empty state immediately/);
+});
