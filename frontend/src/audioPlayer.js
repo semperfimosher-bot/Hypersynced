@@ -2024,19 +2024,6 @@ function warmCurrentTrackForResume(positionOverride = null) {
         ?.controller,
     );
 
-  if (globalThis.navigator?.onLine === false) {
-    const mediaVersion = playbackMeta.mediaVersion ?? playbackMeta.media_version ?? null;
-    const cachedRecord = mediaVersion
-      ? await getMediaRecord(trackId, mediaVersion).catch(() => null)
-      : null;
-    if (!canPlayCachedMediaOffline(cachedRecord)) {
-      const error = new Error("This track isn't downloaded for offline playback.");
-      setPlaybackPhase("error", error.message);
-      notify();
-      throw error;
-    }
-  }
-
 
   warmPlaybackTaskKey =
     taskKey;
@@ -2517,6 +2504,19 @@ async function playTrackInternal(
     normalizeTrackMeta(
       meta,
     );
+
+  if (globalThis.navigator?.onLine === false) {
+    const mediaVersion = playbackMeta.mediaVersion ?? playbackMeta.media_version ?? null;
+    const cachedRecord = mediaVersion
+      ? await getMediaRecord(trackId, mediaVersion).catch(() => null)
+      : null;
+    if (!canPlayCachedMediaOffline(cachedRecord)) {
+      const error = new Error("This track isn't downloaded for offline playback.");
+      setPlaybackPhase("error", error.message);
+      notify();
+      throw error;
+    }
+  }
 
   const useStableMediaRoute =
     Boolean(
