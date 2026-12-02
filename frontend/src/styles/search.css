@@ -9749,3 +9749,97 @@ button:disabled {
 .hs-library-page .hs-search-track--playlist-download.is-playing-track .hs-search-track__play .hs-playing-indicator {
   display: flex !important;
 }
+
+
+/* Offline download state: a true circular progress ring, then the normal square check state. */
+.hs-search-track__download {
+  box-sizing: border-box;
+  flex: 0 0 30px;
+  width: 30px;
+  min-width: 30px;
+  max-width: 30px;
+  height: 30px;
+  min-height: 30px;
+  max-height: 30px;
+  aspect-ratio: 1 / 1;
+  padding: 0;
+  line-height: 1;
+}
+.hs-search-track__download.is-downloading {
+  width: 30px;
+  min-width: 30px;
+  max-width: 30px;
+  height: 30px;
+  min-height: 30px;
+  max-height: 30px;
+  aspect-ratio: 1 / 1;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+}
+.hs-search-track__download.is-downloading::before {
+  inset: 0;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+}
+.hs-search-track__download.is-downloading .hs-search-track__download-progress {
+  display: grid;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  place-items: center;
+  font-size: 9px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  position: relative;
+  z-index: 1;
+}
+.hs-search-track__download.is-downloaded {
+  box-sizing: border-box;
+  width: 30px;
+  min-width: 30px;
+  max-width: 30px;
+  height: 30px;
+  min-height: 30px;
+  max-height: 30px;
+  aspect-ratio: 1 / 1;
+  border: 1px solid rgba(78, 173, 206, 0.13);
+  border-radius: 6px;
+  color: #73edff;
+  background: var(--hs-surface);
+  box-shadow: none;
+}
+.hs-search-track__download.is-downloaded svg {
+  display: block;
+  width: 15px;
+  height: 15px;
+}
+.hs-playlist-row-download-progress {
+  flex: 0 0 30px;
+  justify-self: end;
+  width: 30px;
+  min-width: 30px;
+  max-width: 30px;
+  height: 30px;
+  min-height: 30px;
+  max-height: 30px;
+  aspect-ratio: 1 / 1;
+}
+@media (max-width: 720px) {
+  .hs-search-track__download,
+  .hs-search-track__download.is-downloading,
+  .hs-search-track__download.is-downloaded,
+  .hs-playlist-row-download-progress {
+    flex-basis: 28px;
+    width: 28px;
+    min-width: 28px;
+    max-width: 28px;
+    height: 28px;
+    min-height: 28px;
+    max-height: 28px;
+    aspect-ratio: 1 / 1;
+  }
+  .hs-search-track__download.is-downloading::before { width: 28px; height: 28px; }
+}
