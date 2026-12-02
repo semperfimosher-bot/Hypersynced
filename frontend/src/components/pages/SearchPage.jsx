@@ -3433,10 +3433,6 @@ async function downloadOpenedPlaylist() {
 
                 </span>
 
-
-                <span 
-
-
                 <span className="hs-search-track__duration">
                   {formatDuration(
                     track.duration_seconds,
