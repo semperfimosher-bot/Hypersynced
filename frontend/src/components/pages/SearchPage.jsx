@@ -2641,7 +2641,7 @@ async function downloadOpenedPlaylist() {
           >
             <span className="hs-search-track__rank">{collaborationIndex + 1}</span>
             <span className="hs-search-track__art hs-search-entity-card__art">
-              {artwork ? <SearchArtworkImage src={artwork} alt="" loading="lazy" decoding="async" /> : <Icon name="music" size={22} />}
+              {artwork ? <SearchArtworkImage src={artwork} alt="" loading="eager" fetchPriority="high" decoding="async" /> : <Icon name="music" size={22} />}
             </span>
             <span className="hs-search-track__copy">
               <strong>{track.title}</strong>
@@ -2959,7 +2959,7 @@ async function downloadOpenedPlaylist() {
                           if (picked.length >= 3) break;
                         }
                         return picked;
-                      })()).slice(0, 3).map((src, artIndex) => <SearchArtworkImage key={`${command.id}-${artIndex}`} className={`hs-search-discovery__tile-art-cover hs-search-discovery__tile-art-cover--${artIndex + 1}`} src={resolveArtworkUrl(src)} alt="" loading={command.filter === "people" ? "eager" : "lazy"} decoding="async" />)}
+                      })()).slice(0, 3).map((src, artIndex) => <SearchArtworkImage key={`${command.id}-${artIndex}`} className={`hs-search-discovery__tile-art-cover hs-search-discovery__tile-art-cover--${artIndex + 1}`} src={resolveArtworkUrl(src)} alt="" loading="eager" fetchPriority="high" decoding="async" />)}
                   <span className="hs-search-discovery__tile-icon"><Icon name={command.icon} size={19} /></span>
                   <span className="hs-search-discovery__tile-sparkles" aria-hidden="true">
                     <i>✦</i><i>✧</i><i>✦</i>
@@ -3407,9 +3407,7 @@ async function downloadOpenedPlaylist() {
                       }
                       alt=""
                       loading={
-                        trackIndex < 6
-                          ? "eager"
-                          : "lazy"
+                        "eager"
                       }
                     />
                   ) : (
@@ -3833,9 +3831,7 @@ async function downloadOpenedPlaylist() {
                                 }
                                 alt=""
                                 loading={
-                                  trackIndex < 6
-                                    ? "eager"
-                                    : "lazy"
+                                  "eager"
                                 }
                               />
                             ) : (
@@ -4231,7 +4227,7 @@ async function downloadOpenedPlaylist() {
                         </span>
 
 
-                        <span className="hs-search-track__duration hs-playlist-track-count">{playlist.track_count}</span>
+
 
 
                         <span className="hs-search-track__play">
@@ -4399,14 +4395,10 @@ displayResults.tracks.length > 0 ? (
                               alt=""
                               decoding="async"
                               loading={
-                                trackIndex < 6
-                                  ? "eager"
-                                  : "lazy"
+                                "eager"
                               }
                               fetchPriority={
-                                trackIndex < 3
-                                  ? "high"
-                                  : "auto"
+                                "high"
                               }
                             />
                           ) : (
