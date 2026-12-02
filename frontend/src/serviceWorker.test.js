@@ -1291,30 +1291,33 @@ test("service worker artwork cache avoids repeated revalidation storms", async (
     assert.equal(first.status, 200);
     assert.equal(networkCalls, 1);
 
+    // A restarted worker has no in-memory cooldown map, so freshness must be
+    // persisted with the cached response itself.
+    const restartedWorker = await loadServiceWorkerModule();
     const immediateTasks = [];
-    const second = await serviceWorker.handleCatalogArtworkRequest(
+    const second = await restartedWorker.handleCatalogArtworkRequest(
       request,
       network,
       (task) => immediateTasks.push(task),
     );
     assert.equal(second.status, 200);
-    assert.equal(networkCalls, 1, "fresh cached artwork does not trigger another API request");
+    assert.equal(networkCalls, 1, "fresh cached artwork stays quiet after worker restart");
     assert.deepEqual(await second.arrayBuffer(), new Uint8Array([1]).buffer);
     assert.deepEqual(immediateTasks, []);
 
     now += 6 * 60 * 60 * 1000 + 1;
     const scheduled = [];
-    const third = await serviceWorker.handleCatalogArtworkRequest(
+    const third = await restartedWorker.handleCatalogArtworkRequest(
       request,
       network,
       (task) => scheduled.push(task),
     );
     assert.equal(third.status, 200);
-    assert.equal(networkCalls, 2, "stale artwork refreshes in the background");
     assert.deepEqual(await third.arrayBuffer(), new Uint8Array([1]).buffer);
     await Promise.all(scheduled);
+    assert.equal(networkCalls, 2, "stale artwork refreshes in the background");
 
-    const fourth = await serviceWorker.handleCatalogArtworkRequest(
+    const fourth = await restartedWorker.handleCatalogArtworkRequest(
       request,
       network,
       (task) => scheduled.push(task),
@@ -1326,4 +1329,4 @@ test("service worker artwork cache avoids repeated revalidation storms", async (
     if (originalCaches === undefined) delete globalThis.caches;
     else globalThis.caches = originalCaches;
   }
-});
+});;

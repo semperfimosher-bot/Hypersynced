@@ -1024,7 +1024,10 @@ const HTTP_ARTWORK_MAX_BYTES = 12 * 1024 * 1024;
 // render creates a request storm that can starve search and playback APIs.
 const HTTP_ARTWORK_REVALIDATE_INTERVAL_MS = 6 * 60 * 60 * 1000;
 const HTTP_ARTWORK_RETRY_INTERVAL_MS = 30 * 1000;
+const HTTP_ARTWORK_REFRESH_CONCURRENCY = 2;
 const artworkRefreshAttempts = new Map();
+const artworkRefreshQueue = [];
+let activeArtworkRefreshes = 0;
 
 function rememberArtworkRefresh(url, timestamp = Date.now()) {
   artworkRefreshAttempts.delete(url);
@@ -1034,14 +1037,48 @@ function rememberArtworkRefresh(url, timestamp = Date.now()) {
   }
 }
 
-function shouldRefreshArtwork(url) {
-  const previous = artworkRefreshAttempts.get(url);
+function shouldRefreshArtwork(url, cachedResponse) {
   const now = Date.now();
+  const cachedTimestamp = Number(cachedResponse.headers.get("X-Hypersynced-Cached-At"));
+  const responseTimestamp = Date.parse(cachedResponse.headers.get("Date") ?? "");
+  const lastStoredAt = Number.isFinite(cachedTimestamp) && cachedTimestamp > 0
+    ? cachedTimestamp
+    : Number.isFinite(responseTimestamp)
+      ? responseTimestamp
+      : now;
+  if (now - lastStoredAt < HTTP_ARTWORK_REVALIDATE_INTERVAL_MS) return false;
+
+  const previous = artworkRefreshAttempts.get(url);
   if (previous !== undefined && now - previous < HTTP_ARTWORK_REVALIDATE_INTERVAL_MS) {
     return false;
   }
   rememberArtworkRefresh(url, now);
   return true;
+}
+
+function runArtworkRefresh(task) {
+  return new Promise((resolve, reject) => {
+    const start = () => {
+      activeArtworkRefreshes += 1;
+      Promise.resolve()
+        .then(task)
+        .then(
+          (value) => {
+            activeArtworkRefreshes -= 1;
+            resolve(value);
+            artworkRefreshQueue.shift()?.();
+          },
+          (error) => {
+            activeArtworkRefreshes -= 1;
+            reject(error);
+            artworkRefreshQueue.shift()?.();
+          },
+        );
+    };
+
+    if (activeArtworkRefreshes < HTTP_ARTWORK_REFRESH_CONCURRENCY) start();
+    else artworkRefreshQueue.push(start);
+  });
 }
 
 function deferArtworkRefreshRetry(url) {
@@ -1063,7 +1100,14 @@ async function cacheArtworkResponse(cache, request, response, notifyClient = fal
   const previous = notifyClient ? await cache.match(request) : null;
   const length = Number(response.headers.get("Content-Length"));
   if (Number.isFinite(length) && length > HTTP_ARTWORK_MAX_BYTES) return;
-  await cache.put(request, response.clone());
+  const cacheCopy = response.clone();
+  const cacheHeaders = new Headers(cacheCopy.headers);
+  cacheHeaders.set("X-Hypersynced-Cached-At", String(Date.now()));
+  await cache.put(request, new Response(cacheCopy.body, {
+    status: cacheCopy.status,
+    statusText: cacheCopy.statusText,
+    headers: cacheHeaders,
+  }));
   if (notifyClient && previous) {
     const oldTag = previous.headers.get("ETag");
     const newTag = response.headers.get("ETag");
@@ -1089,21 +1133,23 @@ export async function handleCatalogArtworkRequest(request, networkFallback, sche
   if (cached) {
     if (
       typeof scheduleBackgroundTask === "function" &&
-      shouldRefreshArtwork(request.url)
+      shouldRefreshArtwork(request.url, cached)
     ) {
-      scheduleBackgroundTask(networkFallback(refreshRequest)
-        .then((response) => {
-          if (!response?.ok) {
+      scheduleBackgroundTask(runArtworkRefresh(() =>
+        networkFallback(refreshRequest)
+          .then((response) => {
+            if (!response?.ok) {
+              deferArtworkRefreshRetry(request.url);
+              return null;
+            }
+            rememberArtworkRefresh(request.url);
+            return cacheArtworkResponse(cache, request, response, true);
+          })
+          .catch(() => {
             deferArtworkRefreshRetry(request.url);
             return null;
-          }
-          rememberArtworkRefresh(request.url);
-          return cacheArtworkResponse(cache, request, response, true);
-        })
-        .catch(() => {
-          deferArtworkRefreshRetry(request.url);
-          return null;
-        }));
+          }),
+      ));
     }
     return cached;
   }
