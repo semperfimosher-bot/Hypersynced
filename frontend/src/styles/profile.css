@@ -3795,3 +3795,20 @@ button.hs-profile-stat:hover,
   }
   .hs-profile-recent-track-row .hs-search-track__play { border-radius:6px !important; }
 }
+
+
+/* Four equal-width release cards on artist profiles; artwork/card sizing stays compact. */
+.hs-artist-profile-page .hs-artist-albums {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+.hs-artist-profile-page .hs-artist-release-card {
+  min-width: 0;
+  width: 100%;
+}
+@media (max-width: 760px) {
+  .hs-artist-profile-page .hs-artist-albums {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
