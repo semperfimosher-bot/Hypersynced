@@ -187,6 +187,7 @@ class TrackSummary(BaseModel):
 class ArtistSummary(BaseModel):
     artist: str
     plays: int
+    artwork_url: str | None = None
 
 
 class UserSearchResult(BaseModel):
@@ -603,16 +604,40 @@ async def build_dashboard(
         .limit(5)
     )
 
-    top_artists = [
-        ArtistSummary(
-            artist=artist,
-            plays=plays,
+    top_artists = []
+    for artist, plays in top_artists_result.all():
+        # Use the most-played track with artwork for this artist. Top artist
+        # rows must not depend on the short Recently Played list for images.
+        artist_artwork_result = await session.execute(
+            select(
+                Track,
+                func.count(ListeningEvent.id).label("artist_track_plays"),
+            )
+            .join(
+                ListeningEvent,
+                ListeningEvent.track_id == Track.id,
+            )
+            .where(
+                ListeningEvent.user_id == user.id,
+                Track.artist == artist,
+                Track.artwork_object_key.is_not(None),
+            )
+            .group_by(Track.id)
+            .order_by(
+                func.count(ListeningEvent.id).desc(),
+                Track.title.asc(),
+                Track.id.asc(),
+            )
+            .limit(1)
         )
-        for (
-            artist,
-            plays,
-        ) in top_artists_result.all()
-    ]
+        artwork_track = artist_artwork_result.scalars().first()
+        top_artists.append(
+            ArtistSummary(
+                artist=artist,
+                plays=plays,
+                artwork_url=artwork_url(artwork_track) if artwork_track else None,
+            )
+        )
 
     total_seconds = hours_result.scalar_one() or 0
 
