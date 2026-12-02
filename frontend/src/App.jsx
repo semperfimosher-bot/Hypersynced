@@ -693,6 +693,8 @@ export default function App() {
       void apiRequest("/visitors/heartbeat", {
         method: "POST",
         headers: { "X-HS-Visitor-Id": visitorToken },
+      }).then((result) => {
+        if (result?.revoked) window.dispatchEvent(new Event("hypersync:session-revoked"));
       }).catch(() => {});
     };
     sendHeartbeat();
@@ -1571,7 +1573,7 @@ const persistAppView =
   setAuthOpen(false);
 }
 
-  const handleProfileUpdated =
+  useEffect(() => {,    const onSessionRevoked = () => handleLogout();,    window.addEventListener("hypersync:session-revoked", onSessionRevoked);,    return () => window.removeEventListener("hypersync:session-revoked", onSessionRevoked);,  }, [currentUser]);,  const handleProfileUpdated =
   useCallback((profile) => {
     setCurrentUser((current) => {
       if (!current) {
