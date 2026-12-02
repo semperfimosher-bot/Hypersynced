@@ -9843,3 +9843,35 @@ button:disabled {
   }
   .hs-search-track__download.is-downloading::before { width: 28px; height: 28px; }
 }
+
+
+/* Playlist detail rows: put duration in the former download/check slot,
+   and keep the download check in a compact square beside it. */
+@media (min-width: 980px) {
+  .hs-search-page .hs-search-track--playlist-download {
+    grid-template-columns:
+      24px 40px minmax(0, 1fr) minmax(72px, 112px) 28px 34px 26px !important;
+  }
+
+  .hs-search-page .hs-search-track--playlist-download .hs-search-track__download {
+    grid-column: 5 !important;
+    grid-row: 1 !important;
+    justify-self: end !important;
+    align-self: center !important;
+    box-sizing: border-box !important;
+    width: 26px !important;
+    min-width: 26px !important;
+    max-width: 26px !important;
+    height: 26px !important;
+    min-height: 26px !important;
+    max-height: 26px !important;
+    aspect-ratio: 1 / 1 !important;
+  }
+
+  .hs-search-page .hs-search-track--playlist-download .hs-search-track__duration {
+    grid-column: 6 !important;
+    grid-row: 1 !important;
+    justify-self: end !important;
+    white-space: nowrap !important;
+  }
+}
