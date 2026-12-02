@@ -732,7 +732,6 @@ async def _load_track_candidates(
             Track.title,
             Track.artist,
             Track.album,
-            Track.genre,
         )
     )
 
@@ -754,7 +753,7 @@ async def _load_track_candidates(
         field_weights = (
             (1.0,)
             if parsed.field_hint == "artist"
-            else (1.0, 0.92, 0.78, 0.62)
+            else (1.0, 0.92, 0.78)
         )
 
         for field, weight in zip(fields, field_weights):
