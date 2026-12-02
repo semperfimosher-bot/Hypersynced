@@ -1047,6 +1047,16 @@ async def create_session(
 
             await database_session.flush()
 
+    # A browser has one authoritative login session. Remove any stale or
+    # differently configured rows tied to this device before issuing a new one.
+    if visitor_token_hash:
+        await database_session.execute(
+            delete(UserSession).where(
+                UserSession.visitor_token_hash == visitor_token_hash
+            )
+        )
+        await database_session.flush()
+
     refresh_token = (
         create_refresh_token()
     )
