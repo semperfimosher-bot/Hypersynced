@@ -75,7 +75,7 @@ export function warmPlaylistArtwork(playlists, limit = MAX_ARTWORKS_PER_BATCH) {
       urls.push(playlist.artwork_url ?? playlist.artworkUrl);
     }
   }
-  return warmArtworkUrls(urls, limit);
+  return warmArtworkUrls(urls, limit, true);
 }
 
 // Warm a small subset from the previous session before the first page renders.
