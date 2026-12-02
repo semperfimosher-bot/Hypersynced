@@ -281,14 +281,8 @@ async def test_get_track_returns_media_cache_metadata(
 
 
 @pytest.mark.asyncio
-async def test_artwork_proxy_does_not_expose_storage_exceptions(monkeypatch) -> None:
-    from fastapi import HTTPException
-
-    track = SimpleNamespace(
-        id=uuid4(),
-        is_published=True,
-        artwork_object_key="artwork/private.jpg",
-    )
+async def test_artwork_proxy_redirects_to_b2_without_server_side_stream(monkeypatch) -> None:
+    track = SimpleNamespace(id=uuid4(), is_published=True, artwork_object_key="artwork/private.jpg")
 
     class FakeResult:
         @staticmethod
@@ -298,44 +292,65 @@ async def test_artwork_proxy_does_not_expose_storage_exceptions(monkeypatch) -> 
     class FakeSession:
         async def __aenter__(self):
             return self
-
         async def __aexit__(self, exc_type, exc, tb):
             return False
-
         async def execute(self, *args, **kwargs):
             return FakeResult()
 
-    async def fail_storage(*args, **kwargs):
-        raise RuntimeError("private-storage-credentials-detail")
-
+    monkeypatch.setattr(catalog_route, "get_session_factory", lambda: lambda: FakeSession())
     monkeypatch.setattr(
         catalog_route,
-        "get_session_factory",
-        lambda: lambda: FakeSession(),
-    )
-    monkeypatch.setattr(catalog_route, "run_blocking", fail_storage)
-    logged_errors = []
-    monkeypatch.setattr(
-        catalog_route.logger,
-        "error",
-        lambda message, *args, **kwargs: logged_errors.append(message),
+        "create_presigned_download_url",
+        lambda key: f"https://b2.example.test/{key}?signature=test",
     )
     monkeypatch.setattr(
-        catalog_route.logger,
-        "exception",
-        lambda *args, **kwargs: pytest.fail(
-            "Storage exception details must not be logged.",
-        ),
+        catalog_route,
+        "get_settings",
+        lambda: SimpleNamespace(client_cache_hours=24),
     )
 
+    response = await catalog_route.get_track_artwork(track.id)
+
+    assert response.status_code == 302
+    assert response.headers["location"] == (
+        "https://b2.example.test/artwork/private.jpg?signature=test"
+    )
+    assert response.headers["cache-control"] == (
+        "public, max-age=3600, stale-while-revalidate=7200"
+    )
+
+
+@pytest.mark.asyncio
+async def test_artwork_proxy_returns_retryable_503_when_signing_fails(monkeypatch) -> None:
+    from fastapi import HTTPException
+
+    track = SimpleNamespace(id=uuid4(), is_published=True, artwork_object_key="artwork/private.jpg")
+
+    class FakeResult:
+        @staticmethod
+        def scalar_one_or_none():
+            return track
+
+    class FakeSession:
+        async def __aenter__(self):
+            return self
+        async def __aexit__(self, exc_type, exc, tb):
+            return False
+        async def execute(self, *args, **kwargs):
+            return FakeResult()
+
+    monkeypatch.setattr(catalog_route, "get_session_factory", lambda: lambda: FakeSession())
+
+    def fail_signing(object_key: str) -> str:
+        raise RuntimeError("private-storage-credentials-detail")
+
+    monkeypatch.setattr(catalog_route, "create_presigned_download_url", fail_signing)
     with pytest.raises(HTTPException) as caught:
         await catalog_route.get_track_artwork(track.id)
 
-    assert caught.value.status_code == 500
-    assert "private-storage-credentials-detail" not in caught.value.detail
+    assert caught.value.status_code == 503
+    assert caught.value.headers == {"Retry-After": "5"}
     assert caught.value.detail == (
         "Artwork is temporarily unavailable. Please retry later."
     )
-    assert logged_errors == [
-        "Unable to retrieve catalog artwork from storage.",
-    ]
+    assert "private-storage-credentials-detail" not in caught.value.detail

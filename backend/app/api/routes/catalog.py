@@ -4,7 +4,6 @@ import binascii
 import hashlib
 import json
 import logging
-import mimetypes
 import tempfile
 import time
 from collections.abc import Sequence
@@ -31,18 +30,14 @@ from ...models.media import (
     Track,
     TrackLyrics,
 )
-from ...services.b2 import (
-    create_presigned_download_url,
-    get_b2_bucket,
-)
+from ...services.b2 import create_presigned_download_url
 from ...services.disk_response import DiskJSONResponse
 from ...services.lrclib import (
     LrclibRateLimitedError,
     LrclibUnavailableError,
     fetch_lrclib_lyrics,
 )
-from ...services.thread_work import run_blocking, run_blocking_resource
-from .audio import B2StreamingResponse, close_b2_download
+from ...services.thread_work import run_blocking
 
 router = APIRouter(
     prefix="/catalog",
@@ -699,10 +694,7 @@ async def get_track_artwork(track_id: UUID):
         track = result.scalar_one_or_none()
 
     if track is None:
-        raise HTTPException(
-            status_code=404,
-            detail="Track not found.",
-        )
+        raise HTTPException(status_code=404, detail="Track not found.")
 
     object_key = track.artwork_object_key
     if not object_key:
@@ -711,38 +703,31 @@ async def get_track_artwork(track_id: UUID):
             detail="Artwork not available for this track.",
         )
 
-    if object_key.startswith(("http://", "https://")):
-        from fastapi.responses import RedirectResponse
-
-        return RedirectResponse(url=object_key, status_code=302)
-
-    settings = get_settings()
+    # Keep image transfer out of the API process. Opening B2 downloads here
+    # holds scarce request-admission capacity and lets image bursts starve
+    # search, library, and recently-played API calls.
+    from fastapi.responses import RedirectResponse
 
     try:
-        bucket = await run_blocking(get_b2_bucket)
-        downloaded = await run_blocking_resource(
-            bucket.download_file_by_name,
-            close_b2_download,
-            object_key,
-        )
-        content_type, _ = mimetypes.guess_type(object_key)
-        if not content_type:
-            content_type = "image/jpeg"
-
-        cache_seconds = max(settings.b2_presigned_url_ttl_seconds, 300)
-        return B2StreamingResponse(
-            downloaded,
-            media_type=content_type,
-            headers={
-                "Cache-Control": (
-                    f"public, max-age={cache_seconds}, stale-while-revalidate={cache_seconds * 2}"
-                ),
-                "Vary": "Origin",
-            },
-        )
+        destination = create_presigned_download_url(object_key)
     except Exception as exc:
-        logger.error("Unable to retrieve catalog artwork from storage.")
+        logger.error("Unable to create signed catalog artwork URL.")
         raise HTTPException(
-            status_code=500,
+            status_code=503,
             detail="Artwork is temporarily unavailable. Please retry later.",
+            headers={"Retry-After": "5"},
         ) from exc
+
+    settings = get_settings()
+    cache_seconds = min(max(int(settings.client_cache_hours * 3600), 300), 3600)
+    return RedirectResponse(
+        url=destination,
+        status_code=302,
+        headers={
+            "Cache-Control": (
+                f"public, max-age={cache_seconds}, "
+                f"stale-while-revalidate={cache_seconds * 2}"
+            ),
+            "Vary": "Origin",
+        },
+    )
