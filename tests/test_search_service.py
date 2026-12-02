@@ -236,6 +236,15 @@ def test_typo_and_partial_multiword_artist_search() -> None:
     assert partial.score > 0
 
 
+def test_multiple_short_artist_word_typos_match() -> None:
+    parsed = parse_search_query("kty pery")
+    match = score_artist("Katy Perry", parsed)
+
+    assert match.score > 0
+    assert match.tier == 1
+    assert match.label == "CLOSE MATCH"
+
+
 def test_typo_matches_word_inside_display_name() -> None:
     parsed = parse_search_query(
         "shnae",

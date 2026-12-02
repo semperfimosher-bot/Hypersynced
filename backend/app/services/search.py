@@ -359,7 +359,7 @@ def _score_value(
                     best_token_score,
                     0.90 if len(query_token) >= 3 else 0.78,
                 )
-            elif len(query_token) >= 4 and len(value_token) >= 4:
+            elif len(query_token) >= 3 and len(value_token) >= 3:
                 best_token_score = max(
                     best_token_score,
                     SequenceMatcher(

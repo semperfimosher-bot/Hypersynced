@@ -14,6 +14,7 @@ from uuid import UUID
 from fastapi import APIRouter, Query
 from pydantic import BaseModel, Field
 from sqlalchemy import (
+    and_,
     case,
     func,
     literal,
@@ -744,6 +745,25 @@ async def _load_track_candidates(
         query_literal = literal(
             term,
         )
+        query_tokens = [
+            token
+            for token in normalize_text(term).split()
+            if len(token) >= 3
+        ]
+        if query_tokens:
+            # The default word-similarity threshold is too strict for ordinary
+            # keyboard typos (for example, "kty pery" -> "Katy Perry"). Keep
+            # this transaction-local so unrelated queries retain PostgreSQL's
+            # normal pg_trgm settings.
+            await session.execute(
+                select(
+                    func.set_config(
+                        "pg_trgm.word_similarity_threshold",
+                        "0.35",
+                        True,
+                    )
+                )
+            )
 
         candidate_conditions = []
         similarity_scores = []
@@ -755,9 +775,8 @@ async def _load_track_candidates(
         )
 
         for field, weight in zip(fields, field_weights, strict=True):
-            # Trigram indexes support both ordinary similarity (%) and
-            # word-similarity (<%). The latter is much better for a query
-            # matching part of a longer title/artist/album value.
+            # Preserve whole-phrase matching while also allowing each query
+            # word to match independently against indexed catalog fields.
             candidate_conditions.extend(
                 [
                     field.ilike(contains_pattern),
@@ -779,6 +798,29 @@ async def _load_track_candidates(
                 ) * weight
             )
 
+        token_candidate_conditions = []
+        token_similarity_scores = []
+        for token in query_tokens:
+            token_literal = literal(token)
+            per_field_conditions = []
+            per_field_scores = []
+            for field, weight in zip(fields, field_weights, strict=True):
+                per_field_conditions.append(
+                    token_literal.bool_op("<%")(field)
+                )
+                per_field_scores.append(
+                    func.coalesce(
+                        func.word_similarity(token_literal, field),
+                        0.0,
+                    ) * weight
+                )
+            token_candidate_conditions.append(
+                or_(*per_field_conditions)
+            )
+            token_similarity_scores.append(
+                func.greatest(*per_field_scores)
+            )
+
         if (
             len(
                 similarity_scores,
@@ -792,11 +834,22 @@ async def _load_track_candidates(
                 *similarity_scores,
             )
 
+        if token_similarity_scores:
+            token_total = literal(0.0)
+            for token_score in token_similarity_scores:
+                token_total = token_total + token_score
+            best_similarity = best_similarity + token_total
+
+        indexed_candidate_condition = or_(*candidate_conditions)
+        if token_candidate_conditions:
+            indexed_candidate_condition = or_(
+                indexed_candidate_condition,
+                and_(*token_candidate_conditions),
+            )
+
         result = await session.execute(
             stmt.where(
-                or_(
-                    *candidate_conditions,
-                )
+                indexed_candidate_condition,
             )
             .order_by(
                 best_similarity.desc(),
