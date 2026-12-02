@@ -241,7 +241,7 @@ function HomePage({ currentUser, onNavigate, onOpenAuth, onOpenArtist }) {
   const quickPicks = [...quickPickPool.filter((track) => !recentTrackIds.has(String(track.id))), ...quickPickPool.filter((track) => recentTrackIds.has(String(track.id)))].slice(0, 6);
   const artworkWarmTracks = [...quickPicks, ...recentlyPlayed, ...suggestedTracks, ...recentlyAdded];
   const artworkWarmKey = artworkWarmTracks.map((track) => track?.id).filter(Boolean).join("|");
-  useEffect(() => { warmTrackArtwork(artworkWarmTracks, 18); }, [artworkWarmKey]);
+  useEffect(() => { warmTrackArtwork(artworkWarmTracks, 48, true); }, [artworkWarmKey]);
 
   return (
     <div className="page-stack home-page">
