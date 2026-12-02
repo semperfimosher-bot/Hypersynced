@@ -3544,11 +3544,14 @@ async function downloadOpenedPlaylist() {
 
 
                 <span className="hs-search-track__play">
-                  {isCurrentTrack && currentTrackIsPlaying ? <PlayingIndicator /> : null}
-                  <Icon
-                    name="play"
-                    size={16}
-                  />
+                  {isCurrentTrack && currentTrackIsPlaying ? (
+                    <PlayingIndicator />
+                  ) : (
+                    <Icon
+                      name="play"
+                      size={16}
+                    />
+                  )}
                 </span>
 
               </div>
