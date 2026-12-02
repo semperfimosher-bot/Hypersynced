@@ -192,11 +192,7 @@ async function searchAllMatchingPlaylists(query, signal, ownerScope = "guest") {
   const items = [];
   const seen = new Set();
   const pageSize = 100;
-  let timedOut = false;
-  const timer = window.setTimeout(() => {
-    timedOut = true;
-    controller.abort();
-  }, 1800);
+  let completed = false;
   try {
     for (let offset = 0; offset < 10000; offset += pageSize) {
       if (signal?.aborted || controller.signal.aborted) break;
@@ -206,15 +202,17 @@ async function searchAllMatchingPlaylists(query, signal, ownerScope = "guest") {
         const id = String(playlist?.id ?? "");
         if (id && !seen.has(id)) { seen.add(id); items.push(playlist); }
       }
-      if (rows.length < pageSize) break;
+      if (rows.length < pageSize) {
+        completed = true;
+        break;
+      }
     }
   } catch {
-    // A timeout or endpoint error must not block the main track/artist search.
+    // Keep any partial response for this render, but never cache it as complete.
   } finally {
-    window.clearTimeout(timer);
     signal?.removeEventListener("abort", abortFromCaller);
   }
-  if (items.length || !timedOut) {
+  if (completed && !signal?.aborted && !controller.signal.aborted) {
     searchPlaylistResultsCache.set(cacheKey, { savedAt: Date.now(), items });
   }
   return items;
