@@ -4320,10 +4320,6 @@ useEffect(() => {
 
                       <span className="hs-search-track__copy">
 
-                        <em className="hs-playlist-track-type">
-                          {presentation.label}
-                        </em>
-
                         <strong>
                           {track.title}
                         </strong>
@@ -4334,16 +4330,6 @@ useEffect(() => {
                           {track.album
                             ? ` • ${track.album}`
                             : ""}
-                        </small>
-
-                      </span>
-
-
-                      <span className="hs-search-track__signals">
-
-                        <small>
-                          {track.album ||
-                            selectedPlaylist.title}
                         </small>
 
                       </span>
