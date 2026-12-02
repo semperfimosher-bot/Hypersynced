@@ -5564,7 +5564,7 @@ useEffect(() => {
                     </span>
 
 
-                    <span className="hs-search-track__duration hs-playlist-track-count">{playlist.track_count}</span>
+
 
 
                     <span className="hs-search-track__play">
