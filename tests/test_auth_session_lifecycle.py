@@ -117,7 +117,17 @@ async def test_session_only_login_uses_no_refresh_cookie_and_logout_deletes_data
             row = await session.get(UserSession, claims.session_id)
             assert row is not None
             assert row.remember_me is False
-            assert row.visitor_token_hash == hashlib.sha256(visitor_token.encode()).hexdigest()
+            visitor_hash = hashlib.sha256(visitor_token.encode()).hexdigest()
+            assert row.visitor_token_hash == visitor_hash
+            session.add(
+                UserSession(
+                    user_id=row.user_id,
+                    visitor_token_hash=visitor_hash,
+                    refresh_token_hash=hash_refresh_token(create_refresh_token()),
+                    expires_at=datetime.now(UTC) + timedelta(days=2),
+                )
+            )
+            await session.commit()
 
         refresh = await client.post("/api/auth/refresh")
         assert refresh.status_code == 401
@@ -132,8 +142,10 @@ async def test_session_only_login_uses_no_refresh_cookie_and_logout_deletes_data
         )
         assert logout.status_code == 200
         async with session_factory() as session:
-            row = await session.get(UserSession, claims.session_id)
-            assert row is None
+            rows = await session.execute(
+                select(UserSession).where(UserSession.visitor_token_hash == visitor_hash)
+            )
+            assert rows.scalars().all() == []
 
 
 @pytest.mark.asyncio
