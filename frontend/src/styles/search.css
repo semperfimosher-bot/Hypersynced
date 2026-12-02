@@ -9587,10 +9587,10 @@ button:disabled {
     box-sizing: border-box !important;
   }
 
-  /* Playlist rows also keep download square and play control in-line. */
+  /* Library playlist detail: six visible columns; duration, download, then play. */
   .hs-library-page .hs-library-playlist-row,
   .hs-library-page .hs-search-track--playlist-download.hs-library-track-row {
-    grid-template-columns: 20px 40px minmax(0, 1fr) minmax(68px, max-content) 34px 24px 26px !important;
+    grid-template-columns: 20px 40px minmax(0, 1fr) 44px 24px 26px !important;
     min-height: 58px !important;
     height: 58px !important;
     padding: 6px 8px !important;
