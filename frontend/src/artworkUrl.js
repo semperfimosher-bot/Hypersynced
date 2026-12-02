@@ -11,7 +11,8 @@ export function resolveArtworkUrl(
   src,
 ) {
   if (src && typeof src === "object") {
-    src = src.artwork_url
+    const trackId = src.id;
+    const image = src.artwork_url
       ?? src.artworkUrl
       ?? src.cover_url
       ?? src.album_artwork_url
@@ -20,6 +21,14 @@ export function resolveArtworkUrl(
       ?? src.image_url
       ?? src.avatar_url
       ?? null;
+
+    // Cached history can outlive an old signed B2 URL. A track ID lets us
+    // rebuild the stable API route even before the next profile refresh.
+    if (trackId && image) {
+      const apiRoot = API_BASE.replace(/\\/+$/, "");
+      return `${apiRoot}/api/catalog/tracks/${encodeURIComponent(String(trackId))}/artwork`;
+    }
+    src = image;
   }
 
   if (typeof src !== "string" || !src.trim()) {
