@@ -101,3 +101,16 @@ export async function followArtist(artistName, owner = "guest") {
 export async function unfollowArtist(artistName, owner = "guest") {
   return cacheArtistProfile(await apiRequest("/artists/" + encodeURIComponent(artistName) + "/follow", { method: "DELETE" }), owner);
 }
+
+
+export async function getArtistFollowers(artistName) {
+  return apiRequest(
+    "/artists/" + encodeURIComponent(artistName) + "/followers",
+  );
+}
+
+export async function getArtistListeners(artistName) {
+  return apiRequest(
+    "/artists/" + encodeURIComponent(artistName) + "/listeners",
+  );
+}
