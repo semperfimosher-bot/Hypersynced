@@ -1573,7 +1573,13 @@ const persistAppView =
   setAuthOpen(false);
 }
 
-  useEffect(() => {,    const onSessionRevoked = () => handleLogout();,    window.addEventListener("hypersync:session-revoked", onSessionRevoked);,    return () => window.removeEventListener("hypersync:session-revoked", onSessionRevoked);,  }, [currentUser]);,  const handleProfileUpdated =
+  useEffect(() => {
+    const onSessionRevoked = () => handleLogout();
+    window.addEventListener("hypersync:session-revoked", onSessionRevoked);
+    return () => window.removeEventListener("hypersync:session-revoked", onSessionRevoked);
+  }, [currentUser]);
+
+  const handleProfileUpdated =
   useCallback((profile) => {
     setCurrentUser((current) => {
       if (!current) {
