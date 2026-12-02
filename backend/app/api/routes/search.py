@@ -1508,26 +1508,17 @@ async def _search_people(
     }:
         return []
 
+    # Correlate follower counts to the small matched-user set. Grouping the
+    # entire follow table before applying the search term makes every music
+    # search pay for a full follower aggregation.
     follower_counts = (
-        select(
-            UserFollow.following_id.label(
-                "user_id",
-            ),
-            func.count(
-                UserFollow.follower_id,
-            ).label(
-                "followers_count",
-            ),
-        )
+        select(func.count(UserFollow.follower_id))
         .where(
-            UserFollow.accepted_at.is_not(
-                None,
-            )
+            UserFollow.following_id == User.id,
+            UserFollow.accepted_at.is_not(None),
         )
-        .group_by(
-            UserFollow.following_id,
-        )
-        .subquery()
+        .correlate(User)
+        .scalar_subquery()
     )
 
     term = parsed.term.strip()
@@ -1540,16 +1531,12 @@ async def _search_people(
         select(
             User,
             func.coalesce(
-                follower_counts.c.followers_count,
+                follower_counts,
                 0,
             ),
         )
         .outerjoin(
             User.profile,
-        )
-        .outerjoin(
-            follower_counts,
-            follower_counts.c.user_id == User.id,
         )
         .options(
             contains_eager(
