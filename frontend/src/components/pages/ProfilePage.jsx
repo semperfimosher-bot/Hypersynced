@@ -543,7 +543,7 @@ export default function ProfilePage({
         {recentTracks.length ? (
           <div className="hs-search-track-list hs-profile-recent-list">
             {recentTracks.map(
-              (track) => (
+              (track, index) => (
                 <button
                   className="hs-search-track hs-library-track-row hs-profile-recent-track-row"
                   type="button"
@@ -592,7 +592,7 @@ export default function ProfilePage({
                     );
                   }}
                 >
-                  <span className="hs-search-track__rank" aria-hidden="true">♫</span>
+                  <span className="hs-search-track__rank" aria-label={`Track ${index + 1}`}>{index + 1}</span>
                   <span className="hs-search-track__art hs-profile-top-artist-thumb" aria-hidden="true">
                     <TrackArtwork src={resolveArtworkUrl(track)} alt={track.title} variant={1} priority />
                   </span>
