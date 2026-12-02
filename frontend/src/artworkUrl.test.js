@@ -6,6 +6,8 @@ test("cached track artwork rebuilds expired signed URLs from stable track IDs", 
   assert.equal(
     resolveArtworkUrl({
       id: "track-123",
+      title: "Song",
+      artist: "Artist",
       artwork_url: "https://storage.example/art.jpg?X-Amz-Signature=expired",
     }),
     "/api/catalog/tracks/track-123/artwork",
@@ -14,8 +16,12 @@ test("cached track artwork rebuilds expired signed URLs from stable track IDs", 
 
 test("track artwork accepts the full track object and preserves image-less fallback", () => {
   assert.equal(
-    resolveArtworkUrl({ id: "track-456", artwork_url: "/api/catalog/tracks/track-456/artwork" }),
+    resolveArtworkUrl({ id: "track-456", title: "Song", artist: "Artist", artwork_url: "/api/catalog/tracks/track-456/artwork" }),
     "/api/catalog/tracks/track-456/artwork",
   );
   assert.equal(resolveArtworkUrl({ id: "track-789" }), null);
+  assert.equal(
+    resolveArtworkUrl({ id: "playlist-1", title: "Playlist", artwork_url: "https://images.example/cover.jpg" }),
+    "https://images.example/cover.jpg",
+  );
 });
