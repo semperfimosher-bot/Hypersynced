@@ -1076,6 +1076,18 @@ button.hs-profile-stat:hover,
    RECENTLY PLAYED
    ========================================================= */
 
+.hs-profile-recent-track-row .hs-search-track__rank {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  min-width: 16px;
+  color: #718c9e;
+  font: 700 9px/1 "JetBrains Mono", monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+
 .hs-recent-grid {
   display: grid;
 
