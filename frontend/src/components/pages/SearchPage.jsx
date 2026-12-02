@@ -1974,7 +1974,7 @@ const [currentTrackIsPlaying, setCurrentTrackIsPlaying] = useState(
           playlist.tracks.length > 0 &&
           playlist.tracks.every((track) => downloadedIds.has(String(track.id)));
         setPlaylistDownload({
-          status: allCurrentTracksDownloaded ? "downloaded" : "idle",
+          status: allCurrentTracksDownloaded ? "downloaded" : downloadedIds.size > 0 ? "paused" : "idle",
           progress: playlist.tracks.length
             ? Math.min(1, downloadedIds.size / playlist.tracks.length)
             : 0,
