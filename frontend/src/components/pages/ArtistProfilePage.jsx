@@ -581,18 +581,53 @@ export default function ArtistProfilePage({
                 {statsPage === "plays" ? "All recorded plays across this artist’s published songs, including guest-account listening events." : `${songs.length} songs, sorted alphabetically from A to Z.`}
               </p>
               {detailTracks.length ? (
-                <div className="hs-artist-stat-list hs-artist-stat-list--tracks">
-                  {detailTracks.map((track, index) => (
-                    <button type="button" className="hs-artist-stat-row hs-artist-stat-row--track" key={track.id} onClick={() => playArtistTrack(track)}>
-                      <span className="hs-artist-stat-row__rank">{String(index + 1).padStart(2, "0")}</span>
-                      <TrackArtwork src={track.artwork_url} alt="" variant={1} />
-                      <span className="hs-artist-stat-row__copy">
-                        <strong>{track.title}</strong>
-                        <small>{track.album || "Single"}{track.release_year ? ` · ${track.release_year}` : ""}</small>
-                      </span>
-                      {statsPage === "plays" ? <em>{statValue(track.global_play_count)} {Number(track.global_play_count) === 1 ? "play" : "plays"}</em> : <Icon name="play" size={16} />}
-                    </button>
-                  ))}
+                <div className="hs-artist-stat-list hs-artist-stat-list--tracks hs-artist-detail-track-list">
+                  {detailTracks.map((track, index) => {
+                    const isCurrentTrack = currentTrackId !== null && String(track.id) === currentTrackId;
+                    const playTrack = () => playArtistTrack(track);
+                    return (
+                      <div
+                        key={String(track.id)}
+                        role="button"
+                        tabIndex={0}
+                        {...trackActionMenu.getTriggerProps(track)}
+                        className={[
+                          "hs-search-track",
+                          "hs-library-track-row",
+                          "hs-artist-library-track-row",
+                          "hs-artist-detail-track-row",
+                          isCurrentTrack ? "is-current-track" : "",
+                        ].filter(Boolean).join(" ")}
+                        onClick={playTrack}
+                        onKeyDown={(event) => {
+                          if (event.key === "Enter" || event.key === " ") {
+                            event.preventDefault();
+                            playTrack();
+                          }
+                        }}
+                      >
+                        <span className="hs-search-track__rank">{String(index + 1).padStart(2, "0")}</span>
+                        <span className="hs-search-track__art">
+                          <TrackArtwork src={track.artwork_url} alt="" variant={1} />
+                          <i aria-hidden="true"><Icon name="play" size={15} /></i>
+                        </span>
+                        <span className="hs-search-track__copy">
+                          <strong>{track.title}</strong>
+                          <small>{track.artist || profile.name}{track.album ? ` • ${track.album}` : " • Single"}</small>
+                        </span>
+                        <span className="hs-search-track__signals">
+                          <em>{track.genre || "Unknown genre"}</em>
+                          <small>{track.album || "Single"}{track.release_year ? ` • ${track.release_year}` : ""}</small>
+                        </span>
+                        <span className="hs-search-track__duration">
+                          {statsPage === "plays" ? `${statValue(track.global_play_count)} plays` : formatTrackDuration(track.duration_seconds)}
+                        </span>
+                        <span className="hs-search-track__play">
+                          <Icon name={isCurrentTrack && !playbackState?.paused ? "pause" : "play"} size={16} />
+                        </span>
+                      </div>
+                    );
+                  })}
                 </div>
               ) : <div className="hs-empty-card">No songs have been published by this artist yet.</div>}
             </>
