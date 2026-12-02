@@ -11,8 +11,8 @@ features unless a separate product decision explicitly changes them.
 - Password recovery request, OTP verification, and reset-link flows.
 - Access tokens remain short-lived bearer JWTs bound to a durable database
   session.
-- The browser refresh secret remains an HttpOnly `hypersync_refresh` cookie
-  scoped to `/api/auth`.
+- Remembered sessions use an HttpOnly `hypersync_refresh` cookie scoped to
+  `/api/auth`; session-only logins do not issue a refresh cookie.
 - Refresh rotates the secret while retaining the same database session id.
 - The immediately previous refresh secret remains valid for the configured
   grace window so overlapping tabs do not destroy a legitimate session.
@@ -31,7 +31,11 @@ features unless a separate product decision explicitly changes them.
   stays stable.
 - Concurrent refreshes using the same just-rotated secret serialize on the
   database row and remain in one session family.
-- Revoked or expired session rows are removed when encountered.
+- Revoked or expired session rows are physically removed when encountered and
+  opportunistically purged during visitor heartbeats.
+- Session-only login stores its session id only in `sessionStorage` for cleanup;
+  a best-effort `pagehide` request deletes the database row when the page closes.
+  Its row expires with the access-token lifetime as a cleanup backstop.
 - Successful access-token authentication finishes its read transaction before
   route code waits on external services.
 - Login finishes its user lookup transaction before Argon2 verification, and
