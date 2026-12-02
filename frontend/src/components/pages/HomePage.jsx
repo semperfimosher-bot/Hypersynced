@@ -76,7 +76,7 @@ function HomeCarousel({ recent, suggestions, fallbackTracks = [], pickedTracks, 
       ...fallbackTracks,
     ];
     return candidates.filter((track, candidateIndex, all) =>
-      track?.artwork_url && all.findIndex((candidate) =>
+      resolveArtworkUrl(track) && all.findIndex((candidate) =>
         candidate?.id && String(candidate.id) === String(track.id)
       ) === candidateIndex
     ).slice(0, 3);
