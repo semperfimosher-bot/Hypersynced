@@ -202,7 +202,7 @@ export default function ProfilePage({
   const topArtistArtwork = Object.fromEntries(topArtists.map((artist) => {
     const artistName = String(artist.artist ?? "").trim().toLocaleLowerCase();
     const matchingTrack = recentTracks.find((track) => String(track?.artist ?? "").toLocaleLowerCase().split(/[&,]/).map((name) => name.trim()).includes(artistName));
-    return [artist.artist, resolveArtworkUrl(matchingTrack?.artwork_url ?? artist.artwork_url)];
+    return [artist.artist, resolveArtworkUrl(matchingTrack ?? artist)];
   }));
 
 
@@ -594,7 +594,7 @@ export default function ProfilePage({
                 >
                   <span className="hs-search-track__rank" aria-hidden="true">♫</span>
                   <span className="hs-search-track__art hs-profile-top-artist-thumb" aria-hidden="true">
-                    <TrackArtwork src={track.artwork_url} alt={track.title} variant={1} />
+                    <TrackArtwork src={resolveArtworkUrl(track)} alt={track.title} variant={1} priority />
                   </span>
                   <span className="hs-search-track__copy">
                     <strong>{track.title}</strong>
@@ -701,7 +701,7 @@ export default function ProfilePage({
                   }}
                 >
                   <span className="hs-search-track__rank">{String(index + 1).padStart(2, "0")}</span>
-                  <span className="hs-search-track__art hs-profile-top-artist-thumb" aria-hidden="true">{topArtistArtwork[artist.artist] ? <img src={topArtistArtwork[artist.artist]} alt="" loading="eager" decoding="async"/> : <Icon name="music" size={19}/>}</span>
+                  <span className="hs-search-track__art hs-profile-top-artist-thumb" aria-hidden="true">{topArtistArtwork[artist.artist] ? <img src={topArtistArtwork[artist.artist]} alt="" loading="eager" fetchPriority="high" decoding="async"/> : <Icon name="music" size={19}/>}</span>
                   <span className="hs-search-track__copy">
                     <strong>{artist.artist}</strong>
                     <small>Top artist</small>
