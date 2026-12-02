@@ -29,6 +29,7 @@ from ...services.auth import (
     authenticate_password_account,
     create_session,
     delete_all_refresh_sessions,
+    delete_browser_sessions,
     delete_refresh_session,
     enforce_admin_creation_authorization,
     make_user_response,
@@ -973,36 +974,36 @@ async def logout(
     request: Request,
     response: Response,
 ):
-    refresh_token = request.cookies.get(
-        "hypersync_refresh",
-    )
+    refresh_token = request.cookies.get("hypersync_refresh")
+    visitor_token = request.headers.get("x-hs-visitor-id", "").strip()
+    session_id = None
+    try:
+        payload = await request.json()
+        raw_session_id = payload.get("session_id") if isinstance(payload, dict) else None
+        if raw_session_id:
+            from uuid import UUID
+            session_id = UUID(str(raw_session_id))
+    except (ValueError, TypeError):
+        session_id = None
 
-    if refresh_token:
-        session_factory = (
-            get_session_factory()
+    session_factory = get_session_factory()
+    async with session_factory() as session:
+        await delete_browser_sessions(
+            database_session=session,
+            session_id=session_id,
+            visitor_token=visitor_token if len(visitor_token) >= 32 else None,
+            refresh_token=refresh_token,
         )
 
-        async with session_factory() as session:
-            await delete_refresh_session(
-                database_session=session,
-                refresh_token=refresh_token,
-            )
-
     settings = get_settings()
-    response.set_cookie(
+    response.delete_cookie(
         key="hypersync_refresh",
-        value="",
-        max_age=0,
-        expires=0,
         path="/api/auth",
         secure=settings.environment == "production" or request.url.scheme == "https",
         httponly=True,
         samesite="lax",
     )
-
-    return {
-        "status": "logged_out",
-    }
+    return {"status": "logged_out"}
 
 
 @router.post(
