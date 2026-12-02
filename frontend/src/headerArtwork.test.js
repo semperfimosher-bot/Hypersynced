@@ -4,15 +4,16 @@ import test from "node:test";
 
 const read = (path) => readFileSync(new URL(path, import.meta.url), "utf8");
 
-test("global app header has no search field while Search page remains wired", () => {
+test("global app header search is restored and Search page remains wired", () => {
   const app = read("./App.jsx");
   const topbar = read("./components/layout/DesktopTopbar.jsx");
   const desktopStyles = read("./styles/desktop.css");
 
-  assert.doesNotMatch(topbar, /type=["']search["']/);
-  assert.match(desktopStyles, /grid-template-columns:\s*minmax\(0, 1fr\)\s*auto;/);
-  assert.doesNotMatch(app, /searchQuery=\{searchQuery\}/);
-  assert.doesNotMatch(app, /updateTopbarSearch|openSearchFromTopbar/);
+  assert.match(topbar, /type=["']search["']/);
+  assert.match(topbar, /placeholder="Search songs, artists, genres, or type a vibe\.\.\."/);
+  assert.match(desktopStyles, /minmax\(120px, 0\.55fr\)[\s\S]*minmax\(300px, 560px\)[\s\S]*minmax\(120px, 0\.45fr\)/);
+  assert.match(app, /searchQuery=\{searchQuery\}/);
+  assert.match(app, /updateTopbarSearch|openSearchFromTopbar/);
   assert.match(app, /<SearchPage/);
   assert.match(app, /onQueryChange=\{onQueryChange\}/);
 });
@@ -24,4 +25,32 @@ test("playlist artwork requests eagerly with high priority and prewarms at high 
   assert.match(artwork, /loading = ["']eager["']/);
   assert.match(artwork, /fetchPriority = ["']high["']/);
   assert.match(warmCache, /warmArtworkUrls\(urls, limit, true\)/);
+});
+
+
+test("Home and Search cards request artwork eagerly at high priority", () => {
+  const homeCards = read("./components/home/HomeFeedSections.jsx");
+  const searchArtwork = read("./components/search/SearchArtworkImage.jsx");
+  const searchPage = read("./components/pages/SearchPage.jsx");
+
+  assert.match(homeCards, /loading="eager" decoding="async" fetchPriority="high"/);
+  assert.match(searchArtwork, /loading = ["']eager["']/);
+  assert.match(searchArtwork, /fetchPriority = ["']high["']/);
+  assert.doesNotMatch(searchPage, /loading=\{\s*trackIndex < 6/);
+});
+
+test("playlist rows keep the text track total but remove the duplicate standalone number", () => {
+  const searchPage = read("./components/pages/SearchPage.jsx");
+  const libraryPage = read("./components/pages/LibraryPage.jsx");
+
+  assert.doesNotMatch(searchPage, /hs-playlist-track-count">\{playlist\.track_count\}/);
+  assert.doesNotMatch(libraryPage, /hs-playlist-track-count">\{playlist\.track_count\}/);
+  assert.match(searchPage, /playlist\.track_count/);
+  assert.match(libraryPage, /playlist\.track_count/);
+});
+
+test("Search Albums filter is slightly narrower", () => {
+  const searchStyles = read("./styles/search.css");
+
+  assert.match(searchStyles, /width: 104px !important;\s*min-width: 104px !important;/);
 });
