@@ -39,3 +39,11 @@ test("playing playlist tracks replace the play triangle with the animated equali
   assert.match(css, /hs-search-track--playlist-download\.is-playing-track \.hs-search-track__play > svg[\s\S]*?display:\s*none !important/);
   assert.match(css, /hs-search-track--playlist-download\.is-playing-track \.hs-playing-indicator[\s\S]*?display:\s*flex !important/);
 });
+
+
+test("Library playlist tracks use six visible desktop columns with download state inside metadata", () => {
+  assert.match(css, /Library playlist detail: six visible columns[\s\S]*?hs-search-track--playlist-download\.hs-library-track-row[\s\S]*?grid-template-columns:\s*20px 40px minmax\(0, 1fr\) minmax\(68px, max-content\) 34px 26px/);
+  assert.match(css, /hs-search-track--playlist-download \.hs-search-track__download[\s\S]*?grid-column:\s*4[\s\S]*?grid-row:\s*1/);
+  assert.match(css, /hs-search-track--playlist-download \.hs-search-track__play[\s\S]*?grid-column:\s*6[\s\S]*?grid-row:\s*1/);
+  assert.match(css, /hs-library-page \.hs-search-track--playlist-download\.is-playing-track \.hs-search-track__play > svg[\s\S]*?display:\s*none !important/);
+});
