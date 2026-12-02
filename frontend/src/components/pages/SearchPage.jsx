@@ -151,6 +151,7 @@ import {
   warmTrackArtwork,
   warmArtworkUrls,
 } from "../../artworkWarmCache.js";
+import { warmLibraryPlaylistTracks } from "../../libraryAudioWarmCache.js";
 
 import {
   readRecentSearches,
@@ -2189,6 +2190,9 @@ async function toggleOpenedPlaylistSaved() {
     }
 
     settleSavedPlaylistMembership(ownerKey, playlistId);
+    if (shouldSave && Array.isArray(playlist.tracks) && playlist.tracks.length) {
+      warmLibraryPlaylistTracks(playlist.tracks);
+    }
     window.dispatchEvent(new CustomEvent("hypersync:library-changed", {
       detail: {
         phase: "confirmed",

@@ -538,3 +538,34 @@ test(
     );
   },
 );
+
+
+test("library audio warm budget stays within a small quota-aware origin budget", async () => {
+  const warmCache = await import("./libraryAudioWarmCache.js");
+  const budget = warmCache.getLibraryAudioWarmBudget({
+    usage: 20 * 1024 * 1024,
+    quota: 1024 * 1024 * 1024,
+  });
+  assert.equal(budget, 108 * 1024 * 1024);
+  assert.equal(
+    warmCache.getLibraryAudioWarmBudget({
+      usage: 200 * 1024 * 1024,
+      quota: 1024 * 1024 * 1024,
+    }),
+    0,
+  );
+});
+
+test("library audio warming queues unique tracks with stable media metadata only", async () => {
+  const warmCache = await import("./libraryAudioWarmCache.js");
+  warmCache.clearLibraryAudioWarmQueue();
+  const tracks = [
+    { id: "library-warm-a", media_version: "v1", file_size: 8_000_000 },
+    { id: "library-warm-b", media_version: "v1", file_size: 3_000_000 },
+    { id: "library-warm-a", media_version: "v1", file_size: 8_000_000 },
+    { id: "missing-metadata" },
+  ];
+  assert.equal(warmCache.warmLibraryPlaylistTracks(tracks), 2);
+  assert.equal(warmCache.warmLibraryPlaylistTracks(tracks), 0);
+  warmCache.clearLibraryAudioWarmQueue();
+});

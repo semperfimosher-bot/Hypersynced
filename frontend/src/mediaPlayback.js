@@ -196,6 +196,7 @@ export async function warmTrackPlayback(
     now =
       Date.now(),
     warmBytes = PLAYBACK_WARM_BYTES,
+    warmRetentionMs = PLAYBACK_WARM_MS,
   } = {},
 ) {
   const mediaVersion =
@@ -302,9 +303,8 @@ export async function warmTrackPlayback(
         1,
     );
 
-  const warmUntil =
-    now +
-    PLAYBACK_WARM_MS;
+  const retention = Math.max(PLAYBACK_WARM_MS, Number(warmRetentionMs) || PLAYBACK_WARM_MS);
+  const warmUntil = now + retention;
 
   const existingWarmCoversRange =
     Number.isSafeInteger(record?.warmUntil) &&

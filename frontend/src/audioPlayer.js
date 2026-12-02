@@ -32,6 +32,8 @@ import {
   writePlayerQueueSnapshot,
 } from "./playerQueueCache.js";
 
+import { getMediaRecord } from "./mediaStore.js";
+
 import {
   prepareTrackAudioSource,
   recordTrackPlayback,
@@ -381,6 +383,8 @@ export function warmTrackForPlayback(
               true,
             warmBytes:
               options.warmBytes,
+            warmRetentionMs:
+              options.warmRetentionMs,
           },
         );
       })
@@ -2642,6 +2646,15 @@ async function playTrackInternal(
 rememberAutoplayTrack(
   trackId,
 );
+
+// Keep recently played tracks' opening audio range warm for quick replay.
+// This is opportunistic and never changes the explicit offline-download state.
+if (globalThis.navigator?.onLine !== false) {
+  void warmTrackForPlayback(trackId, playbackMeta, {
+    warmBytes: 4 * 1024 * 1024,
+    warmRetentionMs: 30 * 24 * 60 * 60 * 1000,
+  }).catch(() => {});
+}
 
 return getState();
 }
