@@ -464,3 +464,23 @@ test("stale persistent search results render immediately and refresh in the back
   assert.equal(refreshed?.revision, 2, "background response should notify the visible page");
   assert.equal((await reloadedApi.searchHypersync("cached updates", "smart")).revision, 2);
 });
+
+
+test("a partial query never reuses a broader query's cached results", async (t) => {
+  globalThis.localStorage.clear?.();
+  setCachedProfile("search-exact-query-user");
+  const api = await loadSearchApi();
+  const requestedQueries = [];
+  t.mock.method(globalThis, "fetch", async (url) => {
+    const query = new URL(String(url), "https://app.example.test").searchParams.get("q");
+    requestedQueries.push(query);
+    return responseFor({ query, tracks: [{ id: query }] });
+  });
+
+  await api.searchHypersync("katy perry", "smart");
+  const partial = await api.searchHypersync("katy", "smart");
+
+  assert.deepEqual(requestedQueries, ["katy perry", "katy"]);
+  assert.equal(partial.query, "katy");
+  assert.equal(partial.tracks[0].id, "katy");
+});
