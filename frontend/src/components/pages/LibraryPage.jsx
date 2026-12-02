@@ -3043,8 +3043,13 @@ useEffect(() => {
   }, [libraryTracks]);
 
   useEffect(() => {
+    const artwork = { ...readArtistArtworkCache(followedArtistsCacheOwner) };
+    for (const artist of libraryArtists) {
+      if (artist?.name && artist?.artwork_url) artwork[artistArtworkCacheKey(artist.name)] = artist.artwork_url;
+    }
+    writeArtistArtworkCache(followedArtistsCacheOwner, artwork);
     warmArtworkUrls(libraryArtists.map((artist) => artist.artwork_url), 48, true);
-  }, [libraryArtists]);
+  }, [libraryArtists, followedArtistsCacheOwner]);
 
   useEffect(() => {
     const cachedArtwork = readArtistArtworkCache(followedArtistsCacheOwner);
