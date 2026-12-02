@@ -7,8 +7,10 @@ const read = (path) => readFileSync(new URL(path, import.meta.url), "utf8");
 test("global app header has no search field while Search page remains wired", () => {
   const app = read("./App.jsx");
   const topbar = read("./components/layout/DesktopTopbar.jsx");
+  const desktopStyles = read("./styles/desktop.css");
 
   assert.doesNotMatch(topbar, /type=["']search["']/);
+  assert.match(desktopStyles, /grid-template-columns:\s*minmax\(0, 1fr\)\s*auto;/);
   assert.doesNotMatch(app, /searchQuery=\{searchQuery\}/);
   assert.doesNotMatch(app, /updateTopbarSearch|openSearchFromTopbar/);
   assert.match(app, /<SearchPage/);
