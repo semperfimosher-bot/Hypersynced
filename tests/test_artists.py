@@ -106,6 +106,8 @@ async def test_artist_profile_is_unique_and_reports_stats_and_follow_state(monke
             password_hash="hash",
         )
         session.add(private_listener)
+        guest_listener = User(account_type=AccountType.GUEST)
+        session.add(guest_listener)
         await session.flush()
         session.add_all([
             public_profile,
@@ -181,6 +183,10 @@ async def test_artist_profile_is_unique_and_reports_stats_and_follow_state(monke
                     user_id=private_listener.id,
                     track_id=first.id,
                 ),
+                ListeningEvent(
+                    user_id=guest_listener.id,
+                    track_id=second.id,
+                ),
             ]
         )
 
@@ -219,8 +225,8 @@ async def test_artist_profile_is_unique_and_reports_stats_and_follow_state(monke
         assert response.artwork_url == "https://art.example/cover.jpg"
         assert response.track_count == 2
         assert response.album_count == 2
-        assert response.total_plays == 4
-        assert response.monthly_listeners == 2
+        assert response.total_plays == 5
+        assert response.monthly_listeners == 3
         assert response.followers_count == 0
         assert response.is_following is False
         assert len(
@@ -264,9 +270,9 @@ async def test_artist_profile_is_unique_and_reports_stats_and_follow_state(monke
             "Example Artist",
             session,
         )
-        assert listeners.total_count == 2
+        assert listeners.total_count == 3
         assert listeners.visible_count == 1
-        assert listeners.private_count == 1
+        assert listeners.private_count == 2
         assert {item.display_name for item in listeners.listeners} == {"Public Listener"}
         assert {item.track_title for item in listeners.listeners} == {"First Song", "New Single"}
 
