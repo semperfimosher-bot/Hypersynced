@@ -202,7 +202,7 @@ export default function ProfilePage({
   const topArtistArtwork = Object.fromEntries(topArtists.map((artist) => {
     const artistName = String(artist.artist ?? "").trim().toLocaleLowerCase();
     const matchingTrack = recentTracks.find((track) => String(track?.artist ?? "").toLocaleLowerCase().split(/[&,]/).map((name) => name.trim()).includes(artistName));
-    return [artist.artist, resolveArtworkUrl(matchingTrack ?? artist)];
+    return [artist.artist, resolveArtworkUrl(matchingTrack) ?? resolveArtworkUrl(artist)];
   }));
 
 
