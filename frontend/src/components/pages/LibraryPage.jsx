@@ -3817,9 +3817,11 @@ useEffect(() => {
 
           <div className="hs-search-playlist-view__copy">
 
-            <span>
-              {presentation.label}
-            </span>
+            {presentation.kind !== "generated" ? (
+              <span>
+                {presentation.label}
+              </span>
+            ) : null}
 
 
             <h2>
