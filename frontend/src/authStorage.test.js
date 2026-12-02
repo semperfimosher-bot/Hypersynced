@@ -102,6 +102,20 @@ test("unchecked remember-me is session scoped and profile is not persisted local
   assert.equal(sessionStorage.getItem("hypersync_user_profile"), null);
 });
 
+test("session-only login keeps only its non-secret session ID in session storage", async () => {
+  globalThis.localStorage = createStorage();
+  globalThis.sessionStorage = createStorage();
+  const storage = await import(`./api/storage.js?session-id=${Date.now()}`);
+  const payload = Buffer.from(JSON.stringify({ sid: "session-id-123" })).toString("base64url");
+  storage.saveAuthSession(`header.${payload}.signature`, { remember: false });
+  assert.equal(storage.getSessionId(), "session-id-123");
+  assert.equal(sessionStorage.getItem("hypersync_session_id"), "session-id-123");
+  assert.equal(localStorage.getItem("hypersync_session_id"), null);
+  storage.clearAuthSession();
+  assert.equal(storage.getSessionId(), null);
+  assert.equal(sessionStorage.getItem("hypersync_session_id"), null);
+});
+
 test("blocked browser storage does not crash authentication startup", async () => {
   const localDescriptor = Object.getOwnPropertyDescriptor(globalThis, "localStorage");
   const sessionDescriptor = Object.getOwnPropertyDescriptor(globalThis, "sessionStorage");
