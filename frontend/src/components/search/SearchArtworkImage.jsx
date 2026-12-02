@@ -1,6 +1,8 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Icon from "../ui/Icon.jsx";
 import { getSearchArtwork, refreshSearchArtwork } from "../../searchArtworkCache.js";
+
+const MAX_IMAGE_RETRIES = 3;
 
 export default function SearchArtworkImage({
   src,
@@ -13,66 +15,97 @@ export default function SearchArtworkImage({
   onError,
   ...props
 }) {
-  const [cachedSrc, setCachedSrc] = useState("");
-  const [failed, setFailed] = useState(false);
-  const [retrying, setRetrying] = useState(false);
+  const [imageState, setImageState] = useState({
+    src: "",
+    cachedSrc: "",
+    failed: false,
+  });
+  const [retryKey, setRetryKey] = useState(0);
+  const retryCount = useRef(0);
+  const retryTimer = useRef(null);
+  const objectUrl = useRef("");
 
   useEffect(() => {
-    setCachedSrc("");
-    setFailed(false);
-    setRetrying(false);
-    if (!src) return undefined;
     let active = true;
-    let objectUrl = "";
-    const show = (blob) => {
+    retryCount.current = 0;
+    setRetryKey(0);
+    if (retryTimer.current) window.clearTimeout(retryTimer.current);
+    retryTimer.current = null;
+    if (objectUrl.current) URL.revokeObjectURL(objectUrl.current);
+    objectUrl.current = "";
+    setImageState({ src: src || "", cachedSrc: "", failed: false });
+
+    if (!src) return () => { active = false; };
+
+    const showBlob = (blob) => {
       if (!active || !blob) return;
-      const next = URL.createObjectURL(blob);
-      if (objectUrl) URL.revokeObjectURL(objectUrl);
-      objectUrl = next;
-      setCachedSrc(next);
-      setFailed(false);
+      const nextUrl = URL.createObjectURL(blob);
+      if (objectUrl.current) URL.revokeObjectURL(objectUrl.current);
+      objectUrl.current = nextUrl;
+      setImageState({ src, cachedSrc: nextUrl, failed: false });
     };
+
     void getSearchArtwork(src).then((cached) => {
       if (!active) return;
-      if (cached?.blob) show(cached.blob);
-      if (!cached || cached.stale) void refreshSearchArtwork(src).then(show);
+      if (cached?.blob) showBlob(cached.blob);
+      if (!cached || cached.stale) {
+        void refreshSearchArtwork(src).then(showBlob);
+      }
     }).catch(() => {
-      // Direct image rendering remains the fallback if browser cache APIs fail.
+      // The browser's native image request remains the no-cache-API fallback.
     });
+
     return () => {
       active = false;
-      if (objectUrl) URL.revokeObjectURL(objectUrl);
+      if (retryTimer.current) window.clearTimeout(retryTimer.current);
+      if (objectUrl.current) URL.revokeObjectURL(objectUrl.current);
+      retryTimer.current = null;
+      objectUrl.current = "";
     };
   }, [src]);
 
-  const handleImageError = async (event) => {
+  const handleImageError = (event) => {
     onError?.(event);
-    if (retrying || !src) {
-      setFailed(true);
+    if (!src || retryCount.current >= MAX_IMAGE_RETRIES) {
+      setImageState((current) => current.src === src ? { ...current, failed: true } : current);
       return;
     }
-    setRetrying(true);
-    try {
-      const blob = await refreshSearchArtwork(src);
-      if (blob) {
-        const next = URL.createObjectURL(blob);
-        setCachedSrc(next);
-        setFailed(false);
+
+    retryCount.current += 1;
+    const attempt = retryCount.current;
+    void refreshSearchArtwork(src).then((blob) => {
+      if (blob && src) {
+        const nextUrl = URL.createObjectURL(blob);
+        if (objectUrl.current) URL.revokeObjectURL(objectUrl.current);
+        objectUrl.current = nextUrl;
+        setImageState({ src, cachedSrc: nextUrl, failed: false });
         return;
       }
-    } catch {
-      // A cross-origin cache fetch may be blocked; show the card's fallback.
-    }
-    setFailed(true);
+
+      // Retry the original URL after a short backoff for transient CDN/API
+      // failures. Remounting the image forces the browser to issue a new request.
+      retryTimer.current = window.setTimeout(() => {
+        setRetryKey((value) => value + 1);
+      }, Math.min(350 * (2 ** (attempt - 1)), 2400));
+    }).catch(() => {
+      retryTimer.current = window.setTimeout(() => {
+        setRetryKey((value) => value + 1);
+      }, Math.min(350 * (2 ** (attempt - 1)), 2400));
+    });
   };
 
-  if (!src || failed) {
+  const currentState = imageState.src === (src || "")
+    ? imageState
+    : { src: src || "", cachedSrc: "", failed: false };
+
+  if (!src || currentState.failed) {
     return <span className={className} aria-hidden="true">{fallback}</span>;
   }
 
   return (
     <img
-      src={cachedSrc || src}
+      key={`${src}:${retryKey}:${currentState.cachedSrc}`}
+      src={currentState.cachedSrc || src}
       alt={alt}
       className={className}
       loading={loading}
