@@ -3025,6 +3025,7 @@ useEffect(() => {
             key: local?.key ?? key,
             name,
             artwork_url: local?.tracks?.find((track) => track?.artwork_url)?.artwork_url
+              || artistCatalogProfiles[key]?.artwork_url
               || artistCatalogProfiles[key]?.albums?.find((album) => album?.artwork_url)?.artwork_url
               || null,
             tracks: artistCatalogProfiles[key]?.tracks ?? local?.tracks ?? [],
