@@ -172,8 +172,9 @@
     display: grid;
     min-width: 0;
     grid-template-columns:
-      minmax(0, 1fr)
-      auto;
+      minmax(120px, 0.55fr)
+      minmax(300px, 560px)
+      minmax(120px, 0.45fr);
     align-items: center;
     gap: 20px;
     padding: 0 24px;
@@ -853,7 +854,8 @@
 
   .desktop-topbar {
     grid-template-columns:
-      minmax(0, 1fr)
+      auto
+      minmax(240px, 1fr)
       auto;
     padding-inline: 18px;
   }
