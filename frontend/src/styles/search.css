@@ -9985,3 +9985,74 @@ button:disabled {
     min-height: 26px;
   }
 }
+
+
+/* Keep the filled cyan square exclusive to the playlist-header download action. */
+.hs-search-playlist-download-action {
+  box-sizing: border-box;
+  display: grid;
+  width: 46px;
+  min-width: 46px;
+  max-width: 46px;
+  height: 46px;
+  min-height: 46px;
+  max-height: 46px;
+  padding: 0;
+  place-items: center;
+  border: 1px solid #00bce8;
+  border-radius: 8px;
+  color: #06131b;
+  background: #00bce8;
+}
+.hs-search-playlist-download-action svg {
+  stroke: #06131b;
+  stroke-width: 2.8;
+}
+.hs-search-playlist-download-action:disabled {
+  opacity: 1;
+  cursor: default;
+}
+.hs-search-playlist-download-progress {
+  color: #06131b;
+  font: 800 9px "JetBrains Mono", monospace;
+  font-variant-numeric: tabular-nums;
+}
+.hs-search-playlist-download-action:hover:not(:disabled) {
+  border-color: #35d5f7;
+  color: #06131b;
+  background: #35d5f7;
+}
+
+/* Search-result playlist controls keep their original quiet outlined treatment. */
+.hs-search-playlist-result-row .hs-search-playlist-download-button {
+  border: 1px solid rgba(78, 173, 206, 0.13);
+  border-radius: 7px;
+  color: #537b8c;
+  background: var(--hs-surface);
+}
+.hs-search-playlist-result-row .hs-search-playlist-download-button svg {
+  stroke: currentColor;
+  stroke-width: 2;
+}
+.hs-search-playlist-result-row .hs-search-playlist-download-button:hover:not(:disabled) {
+  border-color: rgba(77, 227, 255, 0.42);
+  color: #6ce8ff;
+  background: var(--hs-surface);
+}
+
+/* Undo the broad filled-button treatment; ordinary download controls stay subdued. */
+.hs-search-track__download.hs-download-action {
+  border: 1px solid rgba(78, 173, 206, 0.13);
+  border-radius: 6px;
+  color: #537b8c;
+  background: var(--hs-surface);
+}
+.hs-search-track__download.hs-download-action svg {
+  stroke: currentColor;
+  stroke-width: 2;
+}
+.hs-search-track__download.hs-download-action.is-downloaded {
+  border-color: rgba(79, 226, 255, 0.38);
+  color: #73edff;
+  background: rgba(31, 189, 224, 0.09);
+}

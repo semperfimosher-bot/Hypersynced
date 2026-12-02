@@ -3077,46 +3077,44 @@ async function downloadOpenedPlaylist() {
 
           <button
             type="button"
-            className="hs-search-playlist-action"
+            className="hs-search-playlist-action hs-search-playlist-download-action"
             disabled={
               openedPlaylist.transient ||
               !openedPlaylist.tracks?.length ||
-              playlistDownload.status ===
-                "downloading"
+              playlistDownload.status === "downloading"
+            }
+            title={
+              playlistDownload.status === "downloaded"
+                ? "Remove offline download"
+                : playlistDownload.status === "paused"
+                  ? "Resume download"
+                  : "Download playlist"
+            }
+            aria-label={
+              playlistDownload.status === "downloaded"
+                ? "Remove offline download"
+                : playlistDownload.status === "downloading"
+                  ? `Downloading ${playlistDownloadPercent}%`
+                  : playlistDownload.status === "paused"
+                    ? "Resume playlist download"
+                    : "Download playlist"
             }
             onClick={() => {
-              if (
-                playlistDownload.status ===
-                  "downloaded"
-              ) {
-                setRemoveDownloadOpen(
-                  true,
-                );
+              if (playlistDownload.status === "downloaded") {
+                setRemoveDownloadOpen(true);
               } else {
                 void downloadOpenedPlaylist();
               }
             }}
           >
-            <Icon
-              name={
-                playlistDownload.status ===
-                  "downloaded"
-                  ? "check"
-                  : "download"
-              }
-              size={14}
-            />
-
-            {playlistDownload.status ===
-            "downloading"
-              ? `${playlistDownloadPercent}%`
-              : playlistDownload.status ===
-                  "downloaded"
-                ? "Downloaded"
-                : playlistDownload.status ===
-                    "paused"
-                  ? "Resume"
-                  : "Download"}
+            {playlistDownload.status === "downloading" ? (
+              <span className="hs-search-playlist-download-progress">{playlistDownloadPercent}</span>
+            ) : (
+              <Icon
+                name={playlistDownload.status === "downloaded" ? "check" : "download"}
+                size={18}
+              />
+            )}
           </button>
 
 
