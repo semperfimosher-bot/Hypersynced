@@ -1351,16 +1351,13 @@ button.is-active strong {
 
   justify-self: end;
 
-  border:
-    1px solid
-    rgba(78, 173, 206, 0.13);
+  border: 1px solid #00bce8;
 
   border-radius: 6px;
 
-  color: #537b8c;
+  color: #343b43;
 
-  background:
-    var(--hs-surface);;
+  background: #00bce8;
 
   transition:
     color 120ms ease,
@@ -4093,7 +4090,7 @@ button.is-active strong {
   background:
     var(--hs-surface);;
 
-  cursor: default;
+  cursor: pointer;
 
   transition:
     color 120ms ease,
@@ -4103,6 +4100,8 @@ button.is-active strong {
     box-shadow 120ms ease;
 }
 
+
+.hs-search-track__download:not(.is-downloading) svg { stroke: #343b43; stroke-width: 2.8; }
 
 .hs-search-track__download.is-downloading::before {
   position: absolute;
@@ -4229,13 +4228,9 @@ button.is-active strong {
  * PINNED for offline playback.
  */
 .hs-search-track__download.is-downloaded {
-  border-color:
-    rgba(79, 226, 255, 0.38);
-
-  color: #73edff;
-
-  background:
-    rgba(31, 189, 224, 0.09);
+  border-color: #00bce8;
+  color: #343b43;
+  background: #00bce8;
 
   cursor: default;
 

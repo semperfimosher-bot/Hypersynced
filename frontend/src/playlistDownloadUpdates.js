@@ -182,5 +182,6 @@ export function buildPersistedPlaylistDownloadSnapshot(job, records = []) {
   const downloadedBytes = Math.min(totalBytes || Number.MAX_SAFE_INTEGER, Math.max(measuredBytes, savedBytes));
   const progress = totalBytes > 0 ? Math.max(0, Math.min(1, downloadedBytes / totalBytes)) : 0;
   const state = job.state === "complete" ? "downloaded" : job.state === "downloading" || job.state === "error" || job.state === "paused" ? "paused" : "queued";
-  return { ownerKey: String(job.ownerKey), playlistId: String(job.playlistId), jobId: String(job.id ?? ""), state, progress: state === "downloaded" ? 1 : progress, downloadedBytes: state === "downloaded" ? totalBytes : downloadedBytes, totalBytes, trackKeys: Array.isArray(job.trackKeys) ? job.trackKeys : [], updatedAt: Number(job.updatedAt) || 0 };
+  const trackProgress = Object.fromEntries((Array.isArray(records) ? records : []).filter((record) => record?.trackId).map((record) => [String(record.trackId), { status: record.state === "PINNED" ? "downloaded" : Number(record.cachedBytes) > 0 ? "downloading" : "queued", progress: record.state === "PINNED" ? 1 : 0 }]));
+  return { ownerKey: String(job.ownerKey), playlistId: String(job.playlistId), jobId: String(job.id ?? ""), state, progress: state === "downloaded" ? 1 : progress, downloadedBytes: state === "downloaded" ? totalBytes : downloadedBytes, totalBytes, trackKeys: Array.isArray(job.trackKeys) ? job.trackKeys : [], trackProgress, updatedAt: Number(job.updatedAt) || 0 };
 }

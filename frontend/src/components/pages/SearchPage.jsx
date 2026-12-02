@@ -21,6 +21,7 @@ import {
   getDownloadedTracks,
   getOfflineOwnerKey,
   getPlaylistDownloadJob,
+  getPlaylistDownloadSnapshot,
   getPlaylistDownloadJobId,
   reconcileDownloadedPlaylistMembership,
   removePlaylistFromOffline,
@@ -1945,9 +1946,10 @@ const [currentTrackIsPlaying, setCurrentTrackIsPlaying] = useState(
         offlineOwnerKey,
       ).catch(() => {});
 
-      const [downloadedPlaylists, downloadJob] = await Promise.all([
+      const [downloadedPlaylists, downloadJob, persistedDownload] = await Promise.all([
         getDownloadedPlaylists(offlineOwnerKey).catch(() => []),
         getPlaylistDownloadJob(offlineOwnerKey, playlistId).catch(() => null),
+        getPlaylistDownloadSnapshot(offlineOwnerKey, playlistId).catch(() => null),
       ]);
       if (openedPlaylistIdRef.current !== key) return;
 
@@ -1986,7 +1988,7 @@ const [currentTrackIsPlaying, setCurrentTrackIsPlaying] = useState(
           progress: totalBytes > 0
             ? Math.max(0, Math.min(1, downloadedBytes / totalBytes))
             : 0,
-          trackProgress: {},
+          trackProgress: persistedDownload?.trackProgress ?? {},
         });
       } else {
         setPlaylistDownload({
