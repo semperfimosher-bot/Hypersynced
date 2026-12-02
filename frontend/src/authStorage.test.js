@@ -76,6 +76,13 @@ test("legacy remember-me flag is cleared from persistent storage on startup", as
   assert.equal(localStorage.getItem("hypersync_remember_me"), null);
 });
 
+test("browser device identity is available for session linking and revocation", async () => {
+  globalThis.localStorage = createStorage({ "hs-visitor-token": "visitor-device-token-0123456789abcdef" });
+  globalThis.sessionStorage = createStorage();
+  const storage = await import(`./api/storage.js?visitor-id=${Date.now()}`);
+  assert.equal(storage.getVisitorToken(), "visitor-device-token-0123456789abcdef");
+});
+
 test("session restoration always checks the HttpOnly refresh cookie", async () => {
   globalThis.localStorage = createStorage();
   globalThis.sessionStorage = createStorage();
