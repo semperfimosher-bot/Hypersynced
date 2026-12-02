@@ -31,7 +31,8 @@ async function getArtworkBudgetBytes() {
 }
 
 async function readResponseSize(response) {
-  const length = Number(response.headers.get("Content-Length"));
+  const rawLength = response.headers.get("Content-Length");
+  const length = rawLength === null || rawLength.trim() === "" ? NaN : Number(rawLength);
   if (Number.isFinite(length) && length >= 0) return length;
   try {
     return (await response.clone().blob()).size;

@@ -8,7 +8,13 @@ const MAX_SEARCH_ARTWORK_BYTES = 2 * 1024 * 1024;
 const inflight = new Map();
 
 async function getLegacyArtwork(url) {
-  if (!globalThis.indexedDB) return null;
+  if (!globalThis.indexedDB || typeof indexedDB.databases !== "function") return null;
+  try {
+    const databases = await indexedDB.databases();
+    if (!databases.some((database) => database.name === "hs-search-art")) return null;
+  } catch {
+    return null;
+  }
   return new Promise((resolve) => {
     let request;
     try {
