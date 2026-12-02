@@ -39,6 +39,7 @@ function sanitizeProfile(profile) {
       ? profile.top_artists.slice(0, 12).map((artist) => ({
         artist: String(artist?.artist ?? ""),
         plays: Number(artist?.plays) || 0,
+        artwork_url: artist?.artwork_url ?? artist?.artist_artwork_url ?? artist?.artist_image_url ?? artist?.image_url ?? null,
       }))
       : [],
   };
