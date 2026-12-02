@@ -1540,17 +1540,16 @@ const [currentTrackIsPlaying, setCurrentTrackIsPlaying] = useState(
 
   async function playTrack(
     trackIndex,
+    tracksOverride = displayResults.tracks,
   ) {
-    const selected =
-      displayResults.tracks[
-        trackIndex
-      ];
+    const localTracks = Array.isArray(tracksOverride)
+      ? tracksOverride
+      : displayResults.tracks;
+    const selected = localTracks[trackIndex];
 
     if (!selected) {
       return;
     }
-
-    const localTracks = displayResults.tracks;
 
     const localIndex =
       localTracks.findIndex(
@@ -2612,6 +2611,7 @@ async function downloadOpenedPlaylist() {
 
 
   const collaborationTracks = sortResultItems(displayResults.tracks.filter(isCollaborativeTrack), sortModes.collaborations ?? "smart");
+  const generatedPlaylistTracks = sortResultItems(displayResults.tracks, sortModes.generatedPlaylist);
 
   const collaborationPanel = collaborationTracks.length > 0 ? (
     <SearchEntityPanel
@@ -2631,7 +2631,7 @@ async function downloadOpenedPlaylist() {
             type="button"
             key={track.id}
             className="hs-search-track hs-library-entity-row hs-search-entity-card hs-collaboration-song-row"
-            onClick={() => playTrack(trackIndex)}
+            onClick={() => playTrack(collaborationIndex, collaborationTracks)}
           >
             <span className="hs-search-track__rank">{collaborationIndex + 1}</span>
             <span className="hs-search-track__art hs-search-entity-card__art">
@@ -3722,7 +3722,7 @@ async function downloadOpenedPlaylist() {
               {displayResults.tracks.length ? (
                 <div className="hs-search-track-list hs-search-generated-playlist__tracks" {...resultsSortMenu.getTriggerProps("generatedPlaylist")}>
 
-                  {sortResultItems(displayResults.tracks, sortModes.generatedPlaylist).map(
+                  {generatedPlaylistTracks.map(
                     (
                       track,
                       trackIndex,
@@ -3783,6 +3783,7 @@ async function downloadOpenedPlaylist() {
                           onClick={() => {
                             playTrack(
                               trackIndex,
+                              generatedPlaylistTracks,
                             );
                           }}
                           onKeyDown={(

@@ -2811,12 +2811,11 @@ useEffect(() => {
       typeof navigator === "undefined" ||
       navigator.onLine !== false;
 
+    // The supplied array is already in the exact visible row order.
+    // Preserve it so the selected row and subsequent queue order match the UI.
     const playbackTracks =
       filterOfflinePlayableTracks(
-        [...tracks].sort(
-          (left, right) =>
-            Number(left?.position ?? 0) - Number(right?.position ?? 0),
-        ),
+        [...tracks],
         onlineNow,
         downloadedTrackIds,
       );
@@ -4032,7 +4031,7 @@ useEffect(() => {
                   )
                 : selectedPlaylist.tracks.length}
             </strong>
-            <div className="hs-search-section__count-tools"><button {...resultsSortMenu.getSortButtonProps("playlists")} className="hs-sort-menu-dots hs-sort-menu-dots--inline">⋮</button></div>
+            <div className="hs-search-section__count-tools"><button {...resultsSortMenu.getSortButtonProps("selectedPlaylistTracks")} className="hs-sort-menu-dots hs-sort-menu-dots--inline">⋮</button></div>
 
           </div>
 
@@ -4164,7 +4163,7 @@ useEffect(() => {
 
           ) : (
 
-            <div className="hs-search-track-list hs-sortable-block" {...resultsSortMenu.getTriggerProps("playlists")}>
+            <div className="hs-search-track-list hs-sortable-block" {...resultsSortMenu.getTriggerProps("selectedPlaylistTracks")}>
               {renderedSelectedPlaylistTracks.map(
                 (
                   track,
@@ -4794,38 +4793,11 @@ useEffect(() => {
 
                 const playDownloadedTrack =
                   () => {
-                    void player.playTrack(
-                      track.id,
-                      {
-                        artworkUrl:
-                          track.artwork_url ??
-                          null,
-                        title:
-                          track.title ??
-                          "",
-                        artist:
-                          track.artist ??
-                          "",
-                        mimeType:
-                          track.mime_type ??
-                          null,
-                        fileSize:
-                          track.file_size ??
-                          null,
-                        mediaVersion:
-                          track.media_version ??
-                          null,
-
-                        genre:
-                          track.genre ??
-                          "",
-
-                        releaseYear:
-                          track.release_year ??
-                          null,
-                      },
-                    ).catch(
-                      () => {},
+                    // Build the queue from the same sorted collection that
+                    // produced this row, rather than starting a detached track.
+                    playLibraryTrackCollection(
+                      visibleSongTracks,
+                      index,
                     );
                   };
 
