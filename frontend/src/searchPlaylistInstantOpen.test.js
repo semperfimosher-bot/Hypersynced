@@ -49,3 +49,10 @@ test("search playlist prewarms artwork from cached and hydrated tracks", () => {
   assert.match(openHandler, /warmPlaylistAudio\(shell\.tracks\)/);
   assert.match(searchPageSource, /hs-playlist-loading-rows/);
 });
+
+
+test("opened playlist track rows omit the redundant far-right playlist label and album column", () => {
+  const rowStart = searchPageSource.indexOf('className="hs-search-track__signals"', searchPageSource.indexOf("function openSearchPlaylist"));
+  assert.equal(rowStart, -1, "Opened playlist rows must not render the redundant signal column.");
+  assert.match(searchPageSource, /\.hs-search-track--playlist-download/);
+});

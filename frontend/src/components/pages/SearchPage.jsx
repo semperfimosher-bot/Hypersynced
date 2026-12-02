@@ -3430,18 +3430,7 @@ async function downloadOpenedPlaylist() {
                 </span>
 
 
-                <span className="hs-search-track__signals">
-
-                  <em>
-                    PLAYLIST TRACK
-                  </em>
-
-                  <small>
-                    {track.album ||
-                      openedPlaylist.title}
-                  </small>
-
-                </span>
+                <span 
 
 
                 <span className="hs-search-track__duration">
