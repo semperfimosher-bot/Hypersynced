@@ -4,7 +4,7 @@ import hmac
 import logging
 from datetime import UTC, datetime, timedelta
 from secrets import token_urlsafe
-from uuid import uuid4
+from uuid import UUID, uuid4
 
 from fastapi import APIRouter, HTTPException, Request, Response, status
 from sqlalchemy import delete, select
@@ -30,7 +30,6 @@ from ...services.auth import (
     create_session,
     delete_all_refresh_sessions,
     delete_browser_sessions,
-    delete_refresh_session,
     enforce_admin_creation_authorization,
     make_user_response,
     refresh_authenticated_session,
@@ -981,7 +980,6 @@ async def logout(
         payload = await request.json()
         raw_session_id = payload.get("session_id") if isinstance(payload, dict) else None
         if raw_session_id:
-            from uuid import UUID
             session_id = UUID(str(raw_session_id))
     except (ValueError, TypeError):
         session_id = None
