@@ -27,6 +27,7 @@ import useTrackActionMenu from
   "../../hooks/useTrackActionMenu.js";
 
 import Icon from "../ui/Icon.jsx";
+import PlayingIndicator from "../ui/PlayingIndicator.jsx";
 import OfflineNotice from
   "../ui/OfflineNotice.jsx";
 import TrackArtwork from
@@ -622,7 +623,7 @@ export default function ArtistProfilePage({
                           {statsPage === "plays" ? `${statValue(track.global_play_count)} plays` : formatTrackDuration(track.duration_seconds)}
                         </span>
                         <span className="hs-search-track__play">
-                          <Icon name={isCurrentTrack && !playbackState?.paused ? "pause" : "play"} size={16} />
+                          {isCurrentTrack && !playbackState?.paused ? <PlayingIndicator /> : null}
                         </span>
                       </div>
                     );
