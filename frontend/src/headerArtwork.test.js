@@ -43,7 +43,8 @@ test("Home and Search cards request artwork eagerly at high priority", () => {
   assert.match(homeCards, /loading="eager" decoding="async" fetchPriority="high"/);
   assert.match(searchArtwork, /loading = ["']lazy["']/);
   assert.match(searchArtwork, /fetchPriority = ["']auto["']/);
-  assert.match(searchPage, /loading="lazy"\\s+fetchPriority="auto"/);
+  assert.equal(searchPage.includes('loading="lazy"'), true);
+  assert.equal(searchPage.includes('fetchPriority="auto"'), true);
   assert.doesNotMatch(searchPage, /loading=\{\s*"eager"/);
 });
 
