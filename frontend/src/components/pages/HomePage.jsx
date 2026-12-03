@@ -70,12 +70,16 @@ function HomeCarousel({ recent, suggestions, fallbackTracks = [], pickedTracks, 
   const moodTracks = pickedTracks?.length ? pickedTracks : suggestions.length ? suggestions : fallbackTracks;
   const artworkForSlide = (index) => {
     if (guest && index === 0) return [];
-    const candidates = [
-      slideTracks[index],
-      recent[index % Math.max(1, recent.length)] ?? suggestions[index + 1],
-      fallbackTracks[index] ?? suggestions[index + 2],
-      ...fallbackTracks,
-    ];
+    // The Recently Played slide must use the actual three newest plays,
+    // in the same order as the cached history shown elsewhere in the app.
+    const candidates = index === 0 && !guest
+      ? [...recent.slice(0, 3), slideTracks[index], ...fallbackTracks]
+      : [
+          slideTracks[index],
+          recent[index % Math.max(1, recent.length)] ?? suggestions[index + 1],
+          fallbackTracks[index] ?? suggestions[index + 2],
+          ...fallbackTracks,
+        ];
     return candidates.filter((track, candidateIndex, all) =>
       resolveArtworkUrl(track) && all.findIndex((candidate) =>
         candidate?.id && String(candidate.id) === String(track.id)
