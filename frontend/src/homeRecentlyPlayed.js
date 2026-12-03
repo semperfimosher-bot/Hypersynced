@@ -115,7 +115,7 @@ export function isCurrentHistoryResponse(request, latestRequest, owner, currentO
 // Recently played remains Neon-authoritative. A small owner-scoped snapshot
 // makes the last known list available on the next visit while the API refreshes.
 export const RECENT_CACHE_PREFIX = "hypersynced.recently-played.v1:";
-const RECENT_CACHE_MAX_AGE_MS = 7 * 24 * 60 * 60 * 1000;
+const RECENT_CACHE_MAX_AGE_MS = 30 * 24 * 60 * 60 * 1000;
 const recentByOwner = new Map();
 const recentSavedAtByOwner = new Map();
 

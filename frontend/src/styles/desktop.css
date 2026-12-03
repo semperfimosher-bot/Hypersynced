@@ -1025,71 +1025,23 @@
   }
 
   .desktop-player-volume-panel {
-    position: absolute;
-    right: 0;
-    bottom: calc(100% + 12px);
-    z-index: 161;
-    display: grid;
-    justify-items: center;
-    gap: 7px;
-    width: 112px;
-    padding: 12px 10px 9px;
-    border: 1px solid rgba(61, 198, 238, 0.24);
-    border-radius: 12px;
-    color: #8da9b6;
-    background: rgba(3, 12, 18, 0.99);
-    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+    position: absolute; right: 0; bottom: calc(100% + 12px); z-index: 161;
+    display: grid; justify-items: center; gap: 5px; width: 146px;
+    padding: 12px 10px 9px; border: 1px solid rgba(61,198,238,.28);
+    border-radius: 14px; color: #8da9b6;
+    background: linear-gradient(155deg, rgba(8,24,33,.99), rgba(2,9,14,.99));
+    box-shadow: 0 20px 50px rgba(0,0,0,.55), inset 0 1px rgba(255,255,255,.05);
     backdrop-filter: blur(20px);
   }
-
-  .desktop-player-volume-dial {
-    position: relative;
-    width: 82px;
-    height: 82px;
-    border: 5px solid #52616a;
-    border-radius: 50%;
-    background:
-      radial-gradient(circle at 34% 27%, rgba(255,255,255,.95), transparent 27%),
-      radial-gradient(circle at 50% 42%, #e2e6e7 0, #aeb5b8 48%, #626b70 72%, #252c30 100%);
-    box-shadow: inset 0 3px 7px rgba(255,255,255,.65), inset 0 -7px 10px rgba(0,0,0,.55), 0 3px 7px rgba(0,0,0,.55);
-  }
-
-  .desktop-player-volume-dial::after {
-    content: "";
-    position: absolute;
-    left: 50%;
-    top: 50%;
-    width: 28px;
-    height: 5px;
-    border-radius: 99px;
-    background: #00c8ed;
-    box-shadow: 0 0 7px rgba(0,200,237,.5);
-    transform: translate(2px, -50%) rotate(var(--volume-angle));
-    transform-origin: -2px 50%;
-    pointer-events: none;
-  }
-
-  .desktop-player-volume-dial__input {
-    position: absolute;
-    inset: 0;
-    z-index: 2;
-    width: 100%;
-    height: 100%;
-    margin: 0;
-    opacity: 0;
-    cursor: grab;
-  }
-
-  .desktop-player-volume-dial__input:focus-visible {
-    outline: 2px solid #00c8ed;
-    outline-offset: 4px;
-    border-radius: 50%;
-  }
-
-  .desktop-player-volume-panel > span {
-    color: #23c9ed;
-    font: 700 10px/1.2 ui-monospace, monospace;
-  }
+  .desktop-player-volume-dial { position: relative; width: 124px; height: 124px; filter: drop-shadow(0 5px 5px rgba(0,0,0,.42)); user-select: none; }
+  .desktop-player-volume-dial__face { display: block; width: 100%; height: 100%; overflow: visible; }
+  .desktop-player-volume-dial__tick { fill: #202a30; stroke: #0d171d; stroke-width: .7; transition: fill 120ms ease, filter 120ms ease; }
+  .desktop-player-volume-dial__tick.is-lit { fill: #10c8ec; stroke: #a6f5ff; filter: drop-shadow(0 0 2.4px rgba(0,207,245,.95)); }
+  .desktop-player-volume-dial__label { fill: #aab3b7; font: 700 7px/1 sans-serif; letter-spacing: .25px; }
+  .desktop-player-volume-dial__input { position: absolute; inset: 0; z-index: 2; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: grab; touch-action: none; }
+  .desktop-player-volume-dial__input:active { cursor: grabbing; }
+  .desktop-player-volume-dial__input:focus-visible { opacity: .02; outline: 2px solid #00c8ed; outline-offset: 2px; border-radius: 50%; }
+  .desktop-player-volume-panel > span { color: #23c9ed; font: 700 10px/1.2 ui-monospace, monospace; }
 
   .desktop-player-notification-button {
     width: 36px;

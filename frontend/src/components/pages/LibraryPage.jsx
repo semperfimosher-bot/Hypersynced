@@ -48,6 +48,8 @@ import {
 import { readFollowedArtistsCache, writeFollowedArtistsCache } from "../../followedArtistsCache.js";
 import { artistArtworkCacheKey, readArtistArtworkCache, writeArtistArtworkCache } from "../../artistArtworkCache.js";
 import { getArtistProfile } from "../../artistApi.js";
+import { readCachedHomeRecentlyPlayed, writeCachedHomeRecentlyPlayed } from "../../homeRecentlyPlayed.js";
+import { warmLibraryPlaylistTracks } from "../../libraryAudioWarmCache.js";
 
 import Icon from
   "../ui/Icon.jsx";
@@ -388,21 +390,27 @@ useEffect(() => {
 
   const followedArtistsCacheOwner = currentUser?.id ?? currentUser?.username ?? null;
   const [followedArtists, setFollowedArtists] = useState(() => readFollowedArtistsCache(followedArtistsCacheOwner) ?? []);
-  const [recentlyPlayedHistory, setRecentlyPlayedHistory] = useState([]);
-
+  const recentHistoryOwner = currentUser?.id ?? currentUser?.username ?? null;
+  const [recentlyPlayedHistory, setRecentlyPlayedHistory] = useState(() => readCachedHomeRecentlyPlayed(recentHistoryOwner, 1000));
   useEffect(() => {
     let active = true;
     if (currentUser?.account_type !== "registered") {
       setRecentlyPlayedHistory([]);
       return () => { active = false; };
     }
+    const cached = readCachedHomeRecentlyPlayed(recentHistoryOwner, 1000);
+    if (cached.length) setRecentlyPlayedHistory(cached);
     void getMyRecentlyPlayed({ limit: 1000 }).then((items) => {
-      if (active) setRecentlyPlayedHistory(Array.isArray(items) ? items : []);
-    }).catch(() => {
-      if (active) setRecentlyPlayedHistory([]);
-    });
+      if (!active) return;
+      const next = Array.isArray(items) ? items : [];
+      writeCachedHomeRecentlyPlayed(recentHistoryOwner, next, 1000);
+      setRecentlyPlayedHistory(next);
+    }).catch(() => { /* Keep last good history during API errors. */ });
     return () => { active = false; };
-  }, [currentUser?.id, currentUser?.username, currentUser?.account_type]);
+  }, [currentUser?.id, currentUser?.username, currentUser?.account_type, recentHistoryOwner]);
+  useEffect(() => {
+    if (recentlyPlayedHistory.length && globalThis.navigator?.onLine !== false) warmLibraryPlaylistTracks(recentlyPlayedHistory);
+  }, [recentlyPlayedHistory]);
 
   useEffect(() => {
     let active = true;

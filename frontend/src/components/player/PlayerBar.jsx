@@ -695,18 +695,33 @@ export default function PlayerBar({
           </button>
           {volumeOpen ? (
             <div className="desktop-player-volume-panel" id="desktop-player-volume-dial" role="group" aria-label="Player volume">
-              <div className="desktop-player-volume-dial" style={{ "--volume-angle": `${-135 + volume * 270}deg` }}>
-                <input
-                  className="desktop-player-volume-dial__input"
-                  type="range"
-                  min="0"
-                  max="1"
-                  step="0.01"
-                  value={volume}
-                  onChange={(event) => setVolume(Number(event.target.value))}
-                  aria-label="Volume"
-                  aria-valuetext={`${Math.round(volume * 100)} percent`}
-                />
+              <div className="desktop-player-volume-dial">
+                <svg className="desktop-player-volume-dial__face" viewBox="0 0 120 120" aria-hidden="true">
+                  <defs>
+                    <radialGradient id="hs-volume-metal" cx="34%" cy="27%" r="78%">
+                      <stop offset="0%" stopColor="#ffffff" /><stop offset="34%" stopColor="#dce1e3" />
+                      <stop offset="68%" stopColor="#9ca5aa" /><stop offset="88%" stopColor="#59636a" /><stop offset="100%" stopColor="#20282d" />
+                    </radialGradient>
+                    <linearGradient id="hs-volume-needle" x1="0" y1="0" x2="1" y2="0">
+                      <stop offset="0%" stopColor="#087d9b" /><stop offset="55%" stopColor="#20e0ff" /><stop offset="100%" stopColor="#0085aa" />
+                    </linearGradient>
+                  </defs>
+                  <circle cx="60" cy="60" r="57" fill="#171e22" stroke="#89949a" strokeWidth="2" />
+                  <circle cx="60" cy="60" r="51" fill="url(#hs-volume-metal)" stroke="#d0d7da" strokeWidth="1.5" />
+                  <circle cx="60" cy="60" r="44" fill="none" stroke="rgba(255,255,255,.28)" strokeWidth="1" />
+                  {Array.from({ length: 25 }, (_, index) => {
+                    const angle = (135 + (270 * index) / 24) * Math.PI / 180;
+                    const x = 60 + 49 * Math.cos(angle);
+                    const y = 60 + 49 * Math.sin(angle);
+                    const active = index <= Math.round(volume * 24);
+                    return <circle key={index} cx={x} cy={y} r={active ? 2.35 : 2} className={active ? "desktop-player-volume-dial__tick is-lit" : "desktop-player-volume-dial__tick"} />;
+                  })}
+                  <line x1="60" y1="60" x2={60 + 31 * Math.cos((135 + volume * 270) * Math.PI / 180)} y2={60 + 31 * Math.sin((135 + volume * 270) * Math.PI / 180)} stroke="url(#hs-volume-needle)" strokeWidth="5" strokeLinecap="round" />
+                  <circle cx="60" cy="60" r="6" fill="#7d898f" stroke="#e4e8e9" strokeWidth="1.2" />
+                  <text x="7" y="111" className="desktop-player-volume-dial__label">MIN</text>
+                  <text x="113" y="111" textAnchor="end" className="desktop-player-volume-dial__label">MAX</text>
+                </svg>
+                <input className="desktop-player-volume-dial__input" type="range" min="0" max="1" step="0.01" value={volume} onChange={(event) => setVolume(Number(event.target.value))} aria-label="Volume" aria-valuetext={Math.round(volume * 100) + " percent"} />
               </div>
               <span>{Math.round(volume * 100)}%</span>
             </div>

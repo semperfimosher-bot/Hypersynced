@@ -153,6 +153,7 @@ import {
   warmArtworkUrls,
 } from "../../artworkWarmCache.js";
 import { warmLibraryPlaylistTracks } from "../../libraryAudioWarmCache.js";
+import { readCachedHomeRecentlyPlayed, writeCachedHomeRecentlyPlayed } from "../../homeRecentlyPlayed.js";
 
 import {
   readRecentSearches,
@@ -660,20 +661,27 @@ useEffect(() => {
   const [completedSearchQuery, setCompletedSearchQuery] = useState("");
   const [discoveryTracks, setDiscoveryTracks] = useState([]);
   const [discoveryLoading, setDiscoveryLoading] = useState(false);
-  const [recentlyPlayedHistory, setRecentlyPlayedHistory] = useState([]);
+  const recentHistoryOwner = currentUser?.id ?? currentUser?.username ?? null;
+  const [recentlyPlayedHistory, setRecentlyPlayedHistory] = useState(() => readCachedHomeRecentlyPlayed(recentHistoryOwner, 1000));
   useEffect(() => {
     let active = true;
     if (currentUser?.account_type !== "registered") {
       setRecentlyPlayedHistory([]);
       return () => { active = false; };
     }
+    const cached = readCachedHomeRecentlyPlayed(recentHistoryOwner, 1000);
+    if (cached.length) setRecentlyPlayedHistory(cached);
     void getMyRecentlyPlayed({ limit: 1000 }).then((items) => {
-      if (active) setRecentlyPlayedHistory(Array.isArray(items) ? items : []);
-    }).catch(() => {
-      if (active) setRecentlyPlayedHistory([]);
-    });
+      if (!active) return;
+      const next = Array.isArray(items) ? items : [];
+      writeCachedHomeRecentlyPlayed(recentHistoryOwner, next, 1000);
+      setRecentlyPlayedHistory(next);
+    }).catch(() => { /* Keep the last known history during API errors. */ });
     return () => { active = false; };
-  }, [currentUser?.id, currentUser?.username, currentUser?.account_type]);
+  }, [currentUser?.id, currentUser?.username, currentUser?.account_type, recentHistoryOwner]);
+  useEffect(() => {
+    if (recentlyPlayedHistory.length && globalThis.navigator?.onLine !== false) warmLibraryPlaylistTracks(recentlyPlayedHistory);
+  }, [recentlyPlayedHistory]);
 
   const [discoveryError, setDiscoveryError] = useState("");
 
@@ -718,23 +726,23 @@ const [currentTrackIsPlaying, setCurrentTrackIsPlaying] = useState(
 
   const [downloadedMusicCount, setDownloadedMusicCount] = useState(null);
   const [downloadedTrackIds, setDownloadedTrackIds] = useState(() => new Set());
+  const [downloadedPlaylistIds, setDownloadedPlaylistIds] = useState(() => new Set());
   const [optimisticSavedPlaylistIds, setOptimisticSavedPlaylistIds] = useState(() => new Set());
 
   useEffect(() => {
     let cancelled = false;
     const refreshDownloadedMusicCount = async () => {
       try {
-        const tracks = await getDownloadedTracks(offlineOwnerKey);
+        const [tracks, playlists] = await Promise.all([getDownloadedTracks(offlineOwnerKey), getDownloadedPlaylists(offlineOwnerKey)]);
         if (!cancelled) {
           const downloaded = Array.isArray(tracks) ? tracks : [];
           setDownloadedMusicCount(downloaded.length);
           setDownloadedTrackIds(new Set(downloaded.map((track) => String(track.id ?? track.trackId ?? track.track_id ?? "")).filter(Boolean)));
+          setDownloadedPlaylistIds(new Set((Array.isArray(playlists) ? playlists : []).map((playlist) => String(playlist?.id ?? "")).filter(Boolean)));
         }
       } catch {
-        if (!cancelled) {
-          setDownloadedMusicCount(0);
-          setDownloadedTrackIds(new Set());
-        }
+        // Preserve the last confirmed download state during transient storage errors.
+      }
       }
     };
     void refreshDownloadedMusicCount();
@@ -1085,27 +1093,19 @@ const [currentTrackIsPlaying, setCurrentTrackIsPlaying] = useState(
 
     const setLocalResults =
       (localTracks) => {
-        const localResults = {
-          ...EMPTY_RESULTS,
-          query: normalizedQuery,
-          interpreted_query: normalizedQuery,
-          counts: {
-            ...EMPTY_RESULTS.counts,
-            tracks: localTracks.length,
-          },
-          tracks: localTracks,
+        // Local fallback only supplies tracks. Keep all other result sections
+        // from this query visible while the catalog request is in flight.
+        const cached = searchResultsCache.get(searchKey)?.results;
+        const base = cached?.query === normalizedQuery ? cached : (results?.query === normalizedQuery ? results : EMPTY_RESULTS);
+        const next = {
+          ...EMPTY_RESULTS, ...base, query: normalizedQuery, interpreted_query: normalizedQuery,
+          counts: { ...EMPTY_RESULTS.counts, ...(base?.counts ?? {}), tracks: localTracks.length || (base?.tracks?.length ?? 0) },
+          tracks: localTracks.length ? localTracks : (base?.tracks ?? []),
         };
-        setResults(localResults);
-        rememberSearchResults(searchKey, localResults);
-
-        if (!quietRefresh) {
-          setSelectedTrackIndex(
-            -1,
-          );
-        }
-
-        searchLoadKeyRef.current =
-          searchKey;
+        setResults(next);
+        rememberSearchResults(searchKey, next);
+        if (!quietRefresh) setSelectedTrackIndex(-1);
+        searchLoadKeyRef.current = searchKey;
         setCompletedSearchQuery(normalizedQuery);
       };
 
@@ -1196,17 +1196,18 @@ const [currentTrackIsPlaying, setCurrentTrackIsPlaying] = useState(
                   if (controller.signal.aborted) return;
                   const mergedPlaylists = mergeMatchingPlaylistResults(freshData, matchingPlaylists);
                   warmTrackArtwork(freshData?.tracks || [], 24, true);
+                  const previous = searchResultsCache.get(searchKey)?.results ?? (results?.query === normalizedQuery ? results : EMPTY_RESULTS);
+                  const stableSection = (fresh, old) => Array.isArray(fresh) && (fresh.length > 0 || !Array.isArray(old) || old.length === 0) ? fresh : old;
+                  const stableTracks = stableSection(freshData?.tracks, previous?.tracks);
+                  const stableArtists = stableSection(freshData?.artists, previous?.artists);
+                  const stableCollaborations = stableSection(freshData?.collaborations, previous?.collaborations);
+                  const stableAlbums = stableSection(freshData?.albums, previous?.albums);
+                  const stablePeople = stableSection(freshData?.people, previous?.people);
+                  const stablePlaylists = mergedPlaylists.length ? mergedPlaylists : (previous?.playlists ?? []);
                   const refreshedResults = {
-                    ...EMPTY_RESULTS,
-                    ...(freshData || {}),
-                    query: normalizedQuery,
-                    counts: { ...EMPTY_RESULTS.counts, ...(freshData?.counts ?? {}), playlists: mergedPlaylists.length },
-                    tracks: freshData?.tracks || [],
-                    artists: freshData?.artists || [],
-                    collaborations: freshData?.collaborations || [],
-                    albums: freshData?.albums || [],
-                    people: freshData?.people || [],
-                    playlists: mergedPlaylists,
+                    ...EMPTY_RESULTS, ...(previous || {}), ...(freshData || {}), query: normalizedQuery,
+                    counts: { ...EMPTY_RESULTS.counts, ...(previous?.counts ?? {}), ...(freshData?.counts ?? {}), tracks: stableTracks.length, artists: stableArtists.length, collaborations: stableCollaborations.length, albums: stableAlbums.length, people: stablePeople.length, playlists: stablePlaylists.length },
+                    tracks: stableTracks, artists: stableArtists, collaborations: stableCollaborations, albums: stableAlbums, people: stablePeople, playlists: stablePlaylists,
                   };
                   setResults(refreshedResults);
                   rememberSearchResults(searchKey, refreshedResults);
@@ -1228,36 +1229,19 @@ const [currentTrackIsPlaying, setCurrentTrackIsPlaying] = useState(
               return;
             }
             const mergedPlaylists = mergeMatchingPlaylistResults(data, data?.playlists || []);
-
-            warmTrackArtwork(data?.tracks || [], 24, true)
+            const previous = searchResultsCache.get(searchKey)?.results ?? (results?.query === normalizedQuery ? results : EMPTY_RESULTS);
+            const stableSection = (fresh, old) => Array.isArray(fresh) && (fresh.length > 0 || !Array.isArray(old) || old.length === 0) ? fresh : old;
+            const stableTracks = stableSection(data?.tracks, previous?.tracks);
+            const stableArtists = stableSection(data?.artists, previous?.artists);
+            const stableCollaborations = stableSection(data?.collaborations, previous?.collaborations);
+            const stableAlbums = stableSection(data?.albums, previous?.albums);
+            const stablePeople = stableSection(data?.people, previous?.people);
+            const stablePlaylists = mergedPlaylists.length ? mergedPlaylists : (previous?.playlists ?? []);
+            warmTrackArtwork(data?.tracks || [], 24, true);
             const nextSearchResults = {
-              ...EMPTY_RESULTS,
-              ...(data || {}),
-              query: normalizedQuery,
-
-              counts: {
-                ...EMPTY_RESULTS.counts,
-                ...(data?.counts || {}),
-                playlists: mergedPlaylists.length,
-              },
-
-              tracks:
-                data?.tracks || [],
-
-              artists:
-                data?.artists || [],
-
-              collaborations:
-                data?.collaborations || [],
-
-              albums:
-                data?.albums || [],
-
-              people:
-                data?.people || [],
-
-              playlists:
-                mergedPlaylists,
+              ...EMPTY_RESULTS, ...(previous || {}), ...(data || {}), query: normalizedQuery,
+              counts: { ...EMPTY_RESULTS.counts, ...(previous?.counts || {}), ...(data?.counts || {}), tracks: stableTracks.length, artists: stableArtists.length, collaborations: stableCollaborations.length, albums: stableAlbums.length, people: stablePeople.length, playlists: stablePlaylists.length },
+              tracks: stableTracks, artists: stableArtists, collaborations: stableCollaborations, albums: stableAlbums, people: stablePeople, playlists: stablePlaylists,
             };
             setResults(nextSearchResults);
             rememberSearchResults(searchKey, nextSearchResults);
@@ -3976,7 +3960,7 @@ async function downloadOpenedPlaylist() {
                     const rowDownload =
                       optimisticPlaylistRowDownloads[String(playlist.id)] ??
                       playlistRowDownloads[String(playlist.id)] ??
-                      null;
+                      (downloadedPlaylistIds.has(String(playlist.id)) ? { status: "downloaded", progress: 1 } : null);
 
                     const rowDownloadPercent =
                       Math.round(

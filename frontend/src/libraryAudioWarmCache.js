@@ -104,3 +104,14 @@ if (typeof globalThis.window?.addEventListener === "function") {
     if (queue.length) schedulePump();
   });
 }
+
+
+// Warm tracks quietly after any confirmed add-to-library path.
+if (typeof globalThis.window?.addEventListener === "function") {
+  globalThis.window.addEventListener("hypersync:library-changed", (event) => {
+    const detail = event?.detail;
+    if (detail?.phase !== "confirmed" || detail?.saved !== true) return;
+    const tracks = detail?.playlist?.tracks;
+    if (Array.isArray(tracks) && tracks.length) warmLibraryPlaylistTracks(tracks);
+  });
+}

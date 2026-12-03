@@ -3,6 +3,8 @@ import {
   savePlaylist,
 } from "./playlistApi.js";
 
+import { warmLibraryPlaylistTracks } from "./libraryAudioWarmCache.js";
+
 import {
   getOfflineOwnerKey,
   getPlaylistDownloadJobId,
@@ -73,6 +75,8 @@ export async function downloadPlaylistByIdForOffline(
     )
       ? playlist.tracks
       : [];
+
+  if (ensureSaved && tracks.length) warmLibraryPlaylistTracks(tracks);
 
   if (!tracks.length) {
     throw new Error(
