@@ -3451,10 +3451,6 @@ useEffect(() => {
 
                 <span className="hs-search-track__play">
                   {isCurrentTrack && currentTrackIsPlaying ? <PlayingIndicator /> : null}
-                  <Icon
-                    name="play"
-                    size={16}
-                  />
                 </span>
               </div>
             );
@@ -4396,91 +4392,7 @@ useEffect(() => {
                       </span>
 
 
-                      {(() => {
-                        const state =
-                          playlistDownload
-                            .trackProgress?.[
-                              String(
-                                track.id,
-                              )
-                            ] ??
-                          null;
-
-                        if (
-                          trackDownloading ||
-                          (!state && playlistDownload.status === "idle")
-                        ) {
-                          return (
-                            <span
-                              className="hs-search-track__download hs-search-playlist-spacer"
-                              aria-hidden="true"
-                            />
-                          );
-                        }
-
-                        const progress =
-                          Math.round(
-                            (
-                              state?.progress ??
-                              (
-                                playlistDownload.status ===
-                                  "downloaded"
-                                  ? 1
-                                  : 0
-                              )
-                            ) *
-                              100,
-                          );
-
-                        const done =
-                          state?.status ===
-                            "downloaded" ||
-                          playlistDownload.status ===
-                            "downloaded";
-
-                        return (
-                          <span
-                            className={[
-                              "hs-search-track__download",
-                              done
-                                ? "is-downloaded"
-                                : "is-downloading",
-                            ]
-                              .filter(Boolean)
-                              .join(" ")}
-                            style={{
-                              "--download-progress":
-                                `${progress}%`,
-                            }}
-                            title={
-                              done
-                                ? "Downloaded"
-                                : `Downloading ${progress}%`
-                            }
-                            aria-label={
-                              done
-                                ? `${track.title} downloaded`
-                                : `Downloading ${track.title}: ${progress}%`
-                            }
-                          >
-                            {done ? (
-                              <Icon
-                                name="check"
-                                size={15}
-                              />
-                            ) : progress > 0 ? (
-                              <span className="hs-search-track__download-progress">
-                                {progress}
-                              </span>
-                            ) : (
-                              <Icon
-                                name="download"
-                                size={15}
-                              />
-                            )}
-                          </span>
-                        );
-                      })()}
+                      
 
 
                       <span className="hs-search-track__play">
