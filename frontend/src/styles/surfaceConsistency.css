@@ -1329,14 +1329,14 @@
     transform: translateX(-30px) !important;
   }
 
-  /* Search playlist-row download controls sit slightly farther left. */
-  .hs-search-page .hs-library-playlist-row .hs-search-track__play {
-    transform: translateX(-34px) !important;
+  /* Search result playlist download square: move substantially farther left. */
+  .hs-search-page .hs-search-playlist-download-button {
+    transform: translateX(-50px) !important;
   }
 
-  /* Library playlist-row download controls sit slightly farther right. */
-  .hs-library-page .hs-library-playlist-row .hs-search-track__play {
-    transform: translateX(4px) !important;
+  /* Library playlist download square: move substantially farther right. */
+  .hs-library-page .hs-library-playlist-download-control {
+    transform: translateX(28px) !important;
   }
 
   /* Keep the opened-playlist play triangle in its own square. The download
