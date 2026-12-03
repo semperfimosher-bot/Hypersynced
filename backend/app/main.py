@@ -30,6 +30,7 @@ from .security.tokens import (
     InvalidAccessTokenError,
     decode_access_token,
 )
+from .services.b2 import ensure_b2_bucket_cors
 from .services.admin_notifications import (
     record_admin_activity,
 )
@@ -338,6 +339,18 @@ async def lifespan(_: FastAPI) -> AsyncIterator[None]:
     # the retry envelope instead of failing earlier in
     # ensure_demo_data().
     await wait_for_database_ready()
+
+    if settings.environment == "production":
+        try:
+            changed = await asyncio.to_thread(ensure_b2_bucket_cors)
+            if changed:
+                logger.info("Added HyperSynced browser media CORS rules to B2.")
+        except Exception as exc:
+            # Missing bucket-management permission must not prevent API startup.
+            logger.warning(
+                "Unable to verify B2 browser media CORS configuration (%s).",
+                type(exc).__name__,
+            )
 
     keepalive_task = asyncio.create_task(
         keep_database_warm(),
