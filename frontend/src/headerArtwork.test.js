@@ -73,5 +73,5 @@ test("volume dial uses a visible tapered black pointer and Albums filter stays c
   assert.match(styles, /width: 96px !important;/);
   assert.match(styles, /max-width: 96px !important;/);
   assert.match(styles, /left: 50% !important;/);
-  assert.match(styles, /transform: translateX\\(-50%\\) !important;/);
+  assert.equal(styles.includes("transform: translateX(-50%) !important;"), true);
 });
