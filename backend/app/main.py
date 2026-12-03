@@ -30,10 +30,10 @@ from .security.tokens import (
     InvalidAccessTokenError,
     decode_access_token,
 )
-from .services.b2 import ensure_b2_bucket_cors
 from .services.admin_notifications import (
     record_admin_activity,
 )
+from .services.b2 import ensure_b2_bucket_cors
 from .services.artists import (
     backfill_missing_artist_profiles,
 )
