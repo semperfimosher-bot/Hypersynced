@@ -48,3 +48,15 @@ test("Library playlist tracks place duration before the download square and play
   assert.match(css, /hs-search-track--playlist-download \.hs-search-track__play[\s\S]*?grid-column:\s*6[\s\S]*?grid-row:\s*1/);
   assert.match(css, /hs-library-page \.hs-search-track--playlist-download\.is-playing-track \.hs-search-track__play > svg[\s\S]*?display:\s*none !important/);
 });;
+
+
+test("playlist track play square is replaced by circular download progress only while downloading", () => {
+  const search = readFileSync(new URL("./components/pages/SearchPage.jsx", import.meta.url), "utf8");
+  const library = readFileSync(new URL("./components/pages/LibraryPage.jsx", import.meta.url), "utf8");
+  for (const source of [search, library]) {
+    assert.match(source, /const trackDownloading =[\\s\\S]*?trackDownloadProgress > 0/);
+    assert.match(source, /trackDownloading \\? \\(\\s*<span[\\s\\S]*?hs-search-track__download is-downloading/);
+    assert.match(source, /:\\s*isCurrentTrack && currentTrackIsPlaying \\? \\([\\s\\S]*?<PlayingIndicator \\/>/);
+    assert.match(source, /trackDownloading \\|\\|[\\s\\S]*?hs-search-playlist-spacer/);
+  }
+});
