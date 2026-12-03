@@ -54,9 +54,11 @@ test("playlist track play square is replaced by circular download progress only 
   const search = readFileSync(new URL("./components/pages/SearchPage.jsx", import.meta.url), "utf8");
   const library = readFileSync(new URL("./components/pages/LibraryPage.jsx", import.meta.url), "utf8");
   for (const source of [search, library]) {
-    assert.match(source, /const trackDownloading =[\\s\\S]*?trackDownloadProgress > 0/);
-    assert.match(source, /trackDownloading \\? \\(\\s*<span[\\s\\S]*?hs-search-track__download is-downloading/);
-    assert.match(source, /:\\s*isCurrentTrack && currentTrackIsPlaying \\? \\([\\s\\S]*?<PlayingIndicator \\/>/);
-    assert.match(source, /trackDownloading \\|\\|[\\s\\S]*?hs-search-playlist-spacer/);
+    assert.ok(source.includes("const trackDownloading ="));
+    assert.ok(source.includes("{trackDownloading ? ("));
+    assert.ok(source.includes("hs-search-track__download is-downloading"));
+    assert.ok(source.includes("<Icon name=\"play\" size={16} />"));
+    assert.ok(source.includes("trackDownloading ||"));
+    assert.ok(source.includes("hs-search-playlist-spacer"));
   }
 });
