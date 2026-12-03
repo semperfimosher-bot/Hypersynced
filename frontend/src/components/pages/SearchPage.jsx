@@ -4454,8 +4454,9 @@ displayResults.tracks.length > 0 ? (
                         </span>
 
 
-                        <span className={`hs-search-track__duration ${downloadedTrackIds.has(String(track.id)) ? "is-track-downloaded" : ""}`} title={downloadedTrackIds.has(String(track.id)) ? "Downloaded for offline" : formatDuration(track.duration_seconds)} aria-label={downloadedTrackIds.has(String(track.id)) ? `${track.title} downloaded` : formatDuration(track.duration_seconds)}>
-                          {downloadedTrackIds.has(String(track.id)) ? <span className="hs-search-track__download is-downloaded hs-search-track-download-check"><Icon name="check" size={15} /></span> : formatDuration(track.duration_seconds)}
+                        <span className={`hs-search-track__duration ${downloadedTrackIds.has(String(track.id)) ? "is-track-downloaded" : ""}`} title={downloadedTrackIds.has(String(track.id)) ? `Downloaded for offline · ${formatDuration(track.duration_seconds)}` : formatDuration(track.duration_seconds)} aria-label={downloadedTrackIds.has(String(track.id)) ? `${track.title}, ${formatDuration(track.duration_seconds)}, downloaded` : formatDuration(track.duration_seconds)}>
+                          {formatDuration(track.duration_seconds)}
+                          {downloadedTrackIds.has(String(track.id)) ? <span className="hs-search-track__download is-downloaded hs-search-track-download-check"><Icon name="check" size={15} /></span> : null}
                         </span>
 
 
