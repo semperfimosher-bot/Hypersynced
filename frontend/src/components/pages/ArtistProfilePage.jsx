@@ -534,9 +534,8 @@ export default function ArtistProfilePage({
               {!statsLoading && !statsError && statsData ? (
                 <>
                   <p className="hs-artist-stats-page__summary">
-                    {statValue(statsData.total_count)} {statsPage === "followers" ? "total followers" : "monthly listeners in the last 28 days"}
-                    {` · ${statValue(statsData.visible_count)} public profiles shown`}
-                    {statsData.private_count > 0 ? ` · ${statValue(statsData.private_count)} additional accounts are not publicly listed` : ""}
+                    {statValue(statsData.visible_count)} {statsPage === "followers" ? "public followers" : "public monthly listeners in the last 28 days"}
+                    {" · Only public profile data is shown here."}
                   </p>
                   {statsPage === "followers" ? (
                     statsData.followers?.length ? (
