@@ -50,15 +50,13 @@ test("Library playlist tracks place duration before the download square and play
 });;
 
 
-test("playlist track play square is replaced by circular download progress only while downloading", () => {
-  const search = readFileSync(new URL("./components/pages/SearchPage.jsx", import.meta.url), "utf8");
+test("Library and Artist rows use animated bars as the only playback indicator", () => {
   const library = readFileSync(new URL("./components/pages/LibraryPage.jsx", import.meta.url), "utf8");
-  for (const source of [search, library]) {
-    assert.ok(source.includes("const trackDownloading ="));
-    assert.ok(source.includes("{trackDownloading ? ("));
-    assert.ok(source.includes("hs-search-track__download is-downloading"));
-    assert.ok(source.includes("<Icon name=\"play\" size={16} />"));
-    assert.ok(source.includes("trackDownloading ||"));
-    assert.ok(source.includes("hs-search-playlist-spacer"));
-  }
+  const artist = readFileSync(new URL("./components/pages/ArtistProfilePage.jsx", import.meta.url), "utf8");
+  const styles = readFileSync(new URL("./styles/search.css", import.meta.url), "utf8");
+  assert.match(library, /<PlayingIndicator \/>/);
+  assert.match(artist, /<PlayingIndicator \/>/);
+  assert.doesNotMatch(library, /hs-search-track__download is-downloading/);
+  assert.match(styles, /hs-library-page \.hs-search-track--playlist-download \.hs-search-track__download[\s\S]*?display:\s*none !important/);
+  assert.match(styles, /hs-artist-profile-page \.hs-search-track__play/);
 });
