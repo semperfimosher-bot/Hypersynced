@@ -9384,9 +9384,24 @@ button:disabled {
     width: 100%;
   }
 
+  .hs-search-filterbar button[data-filter="albums"] {
+    position: relative !important;
+    width: 104px !important;
+    min-width: 104px !important;
+    max-width: 104px !important;
+    padding-inline: 4px !important;
+    box-sizing: border-box !important;
+    justify-content: center !important;
+  }
   .hs-search-filterbar button[data-filter="albums"] > span {
-    position: relative;
-    left: 12px;
+    position: absolute !important;
+    left: 50% !important;
+    transform: translateX(-50%) !important;
+    white-space: nowrap !important;
+  }
+  .hs-search-filterbar button[data-filter="albums"] > strong {
+    position: absolute !important;
+    right: 5px !important;
   }
 }
 
