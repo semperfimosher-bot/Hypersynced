@@ -31,7 +31,14 @@ test("playlist artwork defers non-visible tiles while keeping a small warm-cache
 test("Home and Search cards request artwork eagerly at high priority", () => {
   const homeCards = read("./components/home/HomeFeedSections.jsx");
   const searchArtwork = read("./components/search/SearchArtworkImage.jsx");
+  const warmCache = read("./artworkWarmCache.js");
   const searchPage = read("./components/pages/SearchPage.jsx");
+
+  assert.match(warmCache, /dns-prefetch/);
+  assert.match(warmCache, /preconnect/);
+  assert.doesNotMatch(warmCache, /new Image\\(/);
+  assert.match(searchArtwork, /getSearchArtwork\\(src\\)/);
+  assert.doesNotMatch(searchArtwork, /refreshSearchArtwork/);
 
   assert.match(homeCards, /loading="eager" decoding="async" fetchPriority="high"/);
   assert.match(searchArtwork, /loading = ["']lazy["']/);
