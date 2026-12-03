@@ -4219,6 +4219,25 @@ useEffect(() => {
                       track.id,
                     ) ===
                       currentTrackId;
+                  const trackDownloadState =
+                    playlistDownload.trackProgress?.[String(track.id)] ?? null;
+                  const trackDownloadProgress = Math.round(
+                    (trackDownloadState?.progress ??
+                      (playlistDownload.status === "downloaded" ? 1 : 0)) * 100,
+                  );
+                  const trackDownloaded =
+                    trackDownloadState?.status === "downloaded" ||
+                    playlistDownload.status === "downloaded";
+                  const trackDownloading =
+                    !trackDownloaded &&
+                    (
+                      ["queued", "preparing", "downloading"].includes(playlistDownload.status) ||
+                      (
+                        trackDownloadState &&
+                        !["downloaded", "error", "failed", "paused"].includes(trackDownloadState.status)
+                      ) ||
+                      trackDownloadProgress > 0
+                    );
 
                   return (
                     <div
@@ -4384,9 +4403,8 @@ useEffect(() => {
                           null;
 
                         if (
-                          !state &&
-                          playlistDownload.status ===
-                            "idle"
+                          trackDownloading ||
+                          (!state && playlistDownload.status === "idle")
                         ) {
                           return (
                             <span
@@ -4462,11 +4480,26 @@ useEffect(() => {
 
 
                       <span className="hs-search-track__play">
-                  {isCurrentTrack && currentTrackIsPlaying ? <PlayingIndicator /> : null}
-                        <Icon
-                          name="play"
-                          size={16}
-                        />
+                        {trackDownloading ? (
+                          <span
+                            className="hs-search-track__download is-downloading"
+                            style={{ "--download-progress": `${trackDownloadProgress}%` }}
+                            title={`Downloading ${trackDownloadProgress}%`}
+                            aria-label={`Downloading ${track.title}: ${trackDownloadProgress}%`}
+                          >
+                            {trackDownloadProgress > 0 ? (
+                              <span className="hs-search-track__download-progress">
+                                {trackDownloadProgress}
+                              </span>
+                            ) : (
+                              <Icon name="download" size={15} />
+                            )}
+                          </span>
+                        ) : isCurrentTrack && currentTrackIsPlaying ? (
+                          <PlayingIndicator />
+                        ) : (
+                          <Icon name="play" size={16} />
+                        )}
                       </span>
 
 
