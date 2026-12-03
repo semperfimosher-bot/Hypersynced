@@ -10488,3 +10488,14 @@ button:disabled {
     height: 13px !important;
   }
 }
+
+
+/* Library playlist-list control: shift the play square right on all
+   breakpoints and hide the idle download-arrow glyph without disabling
+   the underlying download button. Keep the downloaded check indicator. */
+.hs-library-page .hs-library-playlist-row .hs-library-playlist-download-control {
+  transform: translateX(14px) !important;
+}
+.hs-library-page .hs-library-playlist-row .hs-library-playlist-download-control:not(.is-downloaded) > svg {
+  display: none !important;
+}
