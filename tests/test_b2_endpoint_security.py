@@ -81,3 +81,78 @@ def test_s3_client_accepts_https_backblaze_endpoint_origin(monkeypatch) -> None:
         assert client_factory.call_args.kwargs["region_name"] == "us-west-004"
     finally:
         b2_service.get_b2_s3_client.cache_clear()
+
+
+def test_ensure_b2_bucket_cors_merges_app_origins_without_removing_existing_rules(monkeypatch):
+    existing = {
+        "ID": "existing-upload-rule",
+        "AllowedOrigins": ["https://admin.example.test"],
+        "AllowedMethods": ["PUT"],
+        "AllowedHeaders": ["content-type"],
+        "MaxAgeSeconds": 600,
+    }
+    calls = {}
+    class FakeClient:
+        def get_bucket_cors(self, **kwargs):
+            assert kwargs == {"Bucket": "hypersync"}
+            return {"CORSRules": [existing]}
+        def put_bucket_cors(self, **kwargs):
+            calls.update(kwargs)
+
+    monkeypatch.setattr(b2_service, "get_b2_s3_client", lambda: FakeClient())
+    monkeypatch.setattr(
+        b2_service,
+        "get_settings",
+        lambda: SimpleNamespace(
+            b2_bucket_name="hypersync",
+            frontend_origins="https://hypersynced.app,https://preview.hypersynced.app",
+            frontend_public_url="https://hypersynced.app",
+        ),
+    )
+
+    assert b2_service.ensure_b2_bucket_cors() is True
+    rules = calls["CORSConfiguration"]["CORSRules"]
+    assert existing in rules
+    app_rule = next(rule for rule in rules if rule["ID"] == "hypersynced-browser-media")
+    assert app_rule["AllowedOrigins"] == [
+        "https://hypersynced.app",
+        "https://preview.hypersynced.app",
+    ]
+    assert app_rule["AllowedMethods"] == ["GET", "HEAD"]
+    assert "Range" in app_rule["AllowedHeaders"]
+    assert "Content-Range" in app_rule["ExposeHeaders"]
+
+
+def test_ensure_b2_bucket_cors_does_not_rewrite_identical_rule(monkeypatch):
+    rule = {
+        "ID": "hypersynced-browser-media",
+        "AllowedOrigins": ["https://hypersynced.app"],
+        "AllowedMethods": ["GET", "HEAD"],
+        "AllowedHeaders": [
+            "Range", "If-Range", "If-None-Match", "If-Modified-Since",
+            "Origin", "Content-Type",
+        ],
+        "ExposeHeaders": [
+            "Accept-Ranges", "Content-Range", "Content-Length",
+            "Content-Type", "ETag", "Last-Modified",
+        ],
+        "MaxAgeSeconds": 86400,
+    }
+    class FakeClient:
+        def get_bucket_cors(self, **kwargs):
+            return {"CORSRules": [rule]}
+        def put_bucket_cors(self, **kwargs):
+            raise AssertionError("Identical CORS rules must not be rewritten")
+
+    monkeypatch.setattr(b2_service, "get_b2_s3_client", lambda: FakeClient())
+    monkeypatch.setattr(
+        b2_service,
+        "get_settings",
+        lambda: SimpleNamespace(
+            b2_bucket_name="hypersync",
+            frontend_origins="https://hypersynced.app",
+            frontend_public_url="https://hypersynced.app",
+        ),
+    )
+
+    assert b2_service.ensure_b2_bucket_cors() is False
