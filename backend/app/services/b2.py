@@ -122,6 +122,76 @@ def get_b2_s3_client():
     )
 
 
+
+def ensure_b2_bucket_cors() -> bool:
+    """Add the app origin to B2's S3 CORS rules without replacing existing rules."""
+    settings = get_settings()
+    client = get_b2_s3_client()
+    bucket = settings.b2_bucket_name
+    if not bucket:
+        raise RuntimeError("B2_BUCKET_NAME is not configured.")
+
+    origins = {
+        origin.strip().rstrip("/")
+        for origin in (
+            *settings.frontend_origins.split(","),
+            settings.frontend_public_url,
+        )
+        if origin.strip().startswith("https://")
+    }
+    if not origins:
+        return False
+
+    try:
+        current = client.get_bucket_cors(Bucket=bucket).get("CORSRules", [])
+    except Exception as exc:
+        error = getattr(exc, "response", {}).get("Error", {})
+        if error.get("Code") not in {
+            "NoSuchCORSConfiguration",
+            "NoSuchCORSConfigurationException",
+        }:
+            raise
+        current = []
+
+    desired = {
+        "ID": "hypersynced-browser-media",
+        "AllowedOrigins": sorted(origins),
+        "AllowedMethods": ["GET", "HEAD"],
+        "AllowedHeaders": [
+            "Range",
+            "If-Range",
+            "If-None-Match",
+            "If-Modified-Since",
+            "Origin",
+            "Content-Type",
+        ],
+        "ExposeHeaders": [
+            "Accept-Ranges",
+            "Content-Range",
+            "Content-Length",
+            "Content-Type",
+            "ETag",
+            "Last-Modified",
+        ],
+        "MaxAgeSeconds": 86400,
+    }
+
+    # Merge with our own prior rule if present; never discard other app rules.
+    rules = [
+        rule for rule in current
+        if rule.get("ID") != desired["ID"]
+    ]
+    rules.append(desired)
+    if rules == current:
+        return False
+
+    client.put_bucket_cors(
+        Bucket=bucket,
+        CORSConfiguration={"CORSRules": rules},
+    )
+    return True
+
+
 def create_presigned_upload_url(
     object_key: str,
     *,
