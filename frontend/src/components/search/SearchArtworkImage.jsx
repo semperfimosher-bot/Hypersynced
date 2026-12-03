@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import Icon from "../ui/Icon.jsx";
-import { getSearchArtwork, refreshSearchArtwork } from "../../searchArtworkCache.js";
+import { getSearchArtwork } from "../../searchArtworkCache.js";
 
-const MAX_IMAGE_RETRIES = 3;
+const MAX_IMAGE_RETRIES = 2;
 
 export default function SearchArtworkImage({
   src,
@@ -19,6 +19,7 @@ export default function SearchArtworkImage({
     src: "",
     cachedSrc: "",
     failed: false,
+    direct: false,
   });
   const [retryKey, setRetryKey] = useState(0);
   const retryCount = useRef(0);
@@ -45,25 +46,16 @@ export default function SearchArtworkImage({
       setImageState({ src, cachedSrc: nextUrl, failed: false, direct: false });
     };
 
-    const useDirectFallback = () => {
-      if (active) setImageState({ src, cachedSrc: "", failed: false, direct: true });
-    };
+    // CacheStorage hits are local and immediate. On a miss, do not issue a
+    // separate fetch: the native img request can follow signed B2 redirects
+    // without requiring cross-origin fetch/CORS permission.
     void getSearchArtwork(src).then((cached) => {
       if (!active) return;
-      if (cached?.blob) {
-        showBlob(cached.blob);
-        if (cached.stale) {
-          void refreshSearchArtwork(src).then((blob) => {
-            if (blob) showBlob(blob);
-          });
-        }
-        return;
-      }
-      return refreshSearchArtwork(src).then((blob) => {
-        if (blob) showBlob(blob);
-        else useDirectFallback();
-      });
-    }).catch(useDirectFallback);
+      if (cached?.blob) showBlob(cached.blob);
+      else setImageState({ src, cachedSrc: "", failed: false, direct: true });
+    }).catch(() => {
+      if (active) setImageState({ src, cachedSrc: "", failed: false, direct: true });
+    });
 
     return () => {
       active = false;
@@ -77,31 +69,23 @@ export default function SearchArtworkImage({
   const handleImageError = (event) => {
     onError?.(event);
     if (!src || retryCount.current >= MAX_IMAGE_RETRIES) {
-      setImageState((current) => current.src === src ? { ...current, failed: true } : current);
+      setImageState((current) => current.src === src
+        ? { ...current, failed: true, direct: false }
+        : current);
       return;
     }
 
     retryCount.current += 1;
     const attempt = retryCount.current;
-    void refreshSearchArtwork(src).then((blob) => {
-      if (blob && src) {
-        const nextUrl = URL.createObjectURL(blob);
-        if (objectUrl.current) URL.revokeObjectURL(objectUrl.current);
-        objectUrl.current = nextUrl;
-        setImageState({ src, cachedSrc: nextUrl, failed: false, direct: false });
-        return;
-      }
-
-      // Retry the original URL after a short backoff for transient CDN/API
-      // failures. Remounting the image forces the browser to issue a new request.
-      retryTimer.current = window.setTimeout(() => {
-        setRetryKey((value) => value + 1);
-      }, Math.min(350 * (2 ** (attempt - 1)), 2400));
-    }).catch(() => {
-      retryTimer.current = window.setTimeout(() => {
-        setRetryKey((value) => value + 1);
-      }, Math.min(350 * (2 ** (attempt - 1)), 2400));
-    });
+    setImageState((current) => current.src === src
+      ? { ...current, failed: true, direct: false }
+      : current);
+    retryTimer.current = window.setTimeout(() => {
+      setImageState((current) => current.src === src
+        ? { ...current, failed: false, direct: true }
+        : current);
+      setRetryKey((value) => value + 1);
+    }, Math.min(500 * (2 ** (attempt - 1)), 1500));
   };
 
   const currentState = imageState.src === (src || "")
