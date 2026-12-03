@@ -5088,7 +5088,7 @@ useEffect(() => {
             {activeLibraryEntity
               ? activeLibraryEntity.track_count
               : activeLibraryCollection.length}
-          </strong><button {...resultsSortMenu.getSortButtonProps("collections")} className="hs-sort-menu-dots hs-sort-menu-dots--inline">⋮</button></div>
+          </strong><button {...resultsSortMenu.getSortButtonProps(activeLibraryEntity ? "entityTracks" : "collections")} className="hs-sort-menu-dots hs-sort-menu-dots--inline" aria-label={activeLibraryEntity ? "Sort artist or album tracks" : "Sort library artists and albums"}>⋮</button></div>
 
         </div>
 
