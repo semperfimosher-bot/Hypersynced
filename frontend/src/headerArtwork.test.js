@@ -36,14 +36,15 @@ test("Home and Search cards request artwork eagerly at high priority", () => {
 
   assert.match(warmCache, /dns-prefetch/);
   assert.match(warmCache, /preconnect/);
-  assert.doesNotMatch(warmCache, /new Image\\(/);
-  assert.match(searchArtwork, /getSearchArtwork\\(src\\)/);
-  assert.doesNotMatch(searchArtwork, /refreshSearchArtwork/);
+  assert.equal(warmCache.includes("new Image("), false);
+  assert.equal(searchArtwork.includes("getSearchArtwork(src)"), true);
+  assert.equal(searchArtwork.includes("refreshSearchArtwork"), false);
 
   assert.match(homeCards, /loading="eager" decoding="async" fetchPriority="high"/);
   assert.match(searchArtwork, /loading = ["']lazy["']/);
   assert.match(searchArtwork, /fetchPriority = ["']auto["']/);
-  assert.doesNotMatch(searchPage, /loading=\{\s*trackIndex < 6/);
+  assert.match(searchPage, /loading="lazy"\\s+fetchPriority="auto"/);
+  assert.doesNotMatch(searchPage, /loading=\{\s*"eager"/);
 });
 
 test("playlist rows keep the text track total but remove the duplicate standalone number", () => {
