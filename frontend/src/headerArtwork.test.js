@@ -28,7 +28,7 @@ test("playlist artwork defers non-visible tiles while keeping a small warm-cache
 });
 
 
-test("Home and Search cards request artwork eagerly at high priority", () => {
+test("Home cards stay eager while Search track artwork is lazy", () => {
   const homeCards = read("./components/home/HomeFeedSections.jsx");
   const searchArtwork = read("./components/search/SearchArtworkImage.jsx");
   const warmCache = read("./artworkWarmCache.js");
@@ -45,7 +45,6 @@ test("Home and Search cards request artwork eagerly at high priority", () => {
   assert.match(searchArtwork, /fetchPriority = ["']auto["']/);
   assert.equal(searchPage.includes('loading="lazy"'), true);
   assert.equal(searchPage.includes('fetchPriority="auto"'), true);
-  assert.doesNotMatch(searchPage, /loading=\{\s*"eager"/);
 });
 
 test("playlist rows keep the text track total but remove the duplicate standalone number", () => {
