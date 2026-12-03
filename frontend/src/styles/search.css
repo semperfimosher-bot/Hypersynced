@@ -10561,3 +10561,24 @@ button:disabled {
   inset: 5px !important;
   border-radius: 50% !important;
 }
+
+
+/* Library song rows no longer show per-track download squares or arrows.
+   The play slot stays reserved for the active track's animated bars only. */
+.hs-library-page .hs-search-track--playlist-download .hs-search-track__download,
+.hs-library-page .hs-library-track-row > .hs-search-track__download {
+  display: none !important;
+}
+.hs-library-page .hs-search-track__play > svg,
+.hs-library-page .hs-search-track__play > .lucide-play,
+.hs-library-page .hs-search-track__play > .lucide-pause,
+.hs-artist-profile-page .hs-search-track__play > svg {
+  display: none !important;
+}
+.hs-library-page .hs-search-track__play,
+.hs-artist-profile-page .hs-search-track__play {
+  display: grid !important;
+  place-items: center !important;
+  min-width: 24px !important;
+  min-height: 24px !important;
+}
