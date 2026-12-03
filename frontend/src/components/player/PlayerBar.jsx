@@ -480,6 +480,17 @@ export default function PlayerBar({
         )
       : {};
 
+  const volumeNeedleAngle = (135 + volume * 270) * Math.PI / 180;
+  const volumeNeedleCos = Math.cos(volumeNeedleAngle);
+  const volumeNeedleSin = Math.sin(volumeNeedleAngle);
+  const volumeNeedlePerpX = -volumeNeedleSin;
+  const volumeNeedlePerpY = volumeNeedleCos;
+  const volumeNeedleTipX = 60 + 39 * volumeNeedleCos;
+  const volumeNeedleTipY = 60 + 39 * volumeNeedleSin;
+  const volumeNeedleBaseX = 60 + 5 * volumeNeedleCos;
+  const volumeNeedleBaseY = 60 + 5 * volumeNeedleSin;
+  const volumeNeedlePath = `M ${volumeNeedleTipX} ${volumeNeedleTipY} L ${volumeNeedleBaseX + 2.7 * volumeNeedlePerpX} ${volumeNeedleBaseY + 2.7 * volumeNeedlePerpY} L ${volumeNeedleBaseX - 2.7 * volumeNeedlePerpX} ${volumeNeedleBaseY - 2.7 * volumeNeedlePerpY} Z`;
+
   return (
     <section
       className="player-bar"
@@ -732,8 +743,8 @@ export default function PlayerBar({
                     const active = index <= Math.round(volume * 24);
                     return <circle key={index} cx={x} cy={y} r={active ? 2.35 : 2} className={active ? "desktop-player-volume-dial__tick is-lit" : "desktop-player-volume-dial__tick"} />;
                   })}
-                  <line x1="60" y1="60" x2={60 + 31 * Math.cos((135 + volume * 270) * Math.PI / 180)} y2={60 + 31 * Math.sin((135 + volume * 270) * Math.PI / 180)} stroke="url(#hs-volume-needle)" strokeWidth="5" strokeLinecap="round" />
-                  <circle cx="60" cy="60" r="6" fill="#7d898f" stroke="#e4e8e9" strokeWidth="1.2" />
+                  <path d={volumeNeedlePath} fill="#05090c" stroke="#1b252b" strokeWidth="0.8" strokeLinejoin="round" />
+                  <circle cx="60" cy="60" r="5" fill="#05090c" stroke="#65727a" strokeWidth="1" />
                   <text x="7" y="111" className="desktop-player-volume-dial__label">MIN</text>
                   <text x="113" y="111" textAnchor="end" className="desktop-player-volume-dial__label">MAX</text>
                 </svg>
