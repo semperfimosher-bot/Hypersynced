@@ -10538,3 +10538,26 @@ button:disabled {
   right: auto !important;
   bottom: auto !important;
 }
+
+
+/* During a playlist track download, keep the progress ring inside the
+   normal square control. Once complete, the existing check/play squares
+   return automatically from the row's download state. */
+.hs-search-page .hs-search-track--playlist-download .hs-search-track__play > .hs-search-track__download.is-downloading,
+.hs-library-page .hs-search-track--playlist-download .hs-search-track__play > .hs-search-track__download.is-downloading {
+  box-sizing: border-box !important;
+  width: 30px !important;
+  height: 30px !important;
+  min-width: 30px !important;
+  min-height: 30px !important;
+  border: 1px solid #00bce8 !important;
+  border-radius: 7px !important;
+  color: #00bce8 !important;
+  background: #012036 !important;
+  box-shadow: none !important;
+}
+.hs-search-page .hs-search-track--playlist-download .hs-search-track__play > .hs-search-track__download.is-downloading::before,
+.hs-library-page .hs-search-track--playlist-download .hs-search-track__play > .hs-search-track__download.is-downloading::before {
+  inset: 5px !important;
+  border-radius: 50% !important;
+}
