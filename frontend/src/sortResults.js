@@ -1,4 +1,5 @@
 export const RESULTS_SORT_OPTIONS = [
+  { value: "smart", label: "Smart" },
   { value: "albums", label: "Albums" },
   { value: "alphabetical", label: "Alphabetical" },
   { value: "artists", label: "Artists" },
