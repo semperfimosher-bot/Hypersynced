@@ -305,6 +305,24 @@ function formatTrackDuration(
 }
 
 
+function readLibrarySortModes(owner) {
+  const defaults = {
+    downloadedTracks: "alphabetical",
+    playlists: "alphabetical",
+    collections: "alphabetical",
+    entityTracks: "alphabetical",
+    selectedPlaylistTracks: "alphabetical",
+  };
+  try {
+    const saved = window.localStorage.getItem("hypersynced-library-sort:" + owner);
+    const parsed = saved ? JSON.parse(saved) : null;
+    return parsed && typeof parsed === "object" ? { ...defaults, ...parsed } : defaults;
+  } catch {
+    return defaults;
+  }
+}
+
+
 function LibraryPage({
   currentUser,
   onOpenAuth,
@@ -328,15 +346,20 @@ function LibraryPage({
   const online = useOnlineStatus();
   const offlineMode = !online;
 
-  const [sortModes, setSortModes] = useState({
-    downloadedTracks: "alphabetical",
-    playlists: "alphabetical",
-    collections: "alphabetical",
-    entityTracks: "alphabetical",
-    selectedPlaylistTracks: "alphabetical",
-  });
+  const sortPreferenceOwner = String(currentUser?.id ?? currentUser?.username ?? "anonymous");
+  const sortPreferenceKey = "hypersynced-library-sort:" + sortPreferenceOwner;
+  const [sortModes, setSortModes] = useState(() => readLibrarySortModes(sortPreferenceOwner));
+  useEffect(() => {
+    setSortModes(readLibrarySortModes(sortPreferenceOwner));
+  }, [sortPreferenceOwner]);
   const setSortMode = (nextMode, targetKey = "downloadedTracks") => {
-    setSortModes((current) => ({ ...current, [targetKey]: nextMode }));
+    const next = { ...sortModes, [targetKey]: nextMode };
+    setSortModes(next);
+    try {
+      window.localStorage.setItem(sortPreferenceKey, JSON.stringify(next));
+    } catch {
+      // Sorting still works for this session when storage is unavailable.
+    }
   };
 
   const [
@@ -5240,7 +5263,7 @@ useEffect(() => {
 
           <div className="hs-search-section__count-tools"><strong>
             {visiblePlaylists.length}
-          </strong><button {...resultsSortMenu.getSortButtonProps("selectedPlaylistTracks")} className="hs-sort-menu-dots hs-sort-menu-dots--inline" aria-label="Sort playlists" title="Sort playlists">⋮</button></div>
+          </strong><button {...resultsSortMenu.getSortButtonProps("playlists")} className="hs-sort-menu-dots hs-sort-menu-dots--inline" aria-label="Sort playlists" title="Sort playlists">⋮</button></div>
 
         </div>
         ) : null}
@@ -5271,7 +5294,7 @@ useEffect(() => {
 
         ) : (
 
-          <div className="hs-search-track-list hs-sortable-block" {...resultsSortMenu.getTriggerProps("selectedPlaylistTracks")}>
+          <div className="hs-search-track-list hs-sortable-block" {...resultsSortMenu.getTriggerProps("playlists")}>
             {renderedVisiblePlaylists.map(
               (
                 playlist,
