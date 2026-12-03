@@ -9964,8 +9964,11 @@ button:disabled {
   font-weight: 600;
 }
 .hs-search-track__duration.is-track-downloaded {
-  display: grid;
-  place-items: center;
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  white-space: nowrap;
 }
 .hs-search-track-download-check {
   width: 28px;
@@ -10174,4 +10177,19 @@ button:disabled {
   width: min(260px, calc(100vw - 24px));
   max-height: min(70vh, 420px);
   overscroll-behavior: contain;
+}
+
+
+@media (max-width: 720px) {
+  .hs-search-track__duration.is-track-downloaded {
+    display: inline-flex !important;
+    gap: 5px;
+    font-size: 6px;
+  }
+  .hs-search-track-download-check {
+    width: 22px;
+    min-width: 22px;
+    height: 22px;
+    min-height: 22px;
+  }
 }
