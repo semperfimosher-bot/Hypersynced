@@ -4435,12 +4435,8 @@ displayResults.tracks.length > 0 ? (
                               src={artworkUrl}
                               alt=""
                               decoding="async"
-                              loading={
-                                "eager"
-                              }
-                              fetchPriority={
-                                "high"
-                              }
+                              loading="lazy"
+                              fetchPriority="auto"
                             />
                           ) : (
                             <Icon
