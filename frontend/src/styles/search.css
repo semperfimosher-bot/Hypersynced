@@ -10523,6 +10523,6 @@ button:disabled {
 }
 @media (max-width: 720px) {
   .hs-library-page .hs-library-playlist-row .hs-library-playlist-download-control {
-    transform: translateX(11px) !important;
+    transform: translateX(14px) !important;
   }
 }
