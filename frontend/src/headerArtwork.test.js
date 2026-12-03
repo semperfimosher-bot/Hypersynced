@@ -61,3 +61,12 @@ test("Search Albums filter is slightly narrower", () => {
 
   assert.match(searchStyles, /width: 104px !important;\s*min-width: 104px !important;/);
 });
+
+test("volume dial uses a visible tapered black pointer and Albums filter stays compact", () => {
+  const player = read("./components/player/PlayerBar.jsx");
+  const styles = read("./styles/search.css");
+  assert.match(player, /volumeNeedlePath/);
+  assert.match(player, /<path d=\{volumeNeedlePath\} fill="#05090c"/);
+  assert.match(styles, /flex: 0 0 96px !important;[\\s\\S]*width: 96px !important;[\\s\\S]*max-width: 96px !important;/);
+  assert.match(styles, /left: 50% !important;[\\s\\S]*transform: translateX\\(-50%\\) !important;/);
+});
