@@ -4,7 +4,7 @@ import { RESULTS_SORT_OPTIONS, sortResultItems } from "./sortResults.js";
 
 test("sort options include the default Smart mode and local sorting supports requested track modes", () => {
   assert.deepEqual(RESULTS_SORT_OPTIONS.map((option) => option.label), [
-    "Smart", "Albums", "Alphabetical", "Artists", "Recently Added",
+    "Alphabetical", "Smart", "Albums", "Artists", "Recently Added",
   ]);
   const tracks = [
     { id: "new", title: "Zed", artist: "B", added_at: "2025-02-01" },
