@@ -10526,3 +10526,15 @@ button:disabled {
     transform: translateX(14px) !important;
   }
 }
+
+
+/* Ensure Library playlist rows show the download arrow whenever the
+   playlist is in the library but is not yet downloaded for offline use. */
+.hs-library-page .hs-library-playlist-row .hs-library-playlist-download-control:not(.is-downloaded) > svg {
+  display: block !important;
+  position: static !important;
+  width: 14px !important;
+  height: 14px !important;
+  right: auto !important;
+  bottom: auto !important;
+}
