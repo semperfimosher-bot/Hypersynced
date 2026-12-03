@@ -212,3 +212,30 @@ async def test_new_playlist_generation_survives_old_worker_completion():
     third = await claim_next_job(factory)
     assert third is not None and third.generation > second.generation
     await engine.dispose()
+
+
+@pytest.mark.asyncio
+async def test_idle_worker_polling_backs_off_and_resets_after_processing(monkeypatch):
+    import asyncio
+
+    from backend.app.services import maintenance_jobs as jobs
+
+    outcomes = iter((False, False, True))
+    delays = []
+
+    async def process_next():
+        return next(outcomes)
+
+    async def fake_sleep(delay):
+        delays.append(delay)
+        if len(delays) == 3:
+            raise asyncio.CancelledError()
+
+    monkeypatch.setattr(jobs, "process_next_job", process_next)
+    monkeypatch.setattr(jobs.asyncio, "sleep", fake_sleep)
+
+    with pytest.raises(asyncio.CancelledError):
+        await jobs.run_maintenance_worker()
+
+    assert delays == [jobs.POLL_SECONDS, jobs.POLL_SECONDS * 2, 0]
+    assert jobs.MAX_POLL_SECONDS >= jobs.POLL_SECONDS * 2
