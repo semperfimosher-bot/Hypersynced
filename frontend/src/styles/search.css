@@ -10277,3 +10277,34 @@ button:disabled {
     display: none !important;
   }
 }
+
+
+/* Final playlist control alignment: move the search download action and keep in-row download progress over play. */
+.hs-search-page .hs-search-playlist-result-row .hs-search-playlist-download-button {
+  transform: translateX(4px) !important;
+}
+
+/* All opened-playlist rows: move the play control right, with extra room
+   when the track has no completed download indicator. */
+.hs-search-page .hs-search-track--playlist-download .hs-search-track__play,
+.hs-library-page .hs-search-track--playlist-download .hs-search-track__play {
+  transform: translateX(4px) !important;
+}
+
+.hs-search-page .hs-search-track--playlist-download:not(:has(.hs-search-track__download.is-downloaded)) .hs-search-track__play,
+.hs-library-page .hs-search-track--playlist-download:not(:has(.hs-search-track__download.is-downloaded)) .hs-search-track__play {
+  transform: translateX(16px) !important;
+}
+
+/* While a playlist-level track download is actively progressing, put its
+   circular progress control exactly in the normal play-control position. */
+.hs-search-page .hs-search-track--playlist-download:has(.hs-search-track__download.is-downloading:not(.hs-search-playlist-spacer)) .hs-search-track__download.is-downloading:not(.hs-search-playlist-spacer) {
+  grid-column: 6 !important;
+  grid-row: 1 !important;
+  justify-self: center !important;
+  transform: translateX(4px) !important;
+  z-index: 2;
+}
+.hs-search-page .hs-search-track--playlist-download:has(.hs-search-track__download.is-downloading:not(.hs-search-playlist-spacer)) .hs-search-track__play {
+  visibility: hidden !important;
+}
