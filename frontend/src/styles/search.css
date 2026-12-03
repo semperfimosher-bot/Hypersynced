@@ -10416,3 +10416,14 @@ button:disabled {
     transform: translateX(3px) !important;
   }
 }
+
+
+/* Further left alignment for the desktop Library in-playlist play triangle. */
+@media (min-width: 721px) {
+  .hs-library-page .hs-search-track--playlist-download .hs-search-track__play {
+    transform: translateX(-10px) !important;
+  }
+  .hs-library-page .hs-search-track--playlist-download:not(:has(.hs-search-track__download.is-downloaded)) .hs-search-track__play {
+    transform: translateX(2px) !important;
+  }
+}
