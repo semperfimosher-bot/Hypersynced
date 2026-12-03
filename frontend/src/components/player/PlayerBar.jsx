@@ -57,8 +57,12 @@ export default function PlayerBar({
   const [volumeOpen, setVolumeOpen] = useState(false);
   const [volume, setVolume] = useState(() => {
     try {
-      const saved = Number(window.localStorage.getItem("hypersynced-player-volume"));
-      return Number.isFinite(saved) ? Math.max(0, Math.min(1, saved)) : Number(player.getState()?.volume ?? 1);
+      const stored = window.localStorage.getItem("hypersynced-player-volume");
+      if (stored !== null && stored.trim() !== "") {
+        const saved = Number(stored);
+        if (Number.isFinite(saved)) return Math.max(0, Math.min(1, saved));
+      }
+      return Number(player.getState()?.volume ?? 1);
     } catch {
       return Number(player.getState()?.volume ?? 1);
     }
@@ -80,7 +84,6 @@ export default function PlayerBar({
       if (typeof window.matchMedia === "function" && !window.matchMedia("(pointer: fine)").matches) return;
 
       const target = event.target;
-      const volumeSlider = target instanceof Element && target.closest(".desktop-player-volume-dial__input");
       const editable = target instanceof Element && target.closest("input:not(.desktop-player-volume-dial__input), textarea, select, [contenteditable='true'], [role='textbox']");
       if (editable) return;
 
@@ -90,9 +93,6 @@ export default function PlayerBar({
         return;
       }
 
-      if (volumeSlider && (event.key === "ArrowLeft" || event.key === "ArrowRight")) {
-        // The requested left/right shortcuts control track navigation even when the dial is focused.
-      }
       if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
         const current = player.getState();
         if (!current?.trackId) return;
@@ -691,7 +691,7 @@ export default function PlayerBar({
             onClick={() => setVolumeOpen((open) => !open)}
             title="Volume"
           >
-            <Icon name={volume === 0 ? "volume-x" : volume < 0.5 ? "volume-1" : "volume-2"} size={18} />
+            <Icon name="volume" size={18} />
           </button>
           {volumeOpen ? (
             <div className="desktop-player-volume-panel" id="desktop-player-volume-dial" role="group" aria-label="Player volume">
