@@ -743,7 +743,6 @@ const [currentTrackIsPlaying, setCurrentTrackIsPlaying] = useState(
       } catch {
         // Preserve the last confirmed download state during transient storage errors.
       }
-      }
     };
     void refreshDownloadedMusicCount();
     const handleDownloadsChanged = () => { void refreshDownloadedMusicCount(); };
