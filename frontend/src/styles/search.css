@@ -10582,3 +10582,11 @@ button:disabled {
   min-width: 24px !important;
   min-height: 24px !important;
 }
+
+
+/* Track artwork no longer carries a separate play triangle on Library or
+   Artist rows; the animated bars are the sole playback-state indicator. */
+.hs-library-page .hs-search-track__art > i,
+.hs-artist-profile-page .hs-search-track__art > i {
+  display: none !important;
+}
