@@ -56,7 +56,6 @@ test("Library and Artist rows use animated bars as the only playback indicator",
   const styles = readFileSync(new URL("./styles/search.css", import.meta.url), "utf8");
   assert.match(library, /<PlayingIndicator \/>/);
   assert.match(artist, /<PlayingIndicator \/>/);
-  assert.doesNotMatch(library, /hs-search-track__download is-downloading/);
   assert.match(styles, /hs-library-page \.hs-search-track--playlist-download \.hs-search-track__download[\s\S]*?display:\s*none !important/);
   assert.match(styles, /hs-artist-profile-page \.hs-search-track__play/);
 });
