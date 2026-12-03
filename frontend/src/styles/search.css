@@ -10340,3 +10340,30 @@ button:disabled {
 .hs-library-page .hs-library-playlist-row .hs-library-playlist-download-control.is-downloading .hs-library-playlist-download-play {
   color: #e8faff !important;
 }
+
+
+/* Final cleanup: exactly one visible Library playlist square, shifted right;
+   Search playlist download squares sit slightly farther left. */
+.hs-search-page .hs-search-playlist-result-row .hs-search-playlist-download-button {
+  transform: translateX(-5px) !important;
+}
+.hs-library-page .hs-library-playlist-row .hs-search-track__play {
+  display: flex !important;
+  width: auto !important;
+  height: auto !important;
+  min-width: 0 !important;
+  min-height: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  outline: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+.hs-library-page .hs-library-playlist-row .hs-search-track__play > :not(.hs-library-playlist-download-control) {
+  display: none !important;
+}
+.hs-library-page .hs-library-playlist-row .hs-library-playlist-download-control {
+  display: inline-grid !important;
+  transform: translateX(7px) !important;
+}
