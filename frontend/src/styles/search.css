@@ -10220,3 +10220,26 @@ button:disabled {
     min-height: 22px;
   }
 }
+
+
+/* Final Albums filter geometry: compact width with the title centered between edges. */
+.hs-search-filterbar button[data-filter="albums"] {
+  position: relative !important;
+  flex: 0 0 96px !important;
+  width: 96px !important;
+  min-width: 96px !important;
+  max-width: 96px !important;
+  padding-inline: 4px !important;
+  box-sizing: border-box !important;
+  justify-content: center !important;
+}
+.hs-search-filterbar button[data-filter="albums"] > span {
+  position: absolute !important;
+  left: 50% !important;
+  transform: translateX(-50%) !important;
+  white-space: nowrap !important;
+}
+.hs-search-filterbar button[data-filter="albums"] > strong {
+  position: absolute !important;
+  right: 5px !important;
+}
