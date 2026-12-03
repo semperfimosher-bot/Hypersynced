@@ -198,6 +198,10 @@ function formatDuration(
     return "0 min";
   }
 
+  if (total < 60) {
+    return `${Math.round(total)} sec`;
+  }
+
   const minutes =
     Math.floor(
       total / 60,
