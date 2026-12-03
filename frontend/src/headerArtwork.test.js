@@ -77,3 +77,10 @@ test("volume dial uses a visible tapered black pointer and Albums filter stays c
   assert.match(styles, /left: 50% !important;/);
   assert.equal(styles.includes("transform: translateX(-50%) !important;"), true);
 });
+
+
+test("audio element does not force cross-origin CORS for direct B2 playback", () => {
+  const audioPlayer = read("./audioPlayer.js");
+  assert.doesNotMatch(audioPlayer, /audio\.crossOrigin\s*=/);
+  assert.match(audioPlayer, /audio\.preload\s*=\s*"auto"/);
+});
