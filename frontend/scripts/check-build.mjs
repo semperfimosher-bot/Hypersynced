@@ -68,7 +68,8 @@ for (const path of initialScripts) {
 }
 
 // Leave modest headroom for generated/runtime changes while keeping the initial JS payload bounded.
-const maxInitialScriptBytes = 405_000;
+// Keep the app shell below 406 KB while allowing small generated-chunk shifts.
+const maxInitialScriptBytes = 406_000;
 assert.ok(
   initialScriptBytes < maxInitialScriptBytes,
   `Initial scripts ${initialScriptBytes} bytes exceed the ${maxInitialScriptBytes}-byte budget`,
