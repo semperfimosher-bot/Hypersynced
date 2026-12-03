@@ -10703,3 +10703,47 @@ button:disabled {
   .hs-search-entity-card > .hs-search-track__art,
   .hs-search-entity-card > .hs-search-entity-card__art { grid-column: 1 !important; }
 }
+
+
+/* Final alignment pass: Search durations sit slightly farther right.
+   Artist track rows align their leading artwork edge with the section heading. */
+.hs-search-page .hs-search-track__duration {
+  right: 80px !important;
+}
+.hs-artist-profile-page .hs-artist-library-track-row {
+  grid-template-columns: 46px minmax(0, 1fr) minmax(0, 120px) 24px !important;
+  padding-left: 0 !important;
+}
+.hs-artist-profile-page .hs-artist-library-track-row > .hs-search-track__rank {
+  display: none !important;
+}
+.hs-artist-profile-page .hs-artist-library-track-row > .hs-search-track__art {
+  grid-column: 1 !important;
+}
+.hs-artist-profile-page .hs-artist-library-track-row > .hs-search-track__copy {
+  grid-column: 2 !important;
+}
+.hs-artist-profile-page .hs-artist-library-track-row > .hs-search-track__signals {
+  grid-column: 3 !important;
+}
+.hs-artist-profile-page .hs-artist-library-track-row > .hs-search-track__play {
+  grid-column: 4 !important;
+}
+@media (max-width: 760px) {
+  .hs-search-page .hs-search-track__duration {
+    right: 80px !important;
+  }
+  .hs-artist-profile-page .hs-artist-library-track-row {
+    grid-template-columns: 40px minmax(0, 1fr) 24px !important;
+    padding-left: 0 !important;
+  }
+  .hs-artist-profile-page .hs-artist-library-track-row > .hs-search-track__art {
+    grid-column: 1 !important;
+  }
+  .hs-artist-profile-page .hs-artist-library-track-row > .hs-search-track__copy {
+    grid-column: 2 !important;
+  }
+  .hs-artist-profile-page .hs-artist-library-track-row > .hs-search-track__play {
+    grid-column: 3 !important;
+  }
+}
