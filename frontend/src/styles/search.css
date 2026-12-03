@@ -10137,10 +10137,22 @@ button:disabled {
   color: rgba(185, 220, 233, 0.92);
   background: var(--hs-surface);
 }
-.hs-search-playlist-view__actions .hs-search-playlist-download-header.is-downloaded {
+.hs-search-playlist-view__actions .hs-search-playlist-download-header.is-downloaded,
+.hs-search-playlist-view__actions .hs-search-playlist-download-header.is-saved {
   border-color: #00bce8;
   color: #06131b;
   background: #00bce8;
+}
+.hs-search-playlist-view__actions .hs-search-playlist-download-header.is-saved svg {
+  stroke: #06131b;
+}
+.hs-library-page .hs-library-playlist-count-strike {
+  display: block;
+  width: 34px;
+  height: 2px;
+  align-self: center;
+  border-radius: 2px;
+  background: rgba(130, 170, 192, 0.55);
 }
 
 
