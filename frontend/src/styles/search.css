@@ -10427,3 +10427,64 @@ button:disabled {
     transform: translateX(2px) !important;
   }
 }
+
+
+/* Mobile playlist controls: nudge Search playlist squares left and keep
+   Library playlist rows on the single square-with-centered-play treatment. */
+@media (max-width: 720px) {
+  .hs-search-page .hs-search-playlist-result-row .hs-search-playlist-download-button {
+    transform: translateX(-13px) !important;
+  }
+
+  .hs-library-page .hs-library-playlist-row .hs-search-track__play {
+    display: flex !important;
+    width: auto !important;
+    height: auto !important;
+    min-width: 0 !important;
+    min-height: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    transform: none !important;
+  }
+
+  .hs-library-page .hs-library-playlist-row .hs-library-playlist-download-control {
+    display: inline-grid !important;
+    box-sizing: border-box !important;
+    flex: 0 0 30px !important;
+    width: 30px !important;
+    min-width: 30px !important;
+    max-width: 30px !important;
+    height: 30px !important;
+    min-height: 30px !important;
+    max-height: 30px !important;
+    padding: 0 !important;
+    position: relative !important;
+    place-items: center !important;
+    transform: translateX(7px) !important;
+  }
+
+  .hs-library-page .hs-library-playlist-row .hs-library-playlist-download-control > svg {
+    position: absolute !important;
+    width: 9px !important;
+    height: 9px !important;
+    right: 4px !important;
+    bottom: 3px !important;
+    z-index: 2 !important;
+  }
+
+  .hs-library-page .hs-library-playlist-row .hs-library-playlist-download-play {
+    position: absolute !important;
+    inset: 0 !important;
+    display: grid !important;
+    place-items: center !important;
+    pointer-events: none !important;
+    z-index: 1 !important;
+  }
+  .hs-library-page .hs-library-playlist-row .hs-library-playlist-download-play svg {
+    width: 13px !important;
+    height: 13px !important;
+  }
+}
