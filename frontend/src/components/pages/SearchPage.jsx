@@ -1473,6 +1473,12 @@ const [currentTrackIsPlaying, setCurrentTrackIsPlaying] = useState(
         else next.delete(playlistId);
         return next;
       });
+      setOptimisticSavedPlaylistIds((current) => {
+        const next = new Set(current);
+        if (saved) next.add(playlistId);
+        else next.delete(playlistId);
+        return next;
+      });
       setResults((current) => ({
         ...current,
         playlists: (current.playlists ?? []).map((item) => String(item?.id) === playlistId ? { ...item, is_saved: saved } : item),
