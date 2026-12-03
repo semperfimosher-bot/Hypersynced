@@ -283,6 +283,20 @@ test(
       false,
     );
 
+    let catalogArtworkWasIntercepted = false;
+    fetchListener({
+      request: new Request("https://example.test/api/catalog/tracks/123/artwork"),
+      respondWith() {
+        catalogArtworkWasIntercepted = true;
+      },
+      waitUntil() {},
+    });
+    assert.equal(
+      catalogArtworkWasIntercepted,
+      false,
+      "catalog artwork should use native browser image requests for signed object-storage redirects",
+    );
+
     let mediaResponsePromise =
       null;
 
