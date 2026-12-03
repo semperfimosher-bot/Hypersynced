@@ -25,6 +25,7 @@ MAX_ATTEMPTS = 8
 LEASE_SECONDS = 600
 JOB_TIMEOUT_SECONDS = 240
 POLL_SECONDS = 2.0
+MAX_POLL_SECONDS = 15.0
 Factory = async_sessionmaker[AsyncSession]
 
 
@@ -186,6 +187,7 @@ async def process_next_job(factory: Factory | None = None) -> bool:
 
 
 async def run_maintenance_worker() -> None:
+    idle_delay = POLL_SECONDS
     while True:
         try:
             processed = await process_next_job()
@@ -197,7 +199,13 @@ async def run_maintenance_worker() -> None:
                 type(exc).__name__,
             )
             processed = False
-        await asyncio.sleep(0 if processed else POLL_SECONDS)
+
+        if processed:
+            idle_delay = POLL_SECONDS
+            await asyncio.sleep(0)
+        else:
+            await asyncio.sleep(idle_delay)
+            idle_delay = min(idle_delay * 2, MAX_POLL_SECONDS)
 
 
 async def maintenance_status(session: AsyncSession) -> dict[str, int]:
