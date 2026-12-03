@@ -129,10 +129,19 @@ test("mobile rows share one desktop-matched row geometry across Search and Libra
 });
 
 
-test("Search mobile action squares have refined offsets, including opened-playlist tracks", () => {
+test("right-click and long-press never open the sort menu", () => {
+  const hook = fs.readFileSync(new URL("./hooks/useResultsSortMenu.js", import.meta.url), "utf8");
+  assert.match(hook, /const getTriggerProps = useCallback\(\(\) => \(\{\}\), \[\]\)/);
+  assert.doesNotMatch(hook, /onContextMenu|onPointerDown|LONG_PRESS_MS|setTimeout/);
+  assert.match(hook, /getSortButtonProps/);
+});
+
+test("mobile playlist download controls use separate Search and Library offsets", () => {
   const shared = fs.readFileSync(new URL("./styles/surfaceConsistency.css", import.meta.url), "utf8");
   const adjustment = shared.slice(shared.lastIndexOf("Search mobile action-square positioning refinements"));
-  assert.ok(adjustment.includes("translateX(-30px) !important"));
-  assert.ok(adjustment.includes(".hs-search-track-list .hs-search-track--playlist-download .hs-search-track__play"));
-  assert.ok(adjustment.includes("translateX(24px) !important"));
+  assert.match(adjustment, /\.hs-search-page \.hs-library-playlist-row \.hs-search-track__play[\s\S]*?translateX\(-34px\) !important/);
+  assert.match(adjustment, /\.hs-library-page \.hs-library-playlist-row \.hs-search-track__play[\s\S]*?translateX\(4px\) !important/);
+  assert.match(adjustment, /\.hs-search-track-list \.hs-search-track--playlist-download \.hs-search-track__play[\s\S]*?translateX\(-30px\) !important/);
+  assert.match(adjustment, /\.hs-search-track-list \.hs-search-track--playlist-download \.hs-search-track__download[\s\S]*?translateX\(-4px\) !important/);
+  assert.doesNotMatch(adjustment, /translateX\(24px\)/);
 });
