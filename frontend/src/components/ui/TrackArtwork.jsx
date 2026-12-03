@@ -116,23 +116,15 @@ function TrackArtwork({
     const useDirectFallback = () => {
       if (active) setDirectSrc(true);
     };
-    void import("../../searchArtworkCache.js").then(({ getSearchArtwork, refreshSearchArtwork }) => {
+    void import("../../searchArtworkCache.js").then(({ getSearchArtwork }) => {
       if (!active) return;
       return getSearchArtwork(artworkUrl).then((cached) => {
         if (!active) return;
         if (cached?.blob) {
           show(cached.blob);
-          if (cached.stale) {
-            void refreshSearchArtwork(artworkUrl).then((blob) => {
-              if (blob) show(blob);
-            });
-          }
           return;
         }
-        return refreshSearchArtwork(artworkUrl).then((blob) => {
-          if (blob) show(blob);
-          else useDirectFallback();
-        });
+        useDirectFallback();
       });
     }).catch(useDirectFallback);
     return () => {
