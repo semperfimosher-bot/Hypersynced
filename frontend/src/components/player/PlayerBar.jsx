@@ -68,6 +68,21 @@ export default function PlayerBar({
     }
   });
 
+  const volumeHideTimerRef = useRef(null);
+  const keepVolumeDialOpenForAdjustment = () => {
+    setVolumeOpen(true);
+    if (volumeHideTimerRef.current !== null) window.clearTimeout(volumeHideTimerRef.current);
+    volumeHideTimerRef.current = window.setTimeout(() => {
+      setVolumeOpen(false);
+      volumeHideTimerRef.current = null;
+    }, 1000);
+  };
+
+  useEffect(() => () => {
+    if (volumeHideTimerRef.current !== null) window.clearTimeout(volumeHideTimerRef.current);
+    volumeHideTimerRef.current = null;
+  }, []);
+
   useEffect(() => {
     player.setVolume(volume);
     try {
@@ -89,6 +104,7 @@ export default function PlayerBar({
 
       if (event.key === "ArrowUp" || event.key === "ArrowDown") {
         event.preventDefault();
+        keepVolumeDialOpenForAdjustment();
         setVolume((current) => Math.max(0, Math.min(1, Math.round((current + (event.key === "ArrowUp" ? 0.05 : -0.05)) * 100) / 100)));
         return;
       }
@@ -721,7 +737,7 @@ export default function PlayerBar({
                   <text x="7" y="111" className="desktop-player-volume-dial__label">MIN</text>
                   <text x="113" y="111" textAnchor="end" className="desktop-player-volume-dial__label">MAX</text>
                 </svg>
-                <input className="desktop-player-volume-dial__input" type="range" min="0" max="1" step="0.01" value={volume} onChange={(event) => setVolume(Number(event.target.value))} aria-label="Volume" aria-valuetext={Math.round(volume * 100) + " percent"} />
+                <input className="desktop-player-volume-dial__input" type="range" min="0" max="1" step="0.01" value={volume} onPointerDown={() => setVolumeOpen(true)} onPointerUp={keepVolumeDialOpenForAdjustment} onPointerCancel={keepVolumeDialOpenForAdjustment} onChange={(event) => { setVolume(Number(event.target.value)); keepVolumeDialOpenForAdjustment(); }} aria-label="Volume" aria-valuetext={Math.round(volume * 100) + " percent"} />
               </div>
               <span>{Math.round(volume * 100)}%</span>
             </div>
