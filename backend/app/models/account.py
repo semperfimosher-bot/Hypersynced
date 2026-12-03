@@ -469,7 +469,7 @@ class UserAppState(
         String(20),
         nullable=False,
         default="alphabetical",
-        server_default="alphabetical",
+        server_default="smart",
     )
 
     profile_username: Mapped[str | None] = mapped_column(
