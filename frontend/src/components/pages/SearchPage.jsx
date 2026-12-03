@@ -631,9 +631,9 @@ useEffect(() => {
 ]);
 
   const [sortModes, changeSortModes] = useState({
-    tracks: "smart", artists: "smart", albums: "smart",
-    collaborations: "smart", playlists: "smart", people: "smart",
-    openedPlaylist: "smart", generatedPlaylist: "smart",
+    tracks: "alphabetical", artists: "alphabetical", albums: "alphabetical",
+    collaborations: "alphabetical", playlists: "alphabetical", people: "alphabetical",
+    openedPlaylist: "alphabetical", generatedPlaylist: "alphabetical",
   });
 
   const [
@@ -948,7 +948,7 @@ const [currentTrackIsPlaying, setCurrentTrackIsPlaying] = useState(
     let cancelled = false;
 
     if (!currentUser) {
-      changeSortMode("smart");
+      changeSortMode("alphabetical");
 
       setPreferenceReady(
         true,
@@ -979,7 +979,7 @@ const [currentTrackIsPlaying, setCurrentTrackIsPlaying] = useState(
             ? "albums"
             : (
                 data?.sort_mode ||
-                "smart"
+                "alphabetical"
               ),
         );
 
@@ -996,7 +996,7 @@ const [currentTrackIsPlaying, setCurrentTrackIsPlaying] = useState(
           return;
         }
 
-        changeSortMode("smart");
+        changeSortMode("alphabetical");
 
         setPreferenceStatus(
           "error",
@@ -2224,6 +2224,21 @@ async function toggleOpenedPlaylistSaved() {
       await savePlaylist(playlistId);
     } else {
       await unsavePlaylist(playlistId);
+      try {
+        await removePlaylistFromOffline(playlistId, offlineOwnerKey);
+        setPlaylistDownload({
+          status: "idle",
+          progress: 0,
+          trackProgress: {},
+        });
+        window.dispatchEvent(new CustomEvent("hypersync:offline-downloads-changed"));
+      } catch (cleanupError) {
+        setPlaylistError(
+          cleanupError instanceof Error
+            ? "Playlist removed from Library, but its offline files could not all be cleared. Please retry removing the download."
+            : "Playlist removed from Library, but offline cleanup needs to be retried.",
+        );
+      }
     }
 
     settleSavedPlaylistMembership(ownerKey, playlistId);
@@ -4711,7 +4726,7 @@ displayResults.tracks.length > 0 ? (
           resultsSortMenu.menu
         }
         mode={
-          sortModes[resultsSortMenu.menu?.targetKey ?? "tracks"] ?? "smart"
+          sortModes[resultsSortMenu.menu?.targetKey ?? "tracks"] ?? "alphabetical"
         }
         onClose={
           resultsSortMenu.closeMenu

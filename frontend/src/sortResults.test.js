@@ -35,6 +35,17 @@ const tracks = [
 
 
 test(
+  "default sort is alphabetical",
+  () => {
+    assert.deepEqual(
+      sortResultItems(tracks).map((track) => track.title),
+      ["Alpha", "Bravo", "Zulu"],
+    );
+  },
+);
+
+
+test(
   "smart sort orders played tracks newest first and unplayed tracks last",
   () => {
     assert.deepEqual(

@@ -8350,17 +8350,18 @@ button:disabled {
   min-width: 30px;
   padding: 0;
   place-items: center;
-  border: 1px solid rgba(130, 170, 192, 0.35);
+  border: 1px solid #00bce8;
   border-radius: 7px;
-  color: rgba(155, 184, 199, 0.72);
-  background: rgba(9, 19, 28, 0.78);
+  color: #00bce8;
+  background: transparent;
   cursor: pointer;
   transition: background-color 100ms ease, border-color 100ms ease, color 100ms ease, transform 100ms ease;
 }
 
 .hs-search-library-toggle:hover:not(:disabled) {
-  border-color: rgba(0, 190, 238, 0.7);
-  color: rgba(0, 205, 245, 0.9);
+  border-color: #35d5f7;
+  color: #35d5f7;
+  background: rgba(0, 188, 232, 0.08);
 }
 .hs-search-library-toggle:active:not(:disabled) {
   transform: scale(0.94);

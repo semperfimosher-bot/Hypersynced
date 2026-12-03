@@ -327,11 +327,11 @@ function LibraryPage({
   const offlineMode = !online;
 
   const [sortModes, setSortModes] = useState({
-    downloadedTracks: "smart",
-    playlists: "smart",
-    collections: "smart",
-    entityTracks: "smart",
-    selectedPlaylistTracks: "smart",
+    downloadedTracks: "alphabetical",
+    playlists: "alphabetical",
+    collections: "alphabetical",
+    entityTracks: "alphabetical",
+    selectedPlaylistTracks: "alphabetical",
   });
   const setSortMode = (nextMode, targetKey = "downloadedTracks") => {
     setSortModes((current) => ({ ...current, [targetKey]: nextMode }));
@@ -2774,6 +2774,19 @@ useEffect(() => {
         await savePlaylist(playlistId);
       } else {
         await unsavePlaylist(playlistId);
+        try {
+          await removePlaylistFromOffline(playlistId, offlineOwnerKey);
+          setDownloadedPlaylists(await getDownloadedPlaylists(offlineOwnerKey));
+          globalThis.window?.dispatchEvent?.(
+            new CustomEvent("hypersync:offline-downloads-changed"),
+          );
+        } catch (cleanupError) {
+          setError(
+            cleanupError instanceof Error
+              ? "Playlist removed from Library, but its offline files could not all be cleared. Please retry removing the download."
+              : "Playlist removed from Library, but offline cleanup needs to be retried.",
+          );
+        }
       }
 
       settleSavedPlaylistMembership(libraryCacheKey, playlistId);
@@ -4496,7 +4509,7 @@ useEffect(() => {
           resultsSortMenu.menu
         }
         mode={
-          sortModes[resultsSortMenu.menu?.targetKey ?? "downloadedTracks"] ?? "smart"
+          sortModes[resultsSortMenu.menu?.targetKey ?? "downloadedTracks"] ?? "alphabetical"
         }
         onClose={
           resultsSortMenu.closeMenu
@@ -5729,7 +5742,7 @@ useEffect(() => {
           resultsSortMenu.menu
         }
         mode={
-          sortModes[resultsSortMenu.menu?.targetKey ?? "downloadedTracks"] ?? "smart"
+          sortModes[resultsSortMenu.menu?.targetKey ?? "downloadedTracks"] ?? "alphabetical"
         }
         onClose={
           resultsSortMenu.closeMenu

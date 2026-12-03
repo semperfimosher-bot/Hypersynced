@@ -1,7 +1,7 @@
 export const RESULTS_SORT_OPTIONS = [
+  { value: "alphabetical", label: "Alphabetical" },
   { value: "smart", label: "Smart" },
   { value: "albums", label: "Albums" },
-  { value: "alphabetical", label: "Alphabetical" },
   { value: "artists", label: "Artists" },
   { value: "recentlyAdded", label: "Recently Added" },
 ];
@@ -52,7 +52,7 @@ function compareText(
 
 export function sortResultItems(
   items,
-  mode = "smart",
+  mode = "alphabetical",
 ) {
   const source =
     Array.isArray(items)

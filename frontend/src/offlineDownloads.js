@@ -2056,6 +2056,12 @@ export async function removePlaylistFromOffline(
     return false;
   }
 
+  const pinRef =
+    getPlaylistDownloadPinRef(
+      normalizedOwnerKey,
+      normalizedPlaylistId,
+    );
+
   const jobs =
     await getDownloadJobs();
 
@@ -2074,21 +2080,24 @@ export async function removePlaylistFromOffline(
           normalizedPlaylistId,
     ) ?? null;
 
-  if (!targetJob) {
-    return false;
-  }
+  // Job metadata can be lost independently of media records. Sweep the
+  // playlist pin reference as well as recorded track keys to remove orphans.
+  const pinnedRecords =
+    await getPinnedMediaRecords();
 
-  const pinRef =
-    getPlaylistDownloadPinRef(
-      normalizedOwnerKey,
-      normalizedPlaylistId,
-    );
+  const recordsByKey =
+    new Map();
+
+  for (const record of pinnedRecords) {
+    if (getMediaPinReferences(record).includes(pinRef)) {
+      const key = record.key ?? `${record.trackId}:${record.mediaVersion}`;
+      recordsByKey.set(String(key), record);
+    }
+  }
 
   for (
     const key
-    of Array.isArray(
-      targetJob.trackKeys,
-    )
+    of Array.isArray(targetJob?.trackKeys)
       ? targetJob.trackKeys
       : []
   ) {
@@ -2098,10 +2107,13 @@ export async function removePlaylistFromOffline(
         pinRef,
       );
 
-    if (!record) {
-      continue;
+    if (record) {
+      const recordKey = record.key ?? key;
+      recordsByKey.set(String(recordKey), record);
     }
+  }
 
+  for (const record of recordsByKey.values()) {
     await removeDownloadedMedia(
       record.trackId,
       record.mediaVersion,
@@ -2109,11 +2121,11 @@ export async function removePlaylistFromOffline(
     );
   }
 
-  await deleteDownloadJob(
-    targetJob.id,
-  );
+  if (targetJob?.id) {
+    await deleteDownloadJob(targetJob.id);
+  }
 
-  return true;
+  return Boolean(targetJob || recordsByKey.size);
 }
 
 
