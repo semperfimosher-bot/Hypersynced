@@ -1105,14 +1105,11 @@ export function registerMediaFetchHandler(
           event.request,
         );
 
-      const catalogArtwork =
-        isCatalogArtworkRequest(event.request);
       const sameOriginImage = isCacheableSameOriginImage(event.request);
 
       if (
         !identity &&
         !artworkIdentity &&
-        !catalogArtwork &&
         !sameOriginImage
       ) {
         return;
@@ -1164,13 +1161,7 @@ export function registerMediaFetchHandler(
                 DEFAULT_API_BASE_URL,
                 scheduleTask,
               )
-            : catalogArtwork
-              ? handleCatalogArtworkRequest(
-                  event.request,
-                  networkFallback,
-                  scheduleTask,
-                )
-              : handleSameOriginImageRequest(
+            : handleSameOriginImageRequest(
                   event.request,
                   networkFallback,
                   scheduleTask,
