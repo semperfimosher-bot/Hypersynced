@@ -10590,3 +10590,11 @@ button:disabled {
 .hs-artist-profile-page .hs-search-track__art > i {
   display: none !important;
 }
+
+
+/* Remove the Library playlist-list download square as well, leaving no
+   standalone download-arrow/square controls in the Library interface. */
+.hs-library-page .hs-library-playlist-row .hs-library-playlist-download-control,
+.hs-library-page .hs-library-playlist-row .hs-library-playlist-download-play {
+  display: none !important;
+}
