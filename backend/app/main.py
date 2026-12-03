@@ -33,10 +33,10 @@ from .security.tokens import (
 from .services.admin_notifications import (
     record_admin_activity,
 )
-from .services.b2 import ensure_b2_bucket_cors
 from .services.artists import (
     backfill_missing_artist_profiles,
 )
+from .services.b2 import ensure_b2_bucket_cors
 from .services.maintenance_jobs import run_maintenance_worker
 from .services.media_identity import (
     backfill_missing_media_identities,
