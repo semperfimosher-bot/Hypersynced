@@ -729,9 +729,6 @@ export default function PlayerBar({
                       <stop offset="0%" stopColor="#ffffff" /><stop offset="34%" stopColor="#dce1e3" />
                       <stop offset="68%" stopColor="#9ca5aa" /><stop offset="88%" stopColor="#59636a" /><stop offset="100%" stopColor="#20282d" />
                     </radialGradient>
-                    <linearGradient id="hs-volume-needle" x1="0" y1="0" x2="1" y2="0">
-                      <stop offset="0%" stopColor="#087d9b" /><stop offset="55%" stopColor="#20e0ff" /><stop offset="100%" stopColor="#0085aa" />
-                    </linearGradient>
                   </defs>
                   <circle cx="60" cy="60" r="57" fill="#171e22" stroke="#89949a" strokeWidth="2" />
                   <circle cx="60" cy="60" r="51" fill="url(#hs-volume-metal)" stroke="#d0d7da" strokeWidth="1.5" />
