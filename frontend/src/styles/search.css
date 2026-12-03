@@ -10394,3 +10394,14 @@ button:disabled {
     transform: translateX(-10px) !important;
   }
 }
+
+
+/* Desktop Library in-playlist rows: nudge the play triangle left slightly. */
+@media (min-width: 721px) {
+  .hs-library-page .hs-search-track--playlist-download .hs-search-track__play {
+    transform: translateX(-4px) !important;
+  }
+  .hs-library-page .hs-search-track--playlist-download:not(:has(.hs-search-track__download.is-downloaded)) .hs-search-track__play {
+    transform: translateX(8px) !important;
+  }
+}
