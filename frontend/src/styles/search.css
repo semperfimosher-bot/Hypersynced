@@ -10367,3 +10367,30 @@ button:disabled {
   display: inline-grid !important;
   transform: translateX(7px) !important;
 }
+
+
+/* In-playlist row controls: shift desktop download/play controls slightly left. */
+@media (min-width: 721px) {
+  .hs-search-page .hs-search-track--playlist-download .hs-search-track__download,
+  .hs-library-page .hs-search-track--playlist-download .hs-search-track__download {
+    transform: translateX(0px) !important;
+  }
+  .hs-search-page .hs-search-track--playlist-download .hs-search-track__play,
+  .hs-library-page .hs-search-track--playlist-download .hs-search-track__play {
+    transform: translateX(0px) !important;
+  }
+  .hs-search-page .hs-search-track--playlist-download:not(:has(.hs-search-track__download.is-downloaded)) .hs-search-track__play,
+  .hs-library-page .hs-search-track--playlist-download:not(:has(.hs-search-track__download.is-downloaded)) .hs-search-track__play {
+    transform: translateX(12px) !important;
+  }
+}
+
+/* On mobile Search, move playlist track download square farther left. */
+@media (max-width: 720px) {
+  .hs-search-page .hs-search-track--playlist-download .hs-search-track__download {
+    transform: translateX(-8px) !important;
+  }
+  .hs-search-page .hs-search-playlist-result-row .hs-search-playlist-download-button {
+    transform: translateX(-10px) !important;
+  }
+}
