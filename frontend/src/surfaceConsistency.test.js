@@ -136,12 +136,9 @@ test("right-click and long-press never open the sort menu", () => {
   assert.match(hook, /getSortButtonProps/);
 });
 
-test("mobile playlist download controls use separate Search and Library offsets", () => {
+test("mobile playlist download squares use stronger Search and Library offsets", () => {
   const shared = fs.readFileSync(new URL("./styles/surfaceConsistency.css", import.meta.url), "utf8");
   const adjustment = shared.slice(shared.lastIndexOf("Search mobile action-square positioning refinements"));
-  assert.match(adjustment, /\.hs-search-page \.hs-library-playlist-row \.hs-search-track__play[\s\S]*?translateX\(-34px\) !important/);
-  assert.match(adjustment, /\.hs-library-page \.hs-library-playlist-row \.hs-search-track__play[\s\S]*?translateX\(4px\) !important/);
-  assert.match(adjustment, /\.hs-search-track-list \.hs-search-track--playlist-download \.hs-search-track__play[\s\S]*?translateX\(-30px\) !important/);
-  assert.match(adjustment, /\.hs-search-track-list \.hs-search-track--playlist-download \.hs-search-track__download[\s\S]*?translateX\(-4px\) !important/);
-  assert.doesNotMatch(adjustment, /translateX\(24px\)/);
+  assert.match(adjustment, /\.hs-search-playlist-download-button[\s\S]*?translateX\(-50px\) !important/);
+  assert.match(adjustment, /\.hs-library-playlist-download-control[\s\S]*?translateX\(28px\) !important/);
 });
