@@ -135,7 +135,7 @@ def normalize_sort_mode(
     if value in SEARCH_SORT_MODES:
         return value
 
-    return "smart"
+    return "alphabetical"
 
 
 def parse_search_query(

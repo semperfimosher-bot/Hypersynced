@@ -477,7 +477,7 @@ async def _saved_sort_mode(
     user: User | None,
 ) -> SearchSortMode:
     if user is None:
-        return "smart"
+        return "alphabetical"
 
     state = await session.get(
         UserAppState,
@@ -485,7 +485,7 @@ async def _saved_sort_mode(
     )
 
     if state is None:
-        return "smart"
+        return "alphabetical"
 
     return normalize_sort_mode(
         state.search_sort_mode,

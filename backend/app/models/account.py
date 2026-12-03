@@ -468,8 +468,8 @@ class UserAppState(
     search_sort_mode: Mapped[str] = mapped_column(
         String(20),
         nullable=False,
-        default="smart",
-        server_default="smart",
+        default="alphabetical",
+        server_default="alphabetical",
     )
 
     profile_username: Mapped[str | None] = mapped_column(

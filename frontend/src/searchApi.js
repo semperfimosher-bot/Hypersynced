@@ -329,6 +329,10 @@ function waitForSharedSearch(
 
 export const SEARCH_SORT_OPTIONS = [
   {
+    value: "alphabetical",
+    label: "Alphabetical Order",
+  },
+  {
     value: "smart",
     label: "Smart Sort",
   },
@@ -339,10 +343,6 @@ export const SEARCH_SORT_OPTIONS = [
   {
     value: "albums",
     label: "Albums",
-  },
-  {
-    value: "alphabetical",
-    label: "Alphabetical Order",
   },
 ];
 
