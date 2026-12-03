@@ -3479,12 +3479,7 @@ async function downloadOpenedPlaylist() {
                     />
                   )}
 
-                  <i aria-hidden="true">
-                    <Icon
-                      name="play"
-                      size={15}
-                    />
-                  </i>
+
 
                 </span>
 
@@ -3600,26 +3595,7 @@ async function downloadOpenedPlaylist() {
 
 
                 <span className="hs-search-track__play">
-                  {trackDownloading ? (
-                    <span
-                      className="hs-search-track__download is-downloading"
-                      style={{ "--download-progress": `${trackDownloadProgress}%` }}
-                      title={`Downloading ${trackDownloadProgress}%`}
-                      aria-label={`Downloading ${track.title}: ${trackDownloadProgress}%`}
-                    >
-                      {trackDownloadProgress > 0 ? (
-                        <span className="hs-search-track__download-progress">
-                          {trackDownloadProgress}
-                        </span>
-                      ) : (
-                        <Icon name="download" size={15} />
-                      )}
-                    </span>
-                  ) : isCurrentTrack && currentTrackIsPlaying ? (
-                    <PlayingIndicator />
-                  ) : (
-                    <Icon name="play" size={16} />
-                  )}
+                  {isCurrentTrack && currentTrackIsPlaying ? <PlayingIndicator /> : null}
                 </span>
 
               </div>
@@ -3901,12 +3877,7 @@ async function downloadOpenedPlaylist() {
                               />
                             )}
 
-                            <i aria-hidden="true">
-                              <Icon
-                                name="play"
-                                size={15}
-                              />
-                            </i>
+
                           </span>
 
                           <span className="hs-search-track__copy">
@@ -3942,15 +3913,7 @@ async function downloadOpenedPlaylist() {
                           </span>
 
                           <span className="hs-search-track__play">
-                  {isCurrentTrack && currentTrackIsPlaying ? <PlayingIndicator /> : null}
-                            <Icon
-                              name={
-                                isCurrentTrack && currentTrackIsPlaying
-                                  ? "pause"
-                                  : "play"
-                              }
-                              size={16}
-                            />
+                            {isCurrentTrack && currentTrackIsPlaying ? <PlayingIndicator /> : null}
                           </span>
 
                         </div>
@@ -4472,12 +4435,7 @@ displayResults.tracks.length > 0 ? (
                             />
                           )}
 
-                          <i aria-hidden="true">
-                            <Icon
-                              name="play"
-                              size={15}
-                            />
-                          </i>
+
 
                         </span>
 
@@ -4518,11 +4476,7 @@ displayResults.tracks.length > 0 ? (
 
 
                         <span className="hs-search-track__play">
-                  {isCurrentTrack && currentTrackIsPlaying ? <PlayingIndicator /> : null}
-                          <Icon
-                            name="play"
-                            size={16}
-                          />
+                          {isCurrentTrack && currentTrackIsPlaying ? <PlayingIndicator /> : null}
                         </span>
 
                       </div>
