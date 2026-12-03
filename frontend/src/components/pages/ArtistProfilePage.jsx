@@ -944,12 +944,7 @@ export default function ArtistProfilePage({
                         />
                       )}
 
-                      <i aria-hidden="true">
-                        <Icon
-                          name="play"
-                          size={15}
-                        />
-                      </i>
+
                     </span>
 
                     <span className="hs-search-track__copy">
@@ -995,15 +990,7 @@ export default function ArtistProfilePage({
                     </span>
 
                     <span className="hs-search-track__play">
-                      <Icon
-                        name={
-                          isCurrentTrack
-                          && !playbackState?.paused
-                            ? "pause"
-                            : "play"
-                        }
-                        size={16}
-                      />
+                      {isCurrentTrack && !playbackState?.paused ? <PlayingIndicator /> : null}
                     </span>
                   </div>
                 );
