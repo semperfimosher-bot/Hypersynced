@@ -23,5 +23,7 @@ test("artist detail views use live follower and listener endpoints", () => {
   assert.match(api, /\/artists\/.*\/listeners/);
   assert.match(page, /getArtistFollowers/);
   assert.match(page, /getArtistListeners/);
-  assert.match(page, /private_count/);
+  assert.match(page, /statsData\.visible_count/);
+  assert.match(page, /Only public profile data is shown here/);
+  assert.doesNotMatch(page, /additional accounts not publicly listed/i);
 });
