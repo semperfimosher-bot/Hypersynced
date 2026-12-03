@@ -1,21 +1,44 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-test("playlist artwork warming extracts covers and respects a request cap", async (t) => {
+function installFakeDocument() {
+  const links = [];
+  const originalDocument = globalThis.document;
+  const originalLocalStorage = globalThis.localStorage;
+  globalThis.document = {
+    baseURI: "https://app.example/",
+    head: { appendChild: (link) => links.push(link) },
+    createElement: () => ({}),
+  };
+  globalThis.localStorage = {
+    getItem: () => null,
+    setItem: () => {},
+  };
+  return {
+    links,
+    restore() {
+      if (originalDocument === undefined) delete globalThis.document;
+      else globalThis.document = originalDocument;
+      if (originalLocalStorage === undefined) delete globalThis.localStorage;
+      else globalThis.localStorage = originalLocalStorage;
+    },
+  };
+}
+
+test("artwork warming primes connections without downloading image bytes", async (t) => {
+  const fake = installFakeDocument();
+  t.after(fake.restore);
   const originalImage = globalThis.Image;
-  const images = [];
+  let imageRequests = 0;
   globalThis.Image = class FakeImage {
-    set src(value) {
-      this.url = value;
-      images.push(this);
-    }
+    set src(_value) { imageRequests += 1; }
   };
   t.after(() => {
     if (originalImage === undefined) delete globalThis.Image;
     else globalThis.Image = originalImage;
   });
 
-  const { warmPlaylistArtwork } = await import("./artworkWarmCache.js");
+  const { warmPlaylistArtwork } = await import(`./artworkWarmCache.js?prime-test=${Date.now()}`);
   const warmed = warmPlaylistArtwork([
     {
       tracks: [
@@ -27,52 +50,47 @@ test("playlist artwork warming extracts covers and respects a request cap", asyn
     {
       artwork_urls: [
         "https://cdn.example/track-2.jpg",
-        "https://cdn.example/track-4.jpg",
+        "https://images.example/track-4.jpg",
       ],
     },
-    {
-      artwork_url: "https://cdn.example/track-5.jpg",
-    },
-  ], 3);
+  ], 4);
 
-  assert.equal(warmed, 3);
-  assert.ok(images.every((image) => image.fetchPriority === "high"));
-  assert.deepEqual(
-    images.map((image) => image.url),
-    [
-      "https://cdn.example/track-1.jpg",
-      "https://cdn.example/track-2.jpg",
-      "https://cdn.example/track-3.jpg",
-    ],
-  );
+  assert.equal(warmed, 4);
+  assert.equal(imageRequests, 0, "warming must not request image bytes");
+  assert.deepEqual(fake.links.map((link) => link.rel), [
+    "dns-prefetch",
+    "preconnect",
+    "dns-prefetch",
+    "preconnect",
+  ]);
+  assert.deepEqual(fake.links.filter((link) => link.rel === "preconnect").map((link) => link.href), [
+    "https://cdn.example",
+    "https://images.example",
+  ]);
 });
 
-test("playlist artwork warming is a no-op outside browsers", async () => {
-  const originalImage = globalThis.Image;
-  delete globalThis.Image;
-  const { warmPlaylistArtwork } = await import("./artworkWarmCache.js");
-  assert.equal(warmPlaylistArtwork([{ artwork_url: "https://cdn.example/cover.jpg" }]), 0);
-  if (originalImage !== undefined) globalThis.Image = originalImage;
+test("artwork warming is a no-op when browser connection hints are unavailable", async () => {
+  const originalDocument = globalThis.document;
+  delete globalThis.document;
+  try {
+    const { warmPlaylistArtwork } = await import(`./artworkWarmCache.js?no-document=${Date.now()}`);
+    assert.equal(warmPlaylistArtwork([{ artwork_url: "https://cdn.example/cover.jpg" }]), 0);
+  } finally {
+    if (originalDocument !== undefined) globalThis.document = originalDocument;
+  }
 });
 
-test("failed artwork warm can be retried after the failure", async (t) => {
-  const originalImage = globalThis.Image;
-  const images = [];
-  globalThis.Image = class FakeImage {
-    set src(value) {
-      this.url = value;
-      images.push(this);
-    }
-  };
-  t.after(() => {
-    if (originalImage === undefined) delete globalThis.Image;
-    else globalThis.Image = originalImage;
-  });
-
-  const { warmTrackArtwork } = await import("./artworkWarmCache.js");
-  const track = { artwork_url: "https://cdn.example/retry-after-error.jpg" };
-  assert.equal(warmTrackArtwork([track]), 1);
-  images[0].onerror();
-  assert.equal(warmTrackArtwork([track]), 1);
-  assert.equal(images.length, 2);
+test("artwork warming deduplicates origins and caps connection hints", async (t) => {
+  const fake = installFakeDocument();
+  t.after(fake.restore);
+  const { warmArtworkUrls } = await import(`./artworkWarmCache.js?origin-cap=${Date.now()}`);
+  warmArtworkUrls([
+    "https://one.example/a.jpg",
+    "https://one.example/b.jpg",
+    "https://two.example/a.jpg",
+    "https://three.example/a.jpg",
+    "https://four.example/a.jpg",
+    "https://five.example/a.jpg",
+  ], 8);
+  assert.equal(fake.links.filter((link) => link.rel === "preconnect").length, 4);
 });
