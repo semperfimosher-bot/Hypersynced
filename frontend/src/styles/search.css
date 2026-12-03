@@ -10271,11 +10271,7 @@ button:disabled {
     grid-column: 6 !important;
     transform: translateX(3px) !important;
   }
-  /* Remove the obsolete download square from the Library playlist listing rows;
-     keep the separate download control in the opened playlist's track rows. */
-  .hs-library-page .hs-library-playlist-row .hs-library-playlist-download-control {
-    display: none !important;
-  }
+  /* Keep the Library playlist-list download square visible on mobile. */
 }
 
 
@@ -10307,4 +10303,40 @@ button:disabled {
 }
 .hs-search-page .hs-search-track--playlist-download:has(.hs-search-track__download.is-downloading:not(.hs-search-playlist-spacer)) .hs-search-track__play {
   visibility: hidden !important;
+}
+
+
+/* Latest playlist-list control positions and dual-purpose Library square. */
+.hs-search-page .hs-search-playlist-result-row .hs-search-playlist-download-button {
+  transform: translateX(-2px) !important;
+}
+.hs-library-page .hs-library-playlist-row .hs-library-playlist-download-control {
+  transform: translateX(3px) !important;
+  position: relative !important;
+}
+.hs-library-page .hs-library-playlist-row .hs-library-playlist-download-control > svg,
+.hs-library-page .hs-library-playlist-row .hs-library-playlist-download-control > .hs-search-track__download-progress {
+  position: absolute !important;
+  right: 4px !important;
+  bottom: 3px !important;
+  z-index: 2;
+}
+.hs-library-page .hs-library-playlist-row .hs-library-playlist-download-control > svg {
+  width: 9px !important;
+  height: 9px !important;
+}
+.hs-library-page .hs-library-playlist-row .hs-library-playlist-download-play {
+  position: absolute !important;
+  inset: 0 !important;
+  display: grid !important;
+  place-items: center !important;
+  pointer-events: none !important;
+  color: currentColor !important;
+  z-index: 1;
+}
+.hs-library-page .hs-library-playlist-row .hs-library-playlist-download-control.is-downloaded .hs-library-playlist-download-play {
+  color: #06131b !important;
+}
+.hs-library-page .hs-library-playlist-row .hs-library-playlist-download-control.is-downloading .hs-library-playlist-download-play {
+  color: #e8faff !important;
 }
