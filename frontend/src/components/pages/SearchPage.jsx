@@ -728,6 +728,28 @@ const [currentTrackIsPlaying, setCurrentTrackIsPlaying] = useState(
   const [downloadedTrackIds, setDownloadedTrackIds] = useState(() => new Set());
   const [downloadedPlaylistIds, setDownloadedPlaylistIds] = useState(() => new Set());
   const [optimisticSavedPlaylistIds, setOptimisticSavedPlaylistIds] = useState(() => new Set());
+  const [librarySavedPlaylistIds, setLibrarySavedPlaylistIds] = useState(() => new Set());
+
+  useEffect(() => {
+    let cancelled = false;
+    const ownerKey = currentUser?.id ?? currentUser?.username ?? null;
+    setLibrarySavedPlaylistIds(new Set());
+    if (!ownerKey) return undefined;
+    getCachedLibraryAsync(ownerKey).then((library) => {
+      if (cancelled || !library) return;
+      const ids = [
+        ...(Array.isArray(library.saved) ? library.saved : []),
+        ...(Array.isArray(library.owned) ? library.owned : []),
+      ].map((playlist) => String(playlist?.id ?? "")).filter(Boolean);
+      const next = new Set(ids);
+      for (const [id, saved] of Object.entries(library.pendingSavedPlaylistChanges ?? {})) {
+        if (saved) next.add(String(id));
+        else next.delete(String(id));
+      }
+      if (!cancelled) setLibrarySavedPlaylistIds(next);
+    }).catch(() => {});
+    return () => { cancelled = true; };
+  }, [currentUser?.id, currentUser?.username]);
 
   useEffect(() => {
     let cancelled = false;
@@ -1445,6 +1467,12 @@ const [currentTrackIsPlaying, setCurrentTrackIsPlaying] = useState(
       if (!["optimistic", "confirmed", "rollback"].includes(detail.phase)) return;
       const playlistId = String(playlist.id);
       const saved = Boolean(detail.saved);
+      setLibrarySavedPlaylistIds((current) => {
+        const next = new Set(current);
+        if (saved) next.add(playlistId);
+        else next.delete(playlistId);
+        return next;
+      });
       setResults((current) => ({
         ...current,
         playlists: (current.playlists ?? []).map((item) => String(item?.id) === playlistId ? { ...item, is_saved: saved } : item),
@@ -4201,7 +4229,7 @@ async function downloadOpenedPlaylist() {
                           </strong>
 
                           <small>
-                            {playlist.is_saved || optimisticSavedPlaylistIds.has(String(playlist.id)) ? <em className="hs-search-playlist-library-label">In Library</em> : "HyperSynced"}
+                            {playlist.is_saved || optimisticSavedPlaylistIds.has(String(playlist.id)) || librarySavedPlaylistIds.has(String(playlist.id)) ? <em className="hs-search-playlist-library-label">In Library</em> : "HyperSynced"}
                           </small>
 
                         </span>
