@@ -5870,16 +5870,15 @@ button.is-active span {
 
   display: flex;
 
-  align-items: flex-start;
+  align-items: center;
   justify-content: center;
 
+  box-sizing: border-box;
   padding:
-    calc(
-      env(safe-area-inset-top) +
-      200px
-    )
-    8px
-    8px;
+    max(12px, env(safe-area-inset-top))
+    max(12px, env(safe-area-inset-right))
+    max(12px, env(safe-area-inset-bottom))
+    max(12px, env(safe-area-inset-left));
 }
 
 .track-action-menu {
@@ -5889,11 +5888,7 @@ button.is-active span {
 
   width: 250px;
 
-  max-height:
-    min(
-      70vh,
-      470px
-    );
+  max-height: min(70vh, 470px, calc(100dvh - 24px));
 
   overflow-y: auto;
 
