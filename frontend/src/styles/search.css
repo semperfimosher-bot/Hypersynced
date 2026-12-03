@@ -10499,3 +10499,30 @@ button:disabled {
 .hs-library-page .hs-library-playlist-row .hs-library-playlist-download-control:not(.is-downloaded) > svg {
   display: none !important;
 }
+
+
+/* Library playlist-list square now uses a download arrow in place of play;
+   nudge the mobile square a little farther right. */
+.hs-library-page .hs-library-playlist-row .hs-library-playlist-download-play {
+  display: none !important;
+}
+.hs-library-page .hs-library-playlist-row .hs-library-playlist-download-control > svg {
+  display: block !important;
+  position: static !important;
+  width: 14px !important;
+  height: 14px !important;
+  right: auto !important;
+  bottom: auto !important;
+}
+.hs-library-page .hs-library-playlist-row .hs-library-playlist-download-control.is-downloaded > svg {
+  width: 9px !important;
+  height: 9px !important;
+  position: absolute !important;
+  right: 4px !important;
+  bottom: 3px !important;
+}
+@media (max-width: 720px) {
+  .hs-library-page .hs-library-playlist-row .hs-library-playlist-download-control {
+    transform: translateX(11px) !important;
+  }
+}
