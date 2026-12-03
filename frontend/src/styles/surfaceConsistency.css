@@ -1329,9 +1329,28 @@
     transform: translateX(-30px) !important;
   }
 
-  /* Tracks within an opened playlist: move the play square right by 1/2 inch. */
+  /* Search playlist-row download controls sit slightly farther left. */
+  .hs-search-page .hs-library-playlist-row .hs-search-track__play {
+    transform: translateX(-34px) !important;
+  }
+
+  /* Library playlist-row download controls sit slightly farther right. */
+  .hs-library-page .hs-library-playlist-row .hs-search-track__play {
+    transform: translateX(4px) !important;
+  }
+
+  /* Keep the opened-playlist play triangle in its own square. The download
+     progress ring occupies the adjacent column and must never cover it. */
   .hs-search-page .hs-search-track-list .hs-search-track--playlist-download .hs-search-track__play {
-    transform: translateX(24px) !important;
+    transform: translateX(-30px) !important;
+    position: relative !important;
+    z-index: 1 !important;
+  }
+
+  .hs-search-page .hs-search-track-list .hs-search-track--playlist-download .hs-search-track__download {
+    transform: translateX(-4px) !important;
+    position: relative !important;
+    z-index: 2 !important;
   }
 }
 
