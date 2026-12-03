@@ -1,3 +1,4 @@
+import { createPortal } from "react-dom";
 import {
   useEffect,
 } from "react";
@@ -53,23 +54,11 @@ export default function ResultsSortMenu({
     return null;
   }
 
-  const desktopStyle =
-    menu.mode === "desktop"
-      ? {
-          position: "fixed",
-          left: Math.min(
-            Math.max(menu.x ?? 12, 12),
-            Math.max(window.innerWidth - 272, 12),
-          ),
-          top: Math.min(
-            Math.max(menu.y ?? 12, 12),
-            Math.max(window.innerHeight - 340, 12),
-          ),
-          width: "min(260px, calc(100vw - 24px))",
-          maxHeight: "min(70vh, 420px)",
-          margin: 0,
-        }
-      : undefined;
+  const desktopStyle = {
+    width: "min(260px, calc(100vw - 24px))",
+    maxHeight: "min(70vh, 420px)",
+    margin: 0,
+  };
 
   const activeOption =
     RESULTS_SORT_OPTIONS.find(
@@ -80,7 +69,7 @@ export default function ResultsSortMenu({
     RESULTS_SORT_OPTIONS[0];
 
 
-  return (
+  return createPortal(
     <div
       className={[
         "track-action-layer",
@@ -200,5 +189,7 @@ export default function ResultsSortMenu({
         )}
       </div>
     </div>
+    ,
+    document.body,
   );
 }
