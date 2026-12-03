@@ -1,3 +1,4 @@
+import { createPortal } from "react-dom";
 import {
   useEffect,
   useState,
@@ -586,7 +587,7 @@ export default function TrackActionMenu({
 
 
 
-  return (
+  return createPortal(
     <div
       className={[
         "track-action-layer",
@@ -1092,5 +1093,7 @@ export default function TrackActionMenu({
       </div>
 
     </div>
+    ,
+    document.body,
   );
 }
