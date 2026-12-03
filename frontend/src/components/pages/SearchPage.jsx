@@ -2658,10 +2658,7 @@ async function downloadOpenedPlaylist() {
                 <small>{artist.track_count} matching tracks</small>
               </span>
 
-              <Icon
-                name="chevron"
-                size={16}
-              />
+
 
             </button>
           ),
@@ -2701,7 +2698,7 @@ async function downloadOpenedPlaylist() {
               <strong>{track.title}</strong>
               <small><ArtistCreditLinks credit={trackArtistCredits(track)} onOpenArtist={setOpenedArtistName} /></small>
             </span>
-            <Icon name="chevron" size={16} />
+
           </button>
         );
       })}
