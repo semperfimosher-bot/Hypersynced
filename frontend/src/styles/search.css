@@ -9999,21 +9999,26 @@ button:disabled {
 /* Keep the filled cyan square exclusive to the playlist-header download action. */
 .hs-search-playlist-download-action {
   box-sizing: border-box;
-  display: grid;
-  width: 46px;
-  min-width: 46px;
-  max-width: 46px;
-  height: 46px;
-  min-height: 46px;
-  max-height: 46px;
+  display: inline-grid;
+  flex: 0 0 30px;
+  width: 30px;
+  min-width: 30px;
+  max-width: 30px;
+  height: 30px;
+  min-height: 30px;
+  max-height: 30px;
+  aspect-ratio: 1 / 1;
   padding: 0;
   place-items: center;
+  align-self: center;
   border: 1px solid #00bce8;
-  border-radius: 8px;
+  border-radius: 7px;
   color: #06131b;
   background: #00bce8;
 }
 .hs-search-playlist-download-action svg {
+  width: 15px;
+  height: 15px;
   stroke: #06131b;
   stroke-width: 2.8;
 }
