@@ -181,6 +181,17 @@ function ArtistCreditLinks({ credit, onOpenArtist }) {
 // all matching public playlists plus the current user's private playlists.
 const searchPlaylistResultsCache = new Map();
 const SEARCH_PLAYLIST_RESULTS_TTL_MS = 45 * 1000;
+// Keep completed query payloads available while newer keystrokes are loading.
+const searchResultsCache = new Map();
+const SEARCH_RESULTS_CACHE_LIMIT = 48;
+function rememberSearchResults(key, results) {
+  if (!key || !results || typeof results !== "object") return;
+  searchResultsCache.delete(key);
+  searchResultsCache.set(key, { savedAt: Date.now(), results });
+  while (searchResultsCache.size > SEARCH_RESULTS_CACHE_LIMIT) {
+    searchResultsCache.delete(searchResultsCache.keys().next().value);
+  }
+}
 async function searchAllMatchingPlaylists(query, signal, ownerScope = "guest") {
   const normalized = String(query ?? "").trim();
   if (!normalized) return [];
@@ -1052,36 +1063,40 @@ const [currentTrackIsPlaying, setCurrentTrackIsPlaying] = useState(
         "\u0000",
       );
 
+    const cachedSearchEntry = searchResultsCache.get(searchKey) ?? null;
     const quietRefresh =
-      searchLoadKeyRef.current ===
-        searchKey &&
-      quietSearchVersion > 0;
+      Boolean(cachedSearchEntry) ||
+      (searchLoadKeyRef.current === searchKey && quietSearchVersion > 0);
+
+    if (cachedSearchEntry?.results) {
+      setResults(cachedSearchEntry.results);
+      setCompletedSearchQuery(normalizedQuery);
+      setLoading(false);
+      setSearchError("");
+    }
 
     const controller =
       new AbortController();
 
-    if (!quietRefresh) {
+    if (!cachedSearchEntry && !quietRefresh) {
       setLoading(true);
       setSearchError("");
-      setCompletedSearchQuery("");
     }
 
     const setLocalResults =
       (localTracks) => {
-        setResults({
+        const localResults = {
           ...EMPTY_RESULTS,
-          query:
-            normalizedQuery,
-          interpreted_query:
-            normalizedQuery,
+          query: normalizedQuery,
+          interpreted_query: normalizedQuery,
           counts: {
             ...EMPTY_RESULTS.counts,
-            tracks:
-              localTracks.length,
+            tracks: localTracks.length,
           },
-          tracks:
-            localTracks,
-        });
+          tracks: localTracks,
+        };
+        setResults(localResults);
+        rememberSearchResults(searchKey, localResults);
 
         if (!quietRefresh) {
           setSelectedTrackIndex(
@@ -1181,9 +1196,10 @@ const [currentTrackIsPlaying, setCurrentTrackIsPlaying] = useState(
                   if (controller.signal.aborted) return;
                   const mergedPlaylists = mergeMatchingPlaylistResults(freshData, matchingPlaylists);
                   warmTrackArtwork(freshData?.tracks || [], 24, true);
-                  setResults({
+                  const refreshedResults = {
                     ...EMPTY_RESULTS,
                     ...(freshData || {}),
+                    query: normalizedQuery,
                     counts: { ...EMPTY_RESULTS.counts, ...(freshData?.counts ?? {}), playlists: mergedPlaylists.length },
                     tracks: freshData?.tracks || [],
                     artists: freshData?.artists || [],
@@ -1191,7 +1207,9 @@ const [currentTrackIsPlaying, setCurrentTrackIsPlaying] = useState(
                     albums: freshData?.albums || [],
                     people: freshData?.people || [],
                     playlists: mergedPlaylists,
-                  });
+                  };
+                  setResults(refreshedResults);
+                  rememberSearchResults(searchKey, refreshedResults);
                   setCompletedSearchQuery(normalizedQuery);
                   setSearchError("");
                 },
@@ -1212,9 +1230,10 @@ const [currentTrackIsPlaying, setCurrentTrackIsPlaying] = useState(
             const mergedPlaylists = mergeMatchingPlaylistResults(data, data?.playlists || []);
 
             warmTrackArtwork(data?.tracks || [], 24, true)
-            setResults({
+            const nextSearchResults = {
               ...EMPTY_RESULTS,
               ...(data || {}),
+              query: normalizedQuery,
 
               counts: {
                 ...EMPTY_RESULTS.counts,
@@ -1239,18 +1258,22 @@ const [currentTrackIsPlaying, setCurrentTrackIsPlaying] = useState(
 
               playlists:
                 mergedPlaylists,
-            });
+            };
+            setResults(nextSearchResults);
+            rememberSearchResults(searchKey, nextSearchResults);
 
             void searchAllMatchingPlaylists(normalizedQuery, controller.signal, offlineOwnerKey).then((matchingPlaylists) => {
               if (controller.signal.aborted) return;
               const fullPlaylistResults = mergeMatchingPlaylistResults(data, matchingPlaylists);
               setResults((current) => {
                 if (current?.query !== normalizedQuery) return current;
-                return {
+                const updatedResults = {
                   ...current,
                   playlists: fullPlaylistResults,
                   counts: { ...current.counts, playlists: fullPlaylistResults.length },
                 };
+                rememberSearchResults(searchKey, updatedResults);
+                return updatedResults;
               });
             }).catch(() => {});
 
@@ -1453,7 +1476,10 @@ const [currentTrackIsPlaying, setCurrentTrackIsPlaying] = useState(
 
   const displayResults =
   useMemo(() => {
-    const relevant = combinedResults.intent === "general"
+    const resultQuery = String(combinedResults.query ?? "").trim().toLocaleLowerCase();
+    const currentQuery = normalizedQuery.trim().toLocaleLowerCase();
+    const resultsMatchCurrentQuery = resultQuery === currentQuery;
+    const relevant = combinedResults.intent === "general" && resultsMatchCurrentQuery
       ? filterSearchResultsForQuery(combinedResults, normalizedQuery)
       : combinedResults;
     const ordered = orderSearchResultsForDisplay(relevant);

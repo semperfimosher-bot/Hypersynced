@@ -10133,3 +10133,39 @@ button:disabled {
   color: #06131b;
   background: #00bce8;
 }
+
+
+/* Library playlist download control: a fixed, true square regardless of row stretching. */
+.hs-library-page .hs-library-playlist-row .hs-library-playlist-download-control,
+.hs-library-playlist-row .hs-library-playlist-download-control {
+  display: inline-grid !important;
+  box-sizing: border-box !important;
+  flex: 0 0 30px !important;
+  width: 30px !important;
+  min-width: 30px !important;
+  max-width: 30px !important;
+  height: 30px !important;
+  min-height: 30px !important;
+  max-height: 30px !important;
+  aspect-ratio: 1 / 1 !important;
+  align-self: center !important;
+  line-height: 1 !important;
+  padding: 0 !important;
+}
+.hs-library-playlist-row .hs-library-playlist-download-control > svg {
+  width: 15px;
+  height: 15px;
+}
+
+/* Keep the sort menu above search content and ensure its backdrop receives outside clicks. */
+.track-action-layer {
+  z-index: 1200 !important;
+  padding: 12px !important;
+  pointer-events: auto;
+}
+.track-action-layer .track-action-menu {
+  box-sizing: border-box;
+  width: min(260px, calc(100vw - 24px));
+  max-height: min(70vh, 420px);
+  overscroll-behavior: contain;
+}

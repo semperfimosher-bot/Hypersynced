@@ -110,11 +110,20 @@ export default function useResultsSortMenu() {
           event.preventDefault();
           event.stopPropagation();
           const rect = event.currentTarget.getBoundingClientRect();
+          const menuWidth = Math.min(260, Math.max(220, window.innerWidth - 24));
+          const left = Math.min(
+            Math.max(12, rect.right - menuWidth),
+            Math.max(12, window.innerWidth - menuWidth - 12),
+          );
+          const estimatedMenuHeight = 300;
+          const top = rect.bottom + estimatedMenuHeight <= window.innerHeight - 12
+            ? rect.bottom + 6
+            : Math.max(12, rect.top - estimatedMenuHeight - 6);
           setMenu({
             targetKey,
             mode: "desktop",
-            x: rect.right - 280,
-            y: rect.bottom + 4,
+            x: left,
+            y: top,
           });
         },
       }),
