@@ -2224,21 +2224,10 @@ async function toggleOpenedPlaylistSaved() {
       await savePlaylist(playlistId);
     } else {
       await unsavePlaylist(playlistId);
-      try {
-        await removePlaylistFromOffline(playlistId, offlineOwnerKey);
-        setPlaylistDownload({
-          status: "idle",
-          progress: 0,
-          trackProgress: {},
-        });
-        window.dispatchEvent(new CustomEvent("hypersync:offline-downloads-changed"));
-      } catch (cleanupError) {
-        setPlaylistError(
-          cleanupError instanceof Error
-            ? "Playlist removed from Library, but its offline files could not all be cleared. Please retry removing the download."
-            : "Playlist removed from Library, but offline cleanup needs to be retried.",
-        );
-      }
+      await removePlaylistFromOffline(playlistId, offlineOwnerKey)
+        .catch(() => setPlaylistError("Offline download cleanup failed."));
+      setPlaylistDownload({ status: "idle", progress: 0, trackProgress: {} });
+      window.dispatchEvent(new CustomEvent("hypersync:offline-downloads-changed"));
     }
 
     settleSavedPlaylistMembership(ownerKey, playlistId);

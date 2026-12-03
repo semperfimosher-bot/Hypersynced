@@ -2774,19 +2774,10 @@ useEffect(() => {
         await savePlaylist(playlistId);
       } else {
         await unsavePlaylist(playlistId);
-        try {
-          await removePlaylistFromOffline(playlistId, offlineOwnerKey);
-          setDownloadedPlaylists(await getDownloadedPlaylists(offlineOwnerKey));
-          globalThis.window?.dispatchEvent?.(
-            new CustomEvent("hypersync:offline-downloads-changed"),
-          );
-        } catch (cleanupError) {
-          setError(
-            cleanupError instanceof Error
-              ? "Playlist removed from Library, but its offline files could not all be cleared. Please retry removing the download."
-              : "Playlist removed from Library, but offline cleanup needs to be retried.",
-          );
-        }
+        await removePlaylistFromOffline(playlistId, offlineOwnerKey)
+          .catch(() => setError("Offline download cleanup failed."));
+        setDownloadedPlaylists(await getDownloadedPlaylists(offlineOwnerKey));
+        window.dispatchEvent(new CustomEvent("hypersync:offline-downloads-changed"));
       }
 
       settleSavedPlaylistMembership(libraryCacheKey, playlistId);
