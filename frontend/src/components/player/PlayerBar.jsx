@@ -54,6 +54,58 @@ export default function PlayerBar({
     setNotificationsOpen,
   ] = useState(false);
 
+  const [volumeOpen, setVolumeOpen] = useState(false);
+  const [volume, setVolume] = useState(() => {
+    try {
+      const saved = Number(window.localStorage.getItem("hypersynced-player-volume"));
+      return Number.isFinite(saved) ? Math.max(0, Math.min(1, saved)) : Number(player.getState()?.volume ?? 1);
+    } catch {
+      return Number(player.getState()?.volume ?? 1);
+    }
+  });
+
+  useEffect(() => {
+    player.setVolume(volume);
+    try {
+      window.localStorage.setItem("hypersynced-player-volume", String(volume));
+    } catch {
+      // Volume remains functional when storage is unavailable.
+    }
+  }, [volume]);
+
+  useEffect(() => {
+    const handlePlaybackKeys = (event) => {
+      if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey || event.defaultPrevented) return;
+      if (document.visibilityState !== "visible" || (typeof document.hasFocus === "function" && !document.hasFocus())) return;
+      if (typeof window.matchMedia === "function" && !window.matchMedia("(pointer: fine)").matches) return;
+
+      const target = event.target;
+      const volumeSlider = target instanceof Element && target.closest(".desktop-player-volume-dial__input");
+      const editable = target instanceof Element && target.closest("input:not(.desktop-player-volume-dial__input), textarea, select, [contenteditable='true'], [role='textbox']");
+      if (editable) return;
+
+      if (event.key === "ArrowUp" || event.key === "ArrowDown") {
+        event.preventDefault();
+        setVolume((current) => Math.max(0, Math.min(1, Math.round((current + (event.key === "ArrowUp" ? 0.05 : -0.05)) * 100) / 100)));
+        return;
+      }
+
+      if (volumeSlider && (event.key === "ArrowLeft" || event.key === "ArrowRight")) {
+        // The requested left/right shortcuts control track navigation even when the dial is focused.
+      }
+      if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
+        const current = player.getState();
+        if (!current?.trackId) return;
+        event.preventDefault();
+        if (event.key === "ArrowLeft") void player.skipToPrevious();
+        else void player.skipToNext();
+      }
+    };
+
+    window.addEventListener("keydown", handlePlaybackKeys);
+    return () => window.removeEventListener("keydown", handlePlaybackKeys);
+  }, []);
+
 
   const playerDetailsPressTimerRef =
     useRef(null);
@@ -628,6 +680,38 @@ export default function PlayerBar({
             onDismissPlaylistUpdate
           }
         />
+
+        <div className="desktop-player-volume-center">
+          <button
+            type="button"
+            className="icon-button desktop-player-volume-button"
+            aria-label="Adjust volume"
+            aria-expanded={volumeOpen}
+            aria-controls="desktop-player-volume-dial"
+            onClick={() => setVolumeOpen((open) => !open)}
+            title="Volume"
+          >
+            <Icon name={volume === 0 ? "volume-x" : volume < 0.5 ? "volume-1" : "volume-2"} size={18} />
+          </button>
+          {volumeOpen ? (
+            <div className="desktop-player-volume-panel" id="desktop-player-volume-dial" role="group" aria-label="Player volume">
+              <div className="desktop-player-volume-dial" style={{ "--volume-angle": `${-135 + volume * 270}deg` }}>
+                <input
+                  className="desktop-player-volume-dial__input"
+                  type="range"
+                  min="0"
+                  max="1"
+                  step="0.01"
+                  value={volume}
+                  onChange={(event) => setVolume(Number(event.target.value))}
+                  aria-label="Volume"
+                  aria-valuetext={`${Math.round(volume * 100)} percent`}
+                />
+              </div>
+              <span>{Math.round(volume * 100)}%</span>
+            </div>
+          ) : null}
+        </div>
 
         <div className="desktop-player-notification-center">
           <button
