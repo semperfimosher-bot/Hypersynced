@@ -10243,3 +10243,34 @@ button:disabled {
   position: absolute !important;
   right: 5px !important;
 }
+
+
+/* Final mobile control alignment: Search playlist download moves right;
+   Library playlist detail keeps one download square left of the play action. */
+@media (max-width: 720px) {
+  .hs-search-page .hs-search-playlist-result-row {
+    grid-template-columns: 42px minmax(0, 1fr) 40px !important;
+  }
+  .hs-search-page .hs-search-playlist-result-row .hs-search-playlist-download-button {
+    grid-column: 3 !important;
+    justify-self: end !important;
+    transform: translateX(3px);
+  }
+  .hs-library-page .hs-search-track--playlist-download {
+    grid-template-columns: 22px 42px minmax(0, 1fr) 30px 28px 28px !important;
+  }
+  .hs-library-page .hs-search-track--playlist-download .hs-search-track__download,
+  .hs-library-page .hs-search-track--playlist-download .hs-search-play {
+    justify-self: center !important;
+  }
+  .hs-library-page .hs-search-track--playlist-download .hs-search-track__download {
+    grid-column: 5 !important;
+  }
+  .hs-library-page .hs-search-track--playlist-download .hs-search-track__play {
+    grid-column: 6 !important;
+    transform: translateX(3px);
+  }
+  .hs-library-page .hs-library-playlist-row .hs-library-playlist-download-control {
+    display: none !important;
+  }
+}
