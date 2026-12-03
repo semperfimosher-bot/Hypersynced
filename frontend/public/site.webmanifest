@@ -3,7 +3,7 @@
   "name": "HyperSynced",
   "short_name": "HyperSynced",
   "description": "HyperSynced music streaming with account sync and offline downloaded playback.",
-  "start_url": "/",
+  "start_url": "/app",
   "scope": "/",
   "display": "standalone",
   "display_override": [

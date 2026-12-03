@@ -1409,7 +1409,7 @@ globalThis.self?.addEventListener?.(
               url:
                 String(
                   payload.url ??
-                  "/",
+                  "/app",
                 ),
             },
           },
@@ -1439,19 +1439,19 @@ globalThis.self?.addEventListener?.(
           event.notification
             ?.data
             ?.url ??
-          "/",
+          "/app",
         ),
         self.location.origin,
       );
 
     const targetUrl =
-      requestedUrl.origin ===
-        self.location.origin
+      requestedUrl.origin === self.location.origin
         ? requestedUrl
-        : new URL(
-            "/",
-            self.location.origin,
-          );
+        : new URL("/app", self.location.origin);
+
+    if (targetUrl.pathname === "/" && !targetUrl.searchParams.has("view")) {
+      targetUrl.pathname = "/app";
+    }
 
     event.waitUntil(
       (
@@ -1478,9 +1478,15 @@ globalThis.self?.addEventListener?.(
               continue;
             }
 
-            await client.focus();
+            const currentUrl = new URL(client.url);
+            const activeClient =
+              currentUrl.pathname === "/app" || targetUrl.pathname !== "/app"
+                ? client
+                : await client.navigate(targetUrl.href).catch(() => null) ?? client;
 
-            client.postMessage({
+            await activeClient.focus();
+
+            activeClient.postMessage({
               type:
                 "HYPERSYNC_OPEN_MESSAGE",
               username,

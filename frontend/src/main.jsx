@@ -2,6 +2,7 @@ import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 
 import App from "./App.jsx";
+import LandingPage from "./components/entry/LandingPage.jsx";
 import PageErrorBoundary from
   "./components/ui/PageErrorBoundary.jsx";
 import {
@@ -16,6 +17,7 @@ import {
   initializePwaInstall,
 } from "./pwaInstall.js";
 import "./styles.css";
+import "./components/entry/LandingPage.css";
 
 initializePwaInstall();
 
@@ -71,10 +73,24 @@ if (!rootElement) {
   throw new Error("HyperSync could not find the #root element.");
 }
 
+const query = new URLSearchParams(window.location.search);
+const hashQuery = new URLSearchParams(
+  window.location.hash.startsWith("#?")
+    ? window.location.hash.slice(2)
+    : "",
+);
+const isApplicationRoute =
+  window.location.pathname === "/app" ||
+  window.location.pathname.startsWith("/app/") ||
+  window.location.pathname === "/reset-password" ||
+  query.has("reset_token") ||
+  query.get("view") === "messages" ||
+  (hashQuery.has("recovery_identifier") && hashQuery.has("recovery_code"));
+
 createRoot(rootElement).render(
   <StrictMode>
-    <PageErrorBoundary scope="app">
-      <App />
+    <PageErrorBoundary scope={isApplicationRoute ? "app" : "entry"}>
+      {isApplicationRoute ? <App /> : <LandingPage />}
     </PageErrorBoundary>
   </StrictMode>,
 );
@@ -97,7 +113,7 @@ function syncResetAndReload() {
               ?.resetApplied
           ) {
             window.location.replace(
-              "/",
+              "/app",
             );
           }
 

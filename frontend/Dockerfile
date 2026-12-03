@@ -8,7 +8,9 @@ RUN npm ci
 
 COPY frontend/ ./
 
+ARG VITE_ANDROID_APK_URL=
 ENV VITE_API_BASE_URL=/api
+ENV VITE_ANDROID_APK_URL=${VITE_ANDROID_APK_URL}
 
 RUN npm run build
 

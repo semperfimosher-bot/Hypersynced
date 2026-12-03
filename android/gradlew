@@ -1,0 +1,13 @@
+#!/usr/bin/env sh
+set -eu
+VERSION="8.13"
+ROOT="${GRADLE_USER_HOME:-$HOME/.gradle}/wrapper/dists/hypersynced"
+HOME_DIR="$ROOT/gradle-$VERSION"
+if [ ! -x "$HOME_DIR/bin/gradle" ]; then
+  mkdir -p "$ROOT"
+  ARCHIVE="$ROOT/gradle-$VERSION-bin.zip"
+  curl -fL "https://services.gradle.org/distributions/gradle-$VERSION-bin.zip" -o "$ARCHIVE"
+  unzip -q -o "$ARCHIVE" -d "$ROOT"
+  rm -f "$ARCHIVE"
+fi
+exec "$HOME_DIR/bin/gradle" "$@"

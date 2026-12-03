@@ -656,6 +656,33 @@ function shouldIgnorePlaybackShortcut(
 
 
 export default function App() {
+  const entryParams = new URLSearchParams(window.location.search);
+  const entryAuthMode = ["signin", "create"].includes(entryParams.get("auth"))
+    ? entryParams.get("auth")
+    : "";
+  const guestEntry = entryParams.get("guest") === "1";
+  const [installRequested] = useState(() => entryParams.get("install") === "1");
+  const installRequestHandledRef = useRef(false);
+
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    let changed = false;
+    for (const key of ["auth", "guest", "install", "entry"]) {
+      if (params.has(key)) {
+        params.delete(key);
+        changed = true;
+      }
+    }
+    if (changed) {
+      const query = params.toString();
+      window.history.replaceState(
+        window.history.state,
+        "",
+        window.location.pathname + (query ? `?${query}` : "") + window.location.hash,
+      );
+    }
+  }, []);
+
   useEffect(() => {
     let visitorToken = "";
     try {
@@ -709,7 +736,9 @@ export default function App() {
   // Resolve the account-scoped saved page synchronously before the first render.
   // This prevents Home from flashing while session restoration runs.
   const [startupAppView] = useState(() => {
-    const cachedUser = readCachedUserProfile();
+    const cachedUser = entryAuthMode || guestEntry
+      ? null
+      : readCachedUserProfile();
     return cachedUser
       ? readCachedAppView(cachedUser.id, cachedUser.role)
       : null;
@@ -718,7 +747,11 @@ export default function App() {
   // Render the last saved account immediately. Cached profile is display context
   // only; protected requests still require server session validation.
   const [currentUser, setCurrentUser] =
-    useState(() => readCachedUserProfile());
+    useState(() => (
+      entryAuthMode || guestEntry
+        ? null
+        : readCachedUserProfile()
+    ));
   useEffect(() => {
     const owner = currentUser?.id ?? currentUser?.username ?? null;
     if (!owner) return undefined;
@@ -732,7 +765,10 @@ export default function App() {
 
   // Playback and navigation are restored from this browser's local snapshots.
   const [accountStateReady, setAccountStateReady] =
-    useState(() => !shouldRestoreSession());
+    useState(() => (
+      Boolean(entryAuthMode || guestEntry) ||
+      !shouldRestoreSession()
+    ));
 
   const [activePage, setActivePage] =
     useState(() => startupAppView?.activePage ?? "home");
@@ -837,6 +873,8 @@ export default function App() {
         const recoveryLink =
           readPasswordRecoveryLinkFromLocation();
 
+        if (entryAuthMode) return true;
+        if (guestEntry) return false;
         return (
           !readPasswordResetTokenFromLocation() &&
           !(
@@ -850,7 +888,7 @@ export default function App() {
     );
 
   const [authMode, setAuthMode] =
-    useState("signin");
+    useState(entryAuthMode || "signin");
 
   const [compactMode, setCompactMode] =
     useState(false);
@@ -1625,6 +1663,21 @@ const persistAppView =
   );
 
   useEffect(() => {
+    if (entryAuthMode) {
+      setCurrentUser(null);
+      setAccountStateReady(true);
+      setAuthMode(entryAuthMode);
+      setAuthOpen(true);
+      return undefined;
+    }
+
+    if (guestEntry) {
+      setCurrentUser(null);
+      setAccountStateReady(true);
+      setAuthOpen(false);
+      return undefined;
+    }
+
     if (!shouldRestoreSession()) {
       // Treat a session-only login on reload as an explicit logout: clear
       // authenticated state and continue in the Guest shell, not the login overlay.
@@ -2271,6 +2324,13 @@ const clearPlaylistToOpen =
     },
     [],
   );
+
+  useEffect(() => {
+    if (installRequested && !installRequestHandledRef.current) {
+      installRequestHandledRef.current = true;
+      void handleInstallApp();
+    }
+  }, [installRequested, handleInstallApp]);
 
 
   useEffect(() => {

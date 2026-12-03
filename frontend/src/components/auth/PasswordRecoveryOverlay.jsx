@@ -121,7 +121,7 @@ function clearPasswordResetUrl() {
   window.history.replaceState(
     {},
     "",
-    "/",
+    "/app",
   );
 }
 
