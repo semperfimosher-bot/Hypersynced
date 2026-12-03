@@ -10265,11 +10265,14 @@ button:disabled {
   }
   .hs-library-page .hs-search-track--playlist-download .hs-search-track__download {
     grid-column: 5 !important;
+    transform: translateX(3px) !important;
   }
   .hs-library-page .hs-search-track--playlist-download .hs-search-track__play {
     grid-column: 6 !important;
-    transform: translateX(3px);
+    transform: translateX(3px) !important;
   }
+  /* Remove the obsolete download square from the Library playlist listing rows;
+     keep the separate download control in the opened playlist's track rows. */
   .hs-library-page .hs-library-playlist-row .hs-library-playlist-download-control {
     display: none !important;
   }
