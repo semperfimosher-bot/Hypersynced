@@ -6,36 +6,6 @@ import {
 } from "react";
 
 
-const LONG_PRESS_MS = 520;
-const MOVE_LIMIT = 12;
-
-
-function shouldIgnoreTarget(
-  target,
-) {
-  if (
-    !(target instanceof Element)
-  ) {
-    return false;
-  }
-
-  return Boolean(
-    target.closest(
-      [
-        "a",
-        "input",
-        "select",
-        "textarea",
-        "[role='menu']",
-        "[data-sort-menu-ignore]",
-        ".track-action-menu",
-        ".library-modal",
-      ].join(","),
-    ),
-  );
-}
-
-
 export default function useResultsSortMenu() {
   const [
     menu,
@@ -44,38 +14,13 @@ export default function useResultsSortMenu() {
     null,
   );
 
-  const timerRef =
-    useRef(null);
-
-  const pointerRef =
-    useRef(null);
-
-  const suppressClickRef =
-    useRef(false);
-
-
-  const clearLongPress =
+  const closeMenu =
     useCallback(
       () => {
-        if (
-          timerRef.current
-        ) {
-          window.clearTimeout(
-            timerRef.current,
-          );
-
-          timerRef.current =
-            null;
-        }
-
-        pointerRef.current =
-          null;
+        setMenu(null);
       },
       [],
-    );
-
-
-  const closeMenu =
+    );  const closeMenu =
     useCallback(
       () => {
         clearLongPress();
@@ -88,15 +33,6 @@ export default function useResultsSortMenu() {
         clearLongPress,
       ],
     );
-
-
-  useEffect(() => {
-    return () => {
-      clearLongPress();
-    };
-  }, [
-    clearLongPress,
-  ]);
 
 
   const getSortButtonProps =
@@ -130,158 +66,13 @@ export default function useResultsSortMenu() {
       [],
     );
 
-  const getTriggerProps =
-    useCallback(
-      (targetKey = "default") => ({
-        onContextMenuCapture:
-          (event) => {
-            if (
-              shouldIgnoreTarget(
-                event.target,
-              )
-            ) {
-              return;
-            }
-
-            event.preventDefault();
-
-            clearLongPress();
-
-            setMenu({
-              targetKey,
-              mode:
-                "desktop",
-
-              x:
-                event.clientX,
-
-              y:
-                event.clientY,
-            });
-          },
-
-
-        onPointerDownCapture:
-          (event) => {
-            if (
-              event.pointerType !==
-                "touch" ||
-              shouldIgnoreTarget(
-                event.target,
-              )
-            ) {
-              return;
-            }
-
-            clearLongPress();
-
-            const x =
-              event.clientX;
-
-            const y =
-              event.clientY;
-
-            pointerRef.current = {
-              pointerId:
-                event.pointerId,
-
-              x,
-              y,
-            };
-
-            timerRef.current =
-              window.setTimeout(
-                () => {
-                  suppressClickRef.current =
-                    true;
-
-                  setMenu({
-                    targetKey,
-                    mode:
-                      "mobile",
-
-                    x,
-                    y,
-                  });
-
-                  timerRef.current =
-                    null;
-
-                  window.setTimeout(
-                    () => {
-                      suppressClickRef.current =
-                        false;
-                    },
-                    800,
-                  );
-                },
-                LONG_PRESS_MS,
-              );
-          },
-
-
-        onPointerMoveCapture:
-          (event) => {
-            const pointer =
-              pointerRef.current;
-
-            if (
-              !pointer ||
-              pointer.pointerId !==
-                event.pointerId
-            ) {
-              return;
-            }
-
-            if (
-              Math.abs(
-                event.clientX -
-                  pointer.x,
-              ) >
-                MOVE_LIMIT ||
-              Math.abs(
-                event.clientY -
-                  pointer.y,
-              ) >
-                MOVE_LIMIT
-            ) {
-              clearLongPress();
-            }
-          },
-
-
-        onPointerUpCapture:
-          clearLongPress,
-
-        onPointerCancelCapture:
-          clearLongPress,
-
-
-        onClickCapture:
-          (event) => {
-            if (
-              !suppressClickRef.current
-            ) {
-              return;
-            }
-
-            suppressClickRef.current =
-              false;
-
-            event.preventDefault();
-            event.stopPropagation();
-          },
-      }),
-      [
-        clearLongPress,
-      ],
-    );
+  // Intentionally no row-level context-menu or long-press handlers.
+  // Sorting is available exclusively through the explicit sort control.
 
 
   return {
     menu,
     closeMenu,
-    getTriggerProps,
     getSortButtonProps,
   };
 }
