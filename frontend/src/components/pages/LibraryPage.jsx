@@ -5687,9 +5687,12 @@ useEffect(() => {
                         ) : (
                           <Icon
                             name={playlist.is_offline_download || rowDownload?.status === "downloaded" ? "check" : "download"}
-                            size={15}
+                            size={9}
                           />
                         )}
+                        <span className="hs-library-playlist-download-play" aria-hidden="true">
+                          <Icon name="play" size={13} />
+                        </span>
                       </button>
                     </span>
 
