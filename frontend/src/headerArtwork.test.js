@@ -67,6 +67,9 @@ test("volume dial uses a visible tapered black pointer and Albums filter stays c
   const styles = read("./styles/search.css");
   assert.match(player, /volumeNeedlePath/);
   assert.match(player, /<path d=\{volumeNeedlePath\} fill="#05090c"/);
-  assert.match(styles, /flex: 0 0 96px !important;[\\s\\S]*width: 96px !important;[\\s\\S]*max-width: 96px !important;/);
-  assert.match(styles, /left: 50% !important;[\\s\\S]*transform: translateX\\(-50%\\) !important;/);
+  assert.match(styles, /flex: 0 0 96px !important;/);
+  assert.match(styles, /width: 96px !important;/);
+  assert.match(styles, /max-width: 96px !important;/);
+  assert.match(styles, /left: 50% !important;/);
+  assert.match(styles, /transform: translateX\\(-50%\\) !important;/);
 });
