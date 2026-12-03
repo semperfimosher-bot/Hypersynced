@@ -3,19 +3,18 @@ import { resolveArtworkUrl } from "./artworkUrl.js";
 const MAX_WARMED_ARTWORK_URLS = 600;
 const PERSISTED_ARTWORK_URLS_KEY = "hypersynced:warmed-artwork-urls:v1";
 const PERSISTED_ARTWORK_URL_LIMIT = 600;
-const MAX_PRIORITY_ARTWORKS = 16;
+const MAX_PRECONNECTED_ORIGINS = 4;
 
 const warmedArtworkUrls = new Set();
-// Keep eager warming below the backend's bounded artwork-stream capacity.
-// Call sites may request larger batches, but the shared cap always wins.
-const MAX_ARTWORKS_PER_BATCH = 8;
-const warmedPriorityUrls = new Set();
+const warmedArtworkOrigins = new Set();
 
 function readPersistedArtworkUrls() {
   try {
     const raw = globalThis.localStorage?.getItem(PERSISTED_ARTWORK_URLS_KEY);
     const urls = raw ? JSON.parse(raw) : [];
-    return Array.isArray(urls) ? urls.filter((url) => typeof url === "string").slice(-PERSISTED_ARTWORK_URL_LIMIT) : [];
+    return Array.isArray(urls)
+      ? urls.filter((url) => typeof url === "string").slice(-PERSISTED_ARTWORK_URL_LIMIT)
+      : [];
   } catch {
     return [];
   }
@@ -32,44 +31,76 @@ function rawArtwork(track) {
   return track?.artwork_url ?? track?.artworkUrl ?? null;
 }
 
-// Populate the browser image cache before playlist rows are rendered. Keep
-// batches bounded so a large account library doesn't start hundreds of requests.
-export function warmArtworkUrls(rawUrls, limit = MAX_ARTWORKS_PER_BATCH, priority = false) {
-  if (typeof Image === "undefined" || !Array.isArray(rawUrls)) return 0;
-  let warmed = 0;
-  const batchLimit = Math.min(
-    MAX_ARTWORKS_PER_BATCH,
-    Math.max(0, Number(limit) || 0),
-  );
+function primeArtworkOrigin(rawUrl) {
+  const document = globalThis.document;
+  if (!document?.head || typeof document.createElement !== "function") return false;
+
+  let url;
+  try {
+    url = new URL(resolveArtworkUrl(rawUrl), document.baseURI || globalThis.location?.href);
+  } catch {
+    return false;
+  }
+  if (url.protocol !== "https:" && url.protocol !== "http:") return false;
+
+  const baseOrigin = (() => {
+    try {
+      return new URL(document.baseURI || globalThis.location?.href).origin;
+    } catch {
+      return "";
+    }
+  })();
+  if (!url.origin || url.origin === baseOrigin || warmedArtworkOrigins.has(url.origin)) return false;
+  if (warmedArtworkOrigins.size >= MAX_PRECONNECTED_ORIGINS) return false;
+
+  // These hints establish DNS/TLS ahead of an image request without fetching
+  // artwork, calling the API, or touching the database.
+  const dns = document.createElement("link");
+  dns.rel = "dns-prefetch";
+  dns.href = url.origin;
+  document.head.appendChild(dns);
+
+  const connection = document.createElement("link");
+  connection.rel = "preconnect";
+  connection.href = url.origin;
+  connection.crossOrigin = "anonymous";
+  document.head.appendChild(connection);
+
+  warmedArtworkOrigins.add(url.origin);
+  return true;
+}
+
+// Prepare a small number of likely artwork origins. This intentionally does
+// not create Image objects or download image bytes: visible img elements make
+// the actual request, and the browser's HTTP cache reuses the response later.
+export function warmArtworkUrls(rawUrls, limit = 8, _priority = false) {
+  if (!Array.isArray(rawUrls) || !globalThis.document?.head) return 0;
+  const batchLimit = Math.min(32, Math.max(0, Number(limit) || 0));
+  let prepared = 0;
+
   for (const raw of rawUrls) {
-    if (warmed >= batchLimit) break;
+    if (prepared >= batchLimit) break;
     const url = resolveArtworkUrl(raw);
     if (!url || warmedArtworkUrls.has(url)) continue;
+
     warmedArtworkUrls.add(url);
-    const image = new Image();
-    image.decoding = "async";
-    image.fetchPriority = priority ? "high" : "low";
-    image.onerror = () => warmedArtworkUrls.delete(url);
-    image.src = url;
-    if (priority) {
-      warmedPriorityUrls.add(url);
-      while (warmedPriorityUrls.size > MAX_PRIORITY_ARTWORKS) warmedPriorityUrls.delete(warmedPriorityUrls.values().next().value);
-    }
+    primeArtworkOrigin(url);
     while (warmedArtworkUrls.size > MAX_WARMED_ARTWORK_URLS) {
       warmedArtworkUrls.delete(warmedArtworkUrls.values().next().value);
     }
-    warmed += 1;
+    prepared += 1;
   }
-  if (warmed > 0) persistWarmedArtworkUrls();
-  return warmed;
+
+  if (prepared > 0) persistWarmedArtworkUrls();
+  return prepared;
 }
 
-export function warmTrackArtwork(tracks, limit = MAX_ARTWORKS_PER_BATCH, priority = false) {
+export function warmTrackArtwork(tracks, limit = 8, priority = false) {
   if (!Array.isArray(tracks)) return 0;
   return warmArtworkUrls(tracks.map(rawArtwork), limit, priority);
 }
 
-export function warmPlaylistArtwork(playlists, limit = MAX_ARTWORKS_PER_BATCH) {
+export function warmPlaylistArtwork(playlists, limit = 8) {
   if (!Array.isArray(playlists)) return 0;
   const urls = [];
   for (const playlist of playlists) {
@@ -84,5 +115,8 @@ export function warmPlaylistArtwork(playlists, limit = MAX_ARTWORKS_PER_BATCH) {
   return warmArtworkUrls(urls, limit, true);
 }
 
-// Warm a small subset from the previous session before the first page renders.
-if (typeof Image !== "undefined") warmArtworkUrls(readPersistedArtworkUrls(), 8, true);
+// Reuse only the previous session's origins; this creates connection hints,
+// not image requests. Actual artwork remains lazy until a visible row needs it.
+if (globalThis.document?.head) {
+  warmArtworkUrls(readPersistedArtworkUrls(), 8, true);
+}
