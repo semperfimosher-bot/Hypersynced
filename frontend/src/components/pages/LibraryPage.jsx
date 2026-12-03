@@ -3976,7 +3976,7 @@ useEffect(() => {
               isRegistered ? (
                 <button
                   type="button"
-                  className="hs-search-playlist-action"
+                  className={`hs-search-playlist-action hs-search-playlist-download-header${selectedPlaylist.is_saved ? " is-saved" : ""}`}
                   disabled={
                     actionBusy
                   }
@@ -4064,19 +4064,7 @@ useEffect(() => {
               </h3>
             </div>
 
-            <strong>
-              {(
-                playlistSearchQuery.trim() ||
-                likedGenreFilter !==
-                  "all"
-              )
-                ? (
-                    filteredSelectedPlaylistTracks.length +
-                    " / " +
-                    selectedPlaylist.tracks.length
-                  )
-                : selectedPlaylist.tracks.length}
-            </strong>
+            <span className="hs-library-playlist-count-strike" aria-hidden="true" />
             <div className="hs-search-section__count-tools"><button {...resultsSortMenu.getSortButtonProps("selectedPlaylistTracks")} className="hs-sort-menu-dots hs-sort-menu-dots--inline">⋮</button></div>
 
           </div>
