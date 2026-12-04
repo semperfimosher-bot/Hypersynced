@@ -230,6 +230,7 @@ function attachRecentlyPlayedHistory(tracks, history) {
   }));
 }
 
+
 function playlistDurationSeconds(playlist) {
   const explicit = Number(playlist?.total_duration_seconds ?? playlist?.duration_seconds);
   if (Number.isFinite(explicit) && explicit > 0) return explicit;
@@ -3418,9 +3419,483 @@ useEffect(() => {
                   </small>
                 </span>
 
-                <span className="hs-search-track__duration" aria-label={`${playlist.title}, ${formatDuration(playlistDurationSeconds(playlist))}`} title={`${playlist.title} · ${formatDuration(playlistDurationSeconds(playlist))}`}>
-                      {formatDuration(playlistDurationSeconds(playlist))}
-                    </span>
+                <span className="hs-search-track__signals">
+                  <em
+                    className={
+                      track.offlineDownloadIncomplete
+                        ? "is-download-incomplete"
+                        : ""
+                    }
+                  >
+                    {downloadedTrackIds.has(
+                      String(
+                        track.id,
+                      ),
+                    )
+                      ? "OFFLINE"
+                      : track.offlineDownloadIncomplete
+                        ? "DOWNLOAD INCOMPLETE"
+                        : "IN LIBRARY"}
+                  </em>
+
+                  <small>
+                    {activeTab ===
+                    "Artists"
+                      ? (
+                          track.album ||
+                          "Single"
+                        )
+                      : (
+                          track.artist ||
+                          "Unknown Artist"
+                        )}
+                  </small>
+                </span>
+
+                <span className="hs-search-track__duration">
+                  {formatTrackDuration(track.duration_seconds)}
+                  {downloadedTrackIds.has(String(track.id)) ? <span className="hs-download-inline-check hs-search-track-download-check" title="Downloaded for offline" aria-label="Downloaded">✓</span> : null}
+                </span>
+
+                <span className="hs-search-track__play">
+                  {isCurrentTrack && currentTrackIsPlaying ? <PlayingIndicator /> : null}
+                </span>
+              </div>
+            );
+          },
+        )}
+
+
+      </div>
+    );
+  }
+
+
+  const onlinePlaylists = [
+    ...ownedPlaylists,
+
+    ...savedPlaylists.filter(
+      (savedPlaylist) =>
+        !ownedPlaylists.some(
+          (ownedPlaylist) =>
+            ownedPlaylist.id ===
+            savedPlaylist.id,
+        ),
+    ),
+  ];
+
+  const downloadedById =
+    new Map(
+      downloadedPlaylists.map(
+        (playlist) => [
+          String(
+            playlist.id,
+          ),
+          playlist,
+        ],
+      ),
+    );
+
+  const visiblePlaylists = [
+    ...onlinePlaylists.map(
+      (playlist) => {
+        const downloaded =
+          downloadedById.get(
+            String(
+              playlist.id,
+            ),
+          );
+
+        return downloaded
+          ? {
+              ...playlist,
+              is_offline_download:
+                true,
+            }
+          : playlist;
+      },
+    ),
+
+    ...downloadedPlaylists.filter(
+      (downloaded) =>
+        !onlinePlaylists.some(
+          (playlist) =>
+            String(
+              playlist.id,
+            ) ===
+            String(
+              downloaded.id,
+            ),
+        ),
+    ),
+  ];
+
+
+  const sortedDownloadedTracks =
+    useMemo(
+      () =>
+        sortResultItems(
+          attachRecentlyPlayedHistory(downloadedTracks, recentlyPlayedHistory),
+          sortModes.downloadedTracks,
+        ),
+      [
+        downloadedTracks,
+        sortModes.downloadedTracks,
+        recentlyPlayedHistory,
+      ],
+    );
+
+  const visibleSongTracks =
+    focusedLibraryTrack
+      ? [focusedLibraryTrack]
+      : offlineMode
+        ? sortResultItems(
+            attachRecentlyPlayedHistory(mergeLibraryTracks(
+              libraryTracks,
+              allDownloadedTracks,
+            )),
+            sortModes.downloadedTracks,
+          )
+        : sortedDownloadedTracks;
+
+
+
+  const renderedSongTracks =
+    getLibraryRenderItems(
+      visibleSongTracks,
+      visibleDownloadedTrackCount,
+    );
+
+  const sortedVisiblePlaylists =
+    useMemo(
+      () =>
+        sortPinnedPlaylists(
+          sortResultItems(
+            visiblePlaylists,
+            sortModes.playlists,
+          ),
+          pinnedPlaylistIds,
+        ),
+      [
+        visiblePlaylists,
+        sortModes.playlists,
+        pinnedPlaylistIds,
+      ],
+    );
+
+  // Library playlists are rendered in full; do not hide the collection
+  // behind a manual "Show more" action.
+  const renderedVisiblePlaylists =
+    sortedVisiblePlaylists;
+
+  const sortedActiveLibraryCollection =
+    useMemo(
+      () =>
+        sortResultItems(
+          activeLibraryCollection,
+          sortModes.collections,
+        ),
+      [
+        activeLibraryCollection,
+        sortModes.collections,
+      ],
+    );
+
+  const renderedActiveLibraryCollection =
+    getLibraryRenderItems(
+      sortedActiveLibraryCollection,
+      visibleEntityCardCount,
+    );
+
+  const sortedSelectedPlaylistTracks =
+    useMemo(
+      () =>
+        sortResultItems(
+          attachRecentlyPlayedHistory(selectedPlaylist?.tracks ?? [], recentlyPlayedHistory),
+          sortModes.selectedPlaylistTracks,
+        ),
+      [
+        selectedPlaylist?.tracks,
+        sortModes.selectedPlaylistTracks,
+        recentlyPlayedHistory,
+      ],
+    );
+
+
+
+  const selectedPlaylistIsLiked =
+    Boolean(
+      selectedPlaylist &&
+      playlistPresentation(
+        selectedPlaylist,
+      ).kind ===
+        "liked",
+    );
+
+  const likedGenreOptions =
+    useMemo(
+      () =>
+        selectedPlaylistIsLiked
+          ? Array.from(
+              new Set(
+                (
+                  selectedPlaylist?.tracks ??
+                  []
+                )
+                  .map(
+                    (track) =>
+                      String(
+                        track?.genre ??
+                        "",
+                      ).trim(),
+                  )
+                  .filter(Boolean),
+              ),
+            ).sort(
+              (
+                left,
+                right,
+              ) =>
+                left.localeCompare(
+                  right,
+                ),
+            )
+          : [],
+      [
+        selectedPlaylist?.tracks,
+        selectedPlaylistIsLiked,
+      ],
+    );
+
+  const genreFilteredSelectedPlaylistTracks =
+    useMemo(
+      () => {
+        if (
+          !selectedPlaylistIsLiked ||
+          likedGenreFilter ===
+            "all"
+        ) {
+          return (
+            sortedSelectedPlaylistTracks
+          );
+        }
+
+        return (
+          sortedSelectedPlaylistTracks
+          .filter(
+            (track) =>
+              String(
+                track?.genre ??
+                  "",
+              )
+                .trim()
+                .toLocaleLowerCase()
+              ===
+              likedGenreFilter
+                .toLocaleLowerCase(),
+          )
+        );
+      },
+      [
+        sortedSelectedPlaylistTracks,
+        selectedPlaylistIsLiked,
+        likedGenreFilter,
+      ],
+    );
+
+  const filteredSelectedPlaylistTracks =
+    useMemo(
+      () =>
+        filterPlaylistTracks(
+          genreFilteredSelectedPlaylistTracks,
+          playlistSearchQuery,
+        ),
+      [
+        genreFilteredSelectedPlaylistTracks,
+        playlistSearchQuery,
+      ],
+    );
+
+  // Show every track in the opened playlist immediately.
+  const renderedSelectedPlaylistTracks =
+    filteredSelectedPlaylistTracks;
+
+  useEffect(() => {
+    setPlaylistSearchQuery(
+      "",
+    );
+
+    setLikedGenreFilter(
+      "all",
+    );
+  }, [
+    selectedPlaylist?.id,
+  ]);
+
+  if (
+    !isRegistered &&
+    downloadedPlaylists.length ===
+      0
+  ) {
+  return (
+    <div className="page-stack hs-search-page hs-library-page">
+
+      <section className="hs-search-console hs-library-console">
+
+        <div
+          className="hs-search-console__grid"
+          aria-hidden="true"
+        />
+
+        <div
+          className={
+            "hs-search-console__ambient " +
+            "hs-search-console__ambient--one"
+          }
+          aria-hidden="true"
+        />
+
+        <div
+          className={
+            "hs-search-console__ambient " +
+            "hs-search-console__ambient--two"
+          }
+          aria-hidden="true"
+        />
+
+
+        <div className="hs-search-console__heading">
+
+          <div className="hs-search-console__intro">
+
+<h2>Library</h2>
+
+          </div>
+
+
+          <div className="hs-search-console__actions">
+            <button
+              type="button"
+              className="hs-search-primary-action"
+              onClick={
+                onOpenAuth
+              }
+            >
+              <Icon
+                name="library"
+                size={16}
+              />
+
+              Sign in
+            </button>
+
+          </div>
+
+        </div>
+      </section>
+      <section className="hs-search-message">
+
+        <div>
+          <strong>
+            Sign in to use your Library
+          </strong>
+
+          <p>
+            Create playlists, save collections,
+            and keep them synced across HyperSynced.
+          </p>
+        </div>
+
+      </section>
+
+    </div>
+  );
+}
+
+  const playlistDownloadPercent =
+  Math.round(
+    (
+      playlistDownload.progress ??
+      0
+    ) *
+      100,
+  );
+
+  if (openingPlaylistId) {
+    return (
+      <div className="page-stack hs-search-page hs-library-page hs-playlist-loading-view" aria-busy="true" aria-label="Loading playlist">
+        <section className="hs-playlist-loading-hero">
+          <div className="hs-playlist-loading-art hs-playlist-shimmer" />
+          <div className="hs-playlist-loading-copy">
+            <span className="hs-playlist-shimmer hs-playlist-loading-label" />
+            <span className="hs-playlist-shimmer hs-playlist-loading-title" />
+            <span className="hs-playlist-shimmer hs-playlist-loading-meta" />
+            <span className="hs-playlist-shimmer hs-playlist-loading-action" />
+          </div>
+        </section>
+        <section className="hs-playlist-loading-rows" aria-label="Songs loading">
+          {Array.from({ length: 7 }, (_, index) => (
+            <div className="hs-playlist-loading-row" key={index}>
+              <span className="hs-playlist-shimmer hs-playlist-loading-rank" />
+              <span className="hs-playlist-shimmer hs-playlist-loading-thumb" />
+              <span className="hs-playlist-loading-row-copy">
+                <span className="hs-playlist-shimmer hs-playlist-loading-song" />
+                <span className="hs-playlist-shimmer hs-playlist-loading-artist" />
+              </span>
+              <span className="hs-playlist-shimmer hs-playlist-loading-duration" />
+            </div>
+          ))}
+        </section>
+      </div>
+    );
+  }
+
+  if (selectedPlaylist) {
+  const presentation =
+    playlistPresentation(
+      selectedPlaylist,
+    );
+
+  return (
+    <div
+      className="page-stack hs-search-page hs-library-page"
+    >
+
+      <section
+        className={
+          "hs-search-playlist-view " +
+          "hs-library-playlist-view " +
+          `hs-library-playlist-view--${presentation.kind}`
+        }
+      >
+
+
+        <section className="hs-search-playlist-view__hero">
+
+          <div className="hs-search-playlist-view__art">
+
+            <PlaylistArtwork
+              tracks={
+                selectedPlaylist.tracks
+              }
+              artworkUrls={
+                selectedPlaylist.artwork_urls
+              }
+              artworkUrl={
+                selectedPlaylist.artwork_url
+              }
+              fallbackSize={32}
+            />
+
+          </div>
+
+
+          <div className="hs-search-playlist-view__copy">
+
+            {presentation.kind !== "generated" ? (
+              <span>
+                {presentation.label}
+              </span>
             ) : null}
 
 
@@ -5055,23 +5530,15 @@ useEffect(() => {
                     </span>
 
 
-                    <span className="hs-search-track__signals">
-
-                      <em>
-                        {playlist.is_offline_download
-                          ? "DOWNLOADED"
-                          : presentation.label}
-                      </em>
-
+                    <span className="hs-search-track__copy-meta">
                       <small>
-                        {playlist.track_count}
-                        {" "}
-                        {playlist.track_count ===
-                        1
-                          ? "track"
-                          : "tracks"}
+                        {presentation.owner} · {playlist.track_count} {playlist.track_count === 1 ? "track" : "tracks"}
                       </small>
+                    </span>
 
+                    <span className="hs-search-track__duration" aria-label={`Playlist duration ${formatDuration(playlistDurationSeconds(playlist))}`} title={`Playlist duration · ${formatDuration(playlistDurationSeconds(playlist))}`}>
+                      {formatDuration(playlistDurationSeconds(playlist))}
+                      {playlist.is_offline_download || rowDownload?.status === "downloaded" ? <span className="hs-download-inline-check hs-search-track-download-check" title="Downloaded for offline" aria-label="Downloaded">✓</span> : null}
                     </span>
 
 
