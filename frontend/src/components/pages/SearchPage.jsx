@@ -246,6 +246,14 @@ function mergeMatchingPlaylistResults(searchData, playlistRows) {
 const searchPlaylistCache = new Map();
 const searchPlaylistRequests = new Map();
 
+function playlistDurationSeconds(playlist) {
+  const explicit = Number(playlist?.total_duration_seconds ?? playlist?.duration_seconds);
+  if (Number.isFinite(explicit) && explicit > 0) return explicit;
+  const tracks = Array.isArray(playlist?.tracks) ? playlist.tracks : [];
+  const total = tracks.reduce((sum, track) => sum + Math.max(0, Number(track?.duration_seconds) || 0), 0);
+  return total > 0 ? total : 0;
+}
+
 function SearchPage({
   query,
   onQueryChange,
@@ -4225,23 +4233,8 @@ async function downloadOpenedPlaylist() {
                         </span>
 
 
-                        <span className="hs-search-track__signals">
-
-                          <em>
-                            {
-                              playlist.match_label ||
-                              "GENERATED PLAYLIST"
-                            }
-                          </em>
-
-                          <small>
-                            {
-                              playlist.track_count
-                            }
-                            {" "}
-                            tracks
-                          </small>
-
+                        <span className="hs-search-track__duration" aria-label={`${playlist.title}, ${formatDuration(playlistDurationSeconds(playlist))}`} title={`${playlist.title} · ${formatDuration(playlistDurationSeconds(playlist))}`}>
+                          {formatDuration(playlistDurationSeconds(playlist))}
                         </span>
 
 
