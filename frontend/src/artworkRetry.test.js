@@ -44,7 +44,7 @@ test(
         ),
         false,
       );
-      assert.equal(scheduled.length, 3);
+      assert.equal(scheduled.length, 6);
       assert.ok(scheduled.every(({ delay }) => delay >= 1_000 && delay < 15_350));
 
       scheduled[0].callback();

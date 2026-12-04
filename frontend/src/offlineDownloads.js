@@ -3198,6 +3198,7 @@ export async function downloadTracksForOffline(
     );
 
     report();
+    emitOfflineDownloadsChanged();
 
     throw error;
   } finally {
