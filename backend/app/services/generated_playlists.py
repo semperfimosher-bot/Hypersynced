@@ -1010,10 +1010,6 @@ async def _prepare_smart_rankings(
         statement = statement.outerjoin(artist_play_counts, artist_play_counts.c.artist_key == func.lower(Track.artist))
     result = await session.stream(
         statement
-        .outerjoin(
-            play_counts,
-            play_counts.c.track_id == Track.id,
-        )
         .where(
             Track.is_published.is_(
                 True,
