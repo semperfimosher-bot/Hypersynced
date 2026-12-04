@@ -155,12 +155,6 @@ import {
 import { warmLibraryPlaylistTracks } from "../../libraryAudioWarmCache.js";
 import { readCachedHomeRecentlyPlayed, writeCachedHomeRecentlyPlayed } from "../../homeRecentlyPlayed.js";
 
-import {
-  readRecentSearches,
-  saveRecentSearch,
-  removeRecentSearch,
-} from "../../recentSearches.js";
-
 
 function ArtistCreditLinks({ credit, onOpenArtist }) {
   const names = splitArtistCredits(credit);
@@ -721,17 +715,44 @@ const [currentTrackIsPlaying, setCurrentTrackIsPlaying] = useState(
     EMPTY_RESULTS,
   );
 
-  const recentSearchOwner = currentUser?.id ?? currentUser?.username ?? "guest-device";
-  const [recentSearches, setRecentSearches] = useState(() => readRecentSearches(recentSearchOwner));
+  const [librarySuggestionItems, setLibrarySuggestionItems] = useState([]);
 
   useEffect(() => {
-    setRecentSearches(readRecentSearches(recentSearchOwner));
-  }, [recentSearchOwner]);
+    let cancelled = false;
+    getCachedLibraryAsync(offlineOwnerKey).then((library) => {
+      if (cancelled) return;
+      const tracks = Array.isArray(library?.tracks) ? library.tracks : [];
+      const playlists = [
+        ...(Array.isArray(library?.owned) ? library.owned : []),
+        ...(Array.isArray(library?.saved) ? library.saved : []),
+      ];
+      const suggestions = new Map();
+      const add = (value, kind) => {
+        const text = String(value ?? "").trim();
+        const key = text.toLocaleLowerCase();
+        if (text && !suggestions.has(key)) suggestions.set(key, { text, kind });
+      };
+      for (const track of tracks) {
+        add(track?.title, "Track");
+        add(track?.album, "Album");
+        for (const artist of splitArtistCredits(track?.artist)) add(artist, "Artist");
+        for (const genre of String(track?.genre ?? "").split(/[,;]/)) add(genre, "Genre");
+      }
+      for (const playlist of playlists) add(playlist?.title, "Playlist");
+      setLibrarySuggestionItems([...suggestions.values()]);
+    }).catch(() => {
+      if (!cancelled) setLibrarySuggestionItems([]);
+    });
+    return () => { cancelled = true; };
+  }, [offlineOwnerKey]);
 
-  const rememberSearch = (value) => {
-    const next = saveRecentSearch(value, recentSearchOwner);
-    setRecentSearches(next);
-  };
+  const librarySuggestions = useMemo(() => {
+    const needle = normalizedQuery.toLocaleLowerCase();
+    if (!needle) return [];
+    return librarySuggestionItems
+      .filter((item) => item.text.toLocaleLowerCase().includes(needle))
+      .slice(0, 8);
+  }, [librarySuggestionItems, normalizedQuery]);
 
   const [downloadedMusicCount, setDownloadedMusicCount] = useState(null);
   const [downloadedTrackIds, setDownloadedTrackIds] = useState(() => new Set());
@@ -1784,7 +1805,7 @@ const [currentTrackIsPlaying, setCurrentTrackIsPlaying] = useState(
     event,
   ) {
     if (event.key === "Enter" && normalizedQuery) {
-      rememberSearch(normalizedQuery);
+      // Search suggestions are derived from the Library, not search history.
     }
     const trackCount =
   displayResults.tracks.length;
@@ -3000,22 +3021,13 @@ async function downloadOpenedPlaylist() {
   </section>
 
 
-      {normalizedQuery && !openedPlaylist && !suggestionsDismissed && recentSearches.some((item) => item.toLocaleLowerCase().includes(normalizedQuery.toLocaleLowerCase())) ? (
-        <div className="hs-search-history-suggestions" role="listbox" aria-label="Recent search suggestions">
-          {recentSearches
-            .filter((item) => item.toLocaleLowerCase().includes(normalizedQuery.toLocaleLowerCase()))
-            .slice(0, 6)
-            .map((item) => (
-              <div className="hs-search-history-suggestion" role="option" aria-selected="false" key={item}>
-                <button type="button" className="hs-search-history-suggestion__open" onClick={() => { rememberSearch(item); setSuggestionsDismissed(true); onQueryChange(item); }}>
-                  <span className="hs-search-history-suggestions__icon"><Icon name="search" size={14} /></span>
-                  <span>{item}</span>
-                </button>
-                <button type="button" className="hs-search-history-suggestion__remove" aria-label={`Remove ${item} from search history`} title="Remove from search history" onClick={(event) => { event.preventDefault(); event.stopPropagation(); const next = removeRecentSearch(item, recentSearchOwner); setRecentSearches(next); setSuggestionsDismissed(false); }}>
-                  <Icon name="close" size={14} />
-                </button>
-              </div>
-            ))}
+      {normalizedQuery && !openedPlaylist && !suggestionsDismissed && librarySuggestions.length > 0 ? (
+        <div className="hs-search-history-suggestions hs-search-library-suggestions" role="listbox" aria-label="Library suggestions">
+          {librarySuggestions.map((item) => (
+            <button type="button" className="hs-search-history-suggestion__open hs-search-library-suggestion" role="option" aria-selected="false" key={item.kind + ":" + item.text} onClick={() => { setSuggestionsDismissed(true); onQueryChange(item.text); }}>
+              <span>{item.text}</span>
+            </button>
+          ))}
         </div>
       ) : null}
 
