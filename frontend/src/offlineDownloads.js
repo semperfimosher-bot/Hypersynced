@@ -12,7 +12,6 @@ import {
   ensureMediaRecord,
   getArtwork,
   getDownloadJobs,
-  getMediaChunk,
   getMediaRecord,
   getMediaPinReferences,
   getPinnedMediaRecords,
@@ -26,10 +25,6 @@ import {
 } from "./mediaStore.js";
 
 import {
-  cacheNetworkMediaResponse,
-} from "./mediaNetworkCache.js";
-
-import {
   buildPersistedPlaylistDownloadSnapshot,
   isVisiblePlaylistDownloadJob,
 } from "./playlistDownloadUpdates.js";
@@ -37,7 +32,6 @@ import {
 import {
   getMissingDownloadBytes,
   getOfflineDownloadWorkerCount,
-  retryDownloadRequest,
 } from "./offlineDownloadMath.js";
 
 
@@ -859,63 +853,7 @@ function trackMimeType(
 }
 
 
-async function fetchAudioRange({ trackId, byteStart, byteEnd, signal }) {
-  const response = await fetch(buildApiUrl("/api/audio/" + encodeURIComponent(trackId)), {
-    method: "GET", credentials: "include", cache: "no-cache",
-    headers: { Range: "bytes=" + byteStart + "-" + byteEnd }, signal,
-  });
-  if (response.status !== 206) {
-    const error = new Error("Unable to download audio range (" + response.status + ").");
-    error.status = response.status;
-    error.retryAfter = response.headers?.get?.("Retry-After") ?? null;
-    void response.body?.cancel?.().catch?.(() => {});
-    throw error;
-  }
-  return response;
-}
 
-
-async function getMissingMediaRanges({ trackId, mediaVersion, byteStart, byteEnd, fileSize }) {
-  const first = Math.floor(byteStart / MEDIA_CHUNK_SIZE);
-  const last = Math.floor(byteEnd / MEDIA_CHUNK_SIZE);
-  const missing = [];
-  let current = null;
-  for (let index = first; index <= last; index += 1) {
-    const expectedStart = index * MEDIA_CHUNK_SIZE;
-    const expectedEnd = Math.min(expectedStart + MEDIA_CHUNK_SIZE - 1, fileSize - 1);
-    const chunk = await getMediaChunk(trackId, mediaVersion, index);
-    const valid = Boolean(chunk && chunk.byteStart === expectedStart && chunk.byteLength === expectedEnd - expectedStart + 1);
-    if (valid) { if (current) missing.push(current); current = null; continue; }
-    if (current && current.byteEnd + 1 === expectedStart) current.byteEnd = expectedEnd;
-    else { if (current) missing.push(current); current = { byteStart: expectedStart, byteEnd: expectedEnd }; }
-  }
-  if (current) missing.push(current);
-  return missing;
-}
-async function isWindowCached(range) {
-  return (await getMissingMediaRanges(range)).length === 0;
-}
-async function downloadWindowWithRetry(range, signal) {
-  return retryDownloadRequest(async () => {
-    const missing = await getMissingMediaRanges(range);
-    for (const segment of missing) {
-      const response = await fetchAudioRange({ ...segment, trackId: range.trackId, signal });
-      try {
-        await cacheNetworkMediaResponse({
-          response, trackId: range.trackId, mediaVersion: range.mediaVersion,
-          byteStart: segment.byteStart, byteEnd: segment.byteEnd, fileSize: range.fileSize,
-        });
-      } catch (error) {
-        if (error instanceof RangeError || error instanceof TypeError) error.retryable = true;
-        throw error;
-      }
-    }
-    if (await isWindowCached(range)) return true;
-    const error = new Error("Audio range was received but its media chunks are incomplete.");
-    error.retryable = true;
-    throw error;
-  }, { signal, maxAttempts: 5, baseDelayMs: 500, maxDelayMs: 8000 });
-}
 
 async function cacheTrackArtwork(
   track,
@@ -2236,6 +2174,8 @@ export async function downloadTrackForOffline(
     );
   }
 
+  const { downloadRangeWithRetry } = await import("./offlineDownloadRange.js");
+
   const downloadWindows =
     [];
 
@@ -2293,18 +2233,7 @@ export async function downloadTrackForOffline(
         byteStart +
         1;
 
-      const cached =
-        await isWindowCached({
-          trackId,
-          mediaVersion,
-          byteStart,
-          byteEnd,
-          fileSize,
-        });
-
-      if (!cached) {
-        await downloadWindowWithRetry({ trackId, mediaVersion, byteStart, byteEnd, fileSize }, signal);
-      }
+      await downloadRangeWithRetry({ trackId, mediaVersion, byteStart, byteEnd, fileSize, signal }, signal);
 
       completedBytes +=
         windowLength;
