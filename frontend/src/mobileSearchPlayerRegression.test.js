@@ -80,3 +80,14 @@ test(
     assert.doesNotMatch(source, /hs-search-generated-playlist__tracks/);
   },
 );
+
+
+test("Search typing suggestions refresh when the active Library cache is populated", () => {
+  const cache = readFileSync(new URL("./libraryCache.js", import.meta.url), "utf8");
+  const search = readFileSync(new URL("./components/pages/SearchPage.jsx", import.meta.url), "utf8");
+  assert.match(cache, /dispatchEvent\(new CustomEvent\("hypersynced:library-updated"/);
+  assert.match(search, /getCachedLibraryAsync\(offlineOwnerKey\)/);
+  assert.match(search, /addEventListener\("hypersynced:library-updated", handleLibraryUpdated\)/);
+  assert.match(search, /removeEventListener\("hypersynced:library-updated", handleLibraryUpdated\)/);
+  assert.match(search, /setLibrarySuggestionItems\(\[\.\.\.suggestions\.values\(\)\]\)/);
+});
