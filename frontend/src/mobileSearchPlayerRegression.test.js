@@ -91,3 +91,24 @@ test("Search typing suggestions refresh when the active Library cache is populat
   assert.match(search, /removeEventListener\("hypersynced:library-updated", handleLibraryUpdated\)/);
   assert.match(search, /setLibrarySuggestionItems\(\[\.\.\.suggestions\.values\(\)\]\)/);
 });
+
+
+test("Search playlist rows provide separate Add to Library and Download actions", async () => {
+  const search = await readFile(new URL("./components/pages/SearchPage.jsx", import.meta.url), "utf8");
+  const styles = await readFile(new URL("./styles/search.css", import.meta.url), "utf8");
+  assert.match(search, /hs-search-playlist-library-button/);
+  assert.match(search, /await savePlaylist\(playlist\.id\)/);
+  assert.match(search, /downloadPlaylistByIdForOffline\(playlist\.id, currentUser/);
+  assert.match(search, /Create playlist and download for offline/);
+  assert.match(styles, /Every Search playlist row exposes separate Library and offline actions/);
+  assert.match(styles, /grid-template-columns: 42px minmax\(0, 1fr\) 32px 32px/);
+});
+
+test("Library cached playlists hydrate before pending server membership reconciliation", async () => {
+  const library = await readFile(new URL("./components/pages/LibraryPage.jsx", import.meta.url), "utf8");
+  const hydration = library.indexOf("Restore IndexedDB-only snapshots before checking the server.");
+  const reconciliation = library.indexOf("Replay pending membership changes in the background.");
+  assert.ok(hydration >= 0 && reconciliation > hydration);
+  assert.match(library, /void Promise\.allSettled\(/);
+  assert.doesNotMatch(library, /await Promise\.allSettled\(\s*pendingChanges/);
+});
