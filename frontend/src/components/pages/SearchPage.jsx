@@ -134,7 +134,6 @@ import {
 } from "../../playlistTrackSearch.js";
 
 import {
-  isGenrePlaylistQuery,
   looksLikeSmartPlaylistQuery,
 } from "../../smartPlaylistQuery.js";
 
@@ -2708,9 +2707,9 @@ async function downloadOpenedPlaylist() {
       100,
   );
 
-  const isGenrePlaylistSearch = isGenrePlaylistQuery(normalizedQuery);
-  const showGeneratedGenrePlaylist =
-    isGenrePlaylistSearch && displayResults.tracks.length > 0;
+  const showGeneratedSmartPlaylist =
+    looksLikeSmartPlaylistQuery(normalizedQuery) &&
+    displayResults.tracks.length > 0;
 
   const showTracks =
     activeFilter === "all" ||
@@ -2827,8 +2826,7 @@ async function downloadOpenedPlaylist() {
 
 
   const collaborationTracks = sortResultItems(displayResults.tracks.filter(isCollaborativeTrack), sortModes.collaborations ?? "smart");
-  const generatedPlaylistTracks = sortResultItems(displayResults.tracks, sortModes.generatedPlaylist).slice(0, 200);
-
+  
   const collaborationPanel = collaborationTracks.length > 0 ? (
     <SearchEntityPanel
       sortTriggerProps={resultsSortMenu.getTriggerProps("collaborations")}
@@ -3831,256 +3829,10 @@ async function downloadOpenedPlaylist() {
           ) : null}
 
 
-                    {looksLikeSmartPlaylistQuery(
-            normalizedQuery,
-          ) && !isGenrePlaylistSearch ? (
-            <section className="hs-search-generated-playlist">
-
-              <div className="hs-search-generated-playlist__hero">
-
-                <div className="hs-search-generated-playlist__art">
-                  <PlaylistArtwork
-                    tracks={
-                      displayResults.tracks
-                    }
-                    fallbackSize={34}
-                    loading="eager"
-                    fetchPriority="high"
-                  />
-                </div>
-
-                <div className="hs-search-generated-playlist__copy">
-
-                  <span>
-                    GENERATED PLAYLIST
-                  </span>
-
-                  <h3>
-                    {normalizedQuery}
-                  </h3>
-
-                  <p>
-                    HyperSynced ranked the best matching music for this vibe or genre.
-                  </p>
-
-                  <small>
-                    {displayResults.tracks.length > 200 ? "Top 200 songs shown" : (displayResults.tracks.length + " " + (displayResults.tracks.length === 1 ? "song" : "songs"))}
-                  </small>
-
-                  <div className="hs-search-generated-playlist__actions">
-                    <button
-                      type="button"
-                      disabled={generatedPlaylistBusy || displayResults.tracks.length === 0}
-                      onClick={() => { void addGeneratedPlaylistToLibrary(); }}
-                    >
-                      <Icon name="plus" size={15} />
-                      {generatedPlaylistBusy ? "Creating playlist…" : "Add to Library"}
-                    </button>
-                    <button
-                      type="button"
-                      disabled={
-                        displayResults.tracks.length === 0
-                      }
-                      onClick={() => {
-                        playTrack(0, generatedPlaylistTracks);
-                      }}
-                    >
-                      <Icon
-                        name="play"
-                        size={15}
-                      />
-
-                      Play generated playlist
-                    </button>
-                  </div>
-
-                </div>
-
-              </div>
-
-              {displayResults.tracks.length ? (
-                <div className="hs-search-track-list hs-search-generated-playlist__tracks" {...resultsSortMenu.getTriggerProps("generatedPlaylist")}>
-
-                  {generatedPlaylistTracks.map(
-                    (
-                      track,
-                      trackIndex,
-                    ) => {
-                      const artworkUrl =
-                        resolveArtworkUrl(track);
-
-                      const isCurrentTrack =
-                        currentTrackId !== null &&
-                        String(
-                          track.id,
-                        ) ===
-                          currentTrackId;
-
-                      return (
-                        <div
-                          key={
-                            track.id
-                          }
-                          role="button"
-                          tabIndex={0}
-                          {...trackActionMenu.getTriggerProps(
-                            track,
-                          )}
-                          className={[
-                            "hs-search-track",
-                            "hs-search-track-result-row",
-                            "hs-search-generated-track",
-                            track.matched_field === "local_library" ? "is-local-library-match" : "",
-                            selectedTrackIndex ===
-                              trackIndex
-                              ? "is-selected"
-                              : "",
-                            isCurrentTrack ? "is-current-track" : "",
-                  isCurrentTrack && currentTrackIsPlaying ? "is-playing-track" : "",
-                          ]
-                            .filter(Boolean)
-                            .join(" ")}
-                          onMouseEnter={() => {
-                            setSelectedTrackIndex(
-                              trackIndex,
-                            );
-                            void player.warmTrackForPlayback(
-                              track.id,
-                              track,
-                            );
-                          }}
-                          onFocus={() => {
-                            void player.warmTrackForPlayback(
-                              track.id,
-                              track,
-                            );
-                          }}
-                          onMouseLeave={() => {
-                            setSelectedTrackIndex(
-                              -1,
-                            );
-                          }}
-                          onClick={() => {
-                            playTrack(
-                              trackIndex,
-                              generatedPlaylistTracks,
-                            );
-                          }}
-                          onKeyDown={(
-                            event,
-                          ) => {
-                            if (
-                              event.key ===
-                                "Enter"
-                              || event.key ===
-                                " "
-                            ) {
-                              event.preventDefault();
-
-                              playTrack(
-                                trackIndex,
-                                generatedPlaylistTracks,
-                              );
-                            }
-                          }}
-                        >
-
-                          <span className="hs-search-track__rank">
-                            {String(
-                              trackIndex + 1,
-                            ).padStart(
-                              2,
-                              "0",
-                            )}
-                          </span>
-
-                          <span className="hs-search-track__art">
-                            {artworkUrl ? (
-                              <SearchArtworkImage
-                                src={
-                                  artworkUrl
-                                }
-                                alt=""
-                                loading={
-                                  "eager"
-                                }
-                              />
-                            ) : (
-                              <Icon
-                                name="music"
-                                size={20}
-                              />
-                            )}
-
-
-                          </span>
-
-                          <span className="hs-search-track__copy">
-                            <strong>
-                              {track.title}
-                            </strong>
-
-                            <small>
-                              <ArtistCreditLinks credit={trackArtistCredits(track)} onOpenArtist={setOpenedArtistName} />
-                              {track.album ? ` • ${track.album}` : ""}
-                            </small>
-                          </span>
-
-                          <span className="hs-search-track__signals">
-                            <em>
-                              {track.genre ||
-                                "VIBE MATCH"}
-                            </em>
-
-                            <small>
-                              {track.release_year
-                                ? `${track.release_year} • `
-                                : ""}
-                              {track.match_label ||
-                                "SMART MATCH"}
-                            </small>
-                          </span>
-
-                          <span className="hs-search-track__duration">
-                            {formatDuration(track.duration_seconds)}
-                            {downloadedTrackIds.has(String(track.id)) ? <span className="hs-download-inline-check hs-search-track-download-check" title="Downloaded for offline" aria-label="Downloaded">✓</span> : null}
-                          </span>
-
-                          <span className="hs-search-track__play">
-                            {isCurrentTrack && currentTrackIsPlaying ? <PlayingIndicator /> : null}
-                          </span>
-
-                        </div>
-                      );
-                    },
-                  )}
-
-                </div>
-              ) : !loading ? (
-                <div className="hs-search-message">
-                  <Icon
-                    name="music"
-                    size={22}
-                  />
-
-                  <div>
-                    <strong>
-                      No matching music yet
-                    </strong>
-
-                    <p>
-                      Try a broader vibe or genre, or add more tagged music to the catalog.
-                    </p>
-                  </div>
-                </div>
-              ) : null}
-
-            </section>
-          ) : null}
 
 
           {showPlaylists &&
-          (displayResults.playlists?.length > 0 || showGeneratedGenrePlaylist) ? (
+          (displayResults.playlists?.length > 0 || showGeneratedSmartPlaylist) ? (
 
             <section className="hs-search-section">
 
@@ -4099,7 +3851,7 @@ async function downloadOpenedPlaylist() {
                 <div className="hs-search-section__count-tools"><strong>
                   {
                     combinedResults.counts
-                      .playlists + (showGeneratedGenrePlaylist ? 1 : 0)
+                      .playlists + (showGeneratedSmartPlaylist ? 1 : 0)
                   }
                 </strong><button {...resultsSortMenu.getSortButtonProps("playlists")} className="hs-sort-menu-dots hs-sort-menu-dots--inline" aria-label="Sort playlists" title="Sort playlists">⋮</button></div>
 
@@ -4411,13 +4163,14 @@ async function downloadOpenedPlaylist() {
                   },
                 )}
 
-                {showGeneratedGenrePlaylist ? (
+                {showGeneratedSmartPlaylist ? (
                   <div
-                    key={`genre-playlist:${normalizedQuery.toLowerCase()}`}
+                    key={`smart-playlist:${normalizedQuery.toLowerCase()}`}
                     role="button"
                     tabIndex={0}
-                    className="hs-search-track hs-search-playlist-result-row hs-search-generated-genre-playlist"
+                    className="hs-search-track hs-search-playlist-result-row hs-search-generated-smart-playlist"
                     aria-label={`Create and open personalized ${normalizedQuery} playlist`}
+                    aria-busy={generatedPlaylistBusy}
                     onClick={() => { void addGeneratedPlaylistToLibrary(); }}
                     onKeyDown={(event) => {
                       if (event.key === "Enter" || event.key === " ") {
@@ -4441,11 +4194,11 @@ async function downloadOpenedPlaylist() {
                     <span className="hs-search-track__copy">
                       <strong>{normalizedQuery}</strong>
                       <small>
-                        {displayResults.tracks.length} {displayResults.tracks.length === 1 ? "track" : "tracks"} · Personalized genre playlist
+                        {generatedPlaylistBusy ? "Creating personalized playlist…" : `Personalized playlist · ${displayResults.tracks.length} ${displayResults.tracks.length === 1 ? "track" : "tracks"}`}
                       </small>
                     </span>
                     <span className="hs-search-track__duration">
-                      {generatedPlaylistBusy ? "Creating…" : "Create"}
+                      {generatedPlaylistBusy ? "Creating…" : "Open"}
                     </span>
                   </div>
                 ) : null}
