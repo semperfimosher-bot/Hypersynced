@@ -432,6 +432,7 @@ const [
 });
 
 const [optimisticPlaylistRowDownloads, setOptimisticPlaylistRowDownloads] = useState({});
+const [playlistDurationById, setPlaylistDurationById] = useState({});
 
 const playlistRowDownloads =
   useMemo(
@@ -1542,6 +1543,50 @@ const [currentTrackIsPlaying, setCurrentTrackIsPlaying] = useState(
 
 
 
+
+  useEffect(() => {
+    let cancelled = false;
+    const missing = (displayResults.playlists ?? []).filter((playlist) => {
+      const explicit = Number(playlist?.total_duration_seconds ?? playlist?.duration_seconds);
+      const existingTracks = Array.isArray(playlist?.tracks) ? playlist.tracks : [];
+      const knownTotal = existingTracks.reduce((sum, track) => sum + Math.max(0, Number(track?.duration_seconds) || 0), 0);
+      return !(Number.isFinite(explicit) && explicit > 0) && knownTotal <= 0 && playlist?.id;
+    });
+    const loadDurations = async () => {
+      for (let index = 0; index < missing.length; index += 3) {
+        const batch = missing.slice(index, index + 3);
+        await Promise.all(batch.map(async (playlist) => {
+          const cacheKey = `${offlineOwnerKey ?? "guest"}::${String(playlist.id)}`;
+          try {
+            const cached = searchPlaylistCache.get(cacheKey);
+            let tracks = Array.isArray(cached?.tracks) ? [...cached.tracks] : [];
+            const expectedCount = Number(playlist.track_count ?? cached?.track_count);
+            if (!cached?.complete || !tracks.length) {
+              const firstPage = await getPlaylist(playlist.id, { limit: 100, offset: 0 });
+              tracks = Array.isArray(firstPage?.tracks) ? firstPage.tracks : [];
+              const totalCount = Number(firstPage?.track_count ?? expectedCount);
+              if (Number.isFinite(totalCount) && totalCount > tracks.length) {
+                for (let offset = tracks.length; offset < totalCount; offset += 100) {
+                  const page = await getPlaylist(playlist.id, { limit: 100, offset });
+                  const rows = Array.isArray(page?.tracks) ? page.tracks : [];
+                  tracks.push(...rows);
+                  if (rows.length < 100) break;
+                }
+              }
+            }
+            const total = tracks.reduce((sum, track) => sum + Math.max(0, Number(track?.duration_seconds) || 0), 0);
+            if (!cancelled && total > 0) {
+              setPlaylistDurationById((current) => ({ ...current, [String(playlist.id)]: total }));
+            }
+          } catch {
+            // Keep the row stable; a later search/open can retry hydration.
+          }
+        }));
+      }
+    };
+    void loadDurations();
+    return () => { cancelled = true; };
+  }, [displayResults.playlists, offlineOwnerKey]);
 
   const resultTotal =
     useMemo(
@@ -4233,8 +4278,8 @@ async function downloadOpenedPlaylist() {
                         </span>
 
 
-                        <span className="hs-search-track__duration" aria-label={`${playlist.title}, ${formatDuration(playlistDurationSeconds(playlist))}`} title={`${playlist.title} · ${formatDuration(playlistDurationSeconds(playlist))}`}>
-                          {formatDuration(playlistDurationSeconds(playlist))}
+                        <span className="hs-search-track__duration" aria-label={`${playlist.title}, ${formatDuration(playlistDurationById[String(playlist.id)] ?? playlistDurationSeconds(playlist))}`} title={`${playlist.title} · ${formatDuration(playlistDurationById[String(playlist.id)] ?? playlistDurationSeconds(playlist))}`}>
+                          {formatDuration(playlistDurationById[String(playlist.id)] ?? playlistDurationSeconds(playlist))}
                         </span>
 
 
