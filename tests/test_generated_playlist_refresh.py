@@ -566,7 +566,9 @@ async def test_smart_genre_playlist_refreshes_when_matching_music_is_added() -> 
             )
         )
 
-        assert refreshed_count >= 1
+        # Personalized genre playlists refresh lazily on their next read rather than
+        # forcing one full catalog scan per account during every upload.
+        assert refreshed_count == 0
 
         refreshed = await ensure_smart_playlist(
             session,
