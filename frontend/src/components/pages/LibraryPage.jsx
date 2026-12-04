@@ -5530,12 +5530,6 @@ useEffect(() => {
                     </span>
 
 
-                    <span className="hs-search-track__copy-meta">
-                      <small>
-                        {presentation.owner} · {playlist.track_count} {playlist.track_count === 1 ? "track" : "tracks"}
-                      </small>
-                    </span>
-
                     <span className="hs-search-track__duration" aria-label={`Playlist duration ${formatDuration(playlistDurationSeconds(playlist))}`} title={`Playlist duration · ${formatDuration(playlistDurationSeconds(playlist))}`}>
                       {formatDuration(playlistDurationSeconds(playlist))}
                       {playlist.is_offline_download || rowDownload?.status === "downloaded" ? <span className="hs-download-inline-check hs-search-track-download-check" title="Downloaded for offline" aria-label="Downloaded">✓</span> : null}
