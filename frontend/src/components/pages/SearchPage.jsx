@@ -3152,12 +3152,12 @@ async function downloadOpenedPlaylist() {
             }}
           >
             {playlistDownload.status === "downloading" ? (
-              <span className="hs-search-playlist-download-progress">{playlistDownloadPercent}</span>
+              <span className="hs-search-playlist-download-progress">{playlistDownloadPercent}%</span>
             ) : (
-              <Icon
-                name={playlistDownload.status === "downloaded" ? "check" : "download"}
-                size={18}
-              />
+              <>
+                <Icon name={playlistDownload.status === "downloaded" ? "check" : "download"} size={15} />
+                {playlistDownload.status === "downloaded" ? "Downloaded" : "Download"}
+              </>
             )}
           </button>
 
@@ -3188,14 +3188,8 @@ async function downloadOpenedPlaylist() {
       void toggleOpenedPlaylistSaved();
     }}
   >
-    <Icon
-      name={
-        openedPlaylist.is_saved
-          ? "check"
-          : "plus"
-      }
-      size={15}
-    />
+    <Icon name={openedPlaylist.is_saved ? "check" : "plus"} size={15} />
+    {openedPlaylist.is_saved ? "In Library" : "Add to Library"}
   </button>
 
 ) : null}
@@ -3796,6 +3790,7 @@ async function downloadOpenedPlaylist() {
                             "hs-search-track",
                             "hs-search-track-result-row",
                             "hs-search-generated-track",
+                            track.matched_field === "local_library" ? "is-local-library-match" : "",
                             selectedTrackIndex ===
                               trackIndex
                               ? "is-selected"
