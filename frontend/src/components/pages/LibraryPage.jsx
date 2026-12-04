@@ -3937,6 +3937,16 @@ useEffect(() => {
 
               <button
                 type="button"
+                className="hs-search-playlist-action hs-search-playlist-play-header"
+                disabled={genreFilteredSelectedPlaylistTracks.length === 0}
+                onClick={() => playLibraryTrackCollection(genreFilteredSelectedPlaylistTracks, 0)}
+              >
+                <Icon name="play" size={14} />
+                Play
+              </button>
+
+              <button
+                type="button"
                 className={`hs-search-playlist-action hs-search-playlist-download-header ${playlistDownload.status === "downloaded" ? "is-downloaded" : ""}`}
                 disabled={
                   selectedPlaylist.tracks.length ===
@@ -5326,9 +5336,15 @@ useEffect(() => {
                                     playlist.id,
                                   );
 
+                                const orderedTracks =
+                                  String(fullPlaylist.id) === String(selectedPlaylist?.id)
+                                    ? genreFilteredSelectedPlaylistTracks
+                                    : sortResultItems(
+                                        fullPlaylist.tracks ?? [],
+                                        sortModes.selectedPlaylistTracks,
+                                      );
                                 playLibraryTrackCollection(
-                                  fullPlaylist.tracks ??
-                                    [],
+                                  orderedTracks,
                                   0,
                                 );
                               } catch (
