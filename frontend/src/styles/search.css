@@ -11177,3 +11177,72 @@ button:disabled {
   margin: 0 !important;
   transform: translateY(-50%) !important;
 }
+
+/* Library playlist rows: reserve a fixed duration slot and overlay the
+   offline check so the time never reflows; keep the leading columns aligned
+   with the Library track rows at every breakpoint. */
+.hs-library-page .hs-library-playlist-row {
+  display: grid !important;
+  grid-template-columns: 20px 40px minmax(0, 1fr) 64px 0 !important;
+  column-gap: 8px !important;
+  padding-inline: 8px !important;
+  align-items: center !important;
+}
+.hs-library-page .hs-library-playlist-row > .hs-search-track__rank {
+  grid-column: 1 !important;
+}
+.hs-library-page .hs-library-playlist-row > .hs-search-track__art {
+  grid-column: 2 !important;
+  justify-self: start !important;
+}
+.hs-library-page .hs-library-playlist-row > .hs-search-track__copy {
+  grid-column: 3 !important;
+  min-width: 0 !important;
+  justify-self: stretch !important;
+}
+.hs-library-page .hs-library-playlist-row > .hs-search-track__duration {
+  position: relative !important;
+  inset: auto !important;
+  grid-column: 4 !important;
+  justify-self: end !important;
+  width: 42px !important;
+  min-width: 42px !important;
+  max-width: 42px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  transform: none !important;
+  text-align: left !important;
+  white-space: nowrap !important;
+  font-variant-numeric: tabular-nums !important;
+}
+.hs-library-page .hs-library-playlist-row > .hs-search-track__duration .hs-download-inline-check {
+  position: absolute !important;
+  left: calc(100% + 5px) !important;
+  top: 50% !important;
+  margin: 0 !important;
+  transform: translateY(-50%) !important;
+  pointer-events: none !important;
+}
+.hs-library-page .hs-library-playlist-row > .hs-search-track__play {
+  display: none !important;
+}
+@media (max-width: 760px) {
+  .hs-library-page .hs-library-playlist-row {
+    grid-template-columns: 40px minmax(0, 1fr) 64px !important;
+    column-gap: 9px !important;
+    padding-inline: 8px !important;
+  }
+  .hs-library-page .hs-library-playlist-row > .hs-search-track__rank {
+    display: none !important;
+  }
+  .hs-library-page .hs-library-playlist-row > .hs-search-track__art {
+    grid-column: 1 !important;
+  }
+  .hs-library-page .hs-library-playlist-row > .hs-search-track__copy {
+    grid-column: 2 !important;
+  }
+  .hs-library-page .hs-library-playlist-row > .hs-search-track__duration {
+    grid-column: 3 !important;
+    justify-self: end !important;
+  }
+}
