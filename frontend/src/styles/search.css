@@ -11050,3 +11050,14 @@ button:disabled {
   justify-self: end !important;
   transform: translateX(8px);
 }
+
+/* Library playlist detail: align the leading edge of every duration value. */
+.hs-library-page .hs-search-track--playlist-download .hs-search-track__duration {
+  justify-self: start !important;
+  text-align: left !important;
+  width: 44px !important;
+  min-width: 44px !important;
+  box-sizing: border-box !important;
+  font-variant-numeric: tabular-nums;
+  transform: none !important;
+}
