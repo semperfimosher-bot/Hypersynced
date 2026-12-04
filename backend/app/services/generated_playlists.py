@@ -13,6 +13,7 @@ from uuid import UUID
 from sqlalchemy import (
     delete,
     func,
+    literal,
     or_,
     select,
 )
@@ -948,7 +949,7 @@ class SmartRankingBatch:
 
 @dataclass
 class _SmartCandidate:
-    sort_key: tuple[int, int, float, str, str, int]
+    sort_key: tuple[float, int, float, str, str, int]
     track_id: UUID
 
     def __lt__(self, other: _SmartCandidate) -> bool:
@@ -1004,7 +1005,7 @@ async def _prepare_smart_rankings(
     statement = select(
         Track,
         func.coalesce(play_counts.c.play_count, 0),
-        func.coalesce(artist_play_counts.c.artist_play_count, 0) if artist_play_counts is not None else func.literal(0),
+        func.coalesce(artist_play_counts.c.artist_play_count, 0) if artist_play_counts is not None else literal(0),
     ).outerjoin(play_counts, play_counts.c.track_id == Track.id)
     if artist_play_counts is not None:
         statement = statement.outerjoin(artist_play_counts, artist_play_counts.c.artist_key == func.lower(Track.artist))
