@@ -189,6 +189,11 @@ export function setCachedLibrary(userKey, library) {
   if (!library || typeof library !== "object") return Promise.resolve(false);
   const snapshot = { ...library, cachedAt: Date.now() };
   libraryByOwner.set(ownerKey(userKey), snapshot);
+  if (typeof window !== "undefined") {
+    window.dispatchEvent(new CustomEvent("hypersynced:library-updated", {
+      detail: { ownerKey: ownerKey(userKey) },
+    }));
+  }
   return writeRecord(userKey, "library", "root", snapshot);
 }
 export async function getCachedArtistProfileAsync(userKey, artistName) {
