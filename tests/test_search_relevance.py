@@ -228,7 +228,7 @@ async def test_artist_search_uses_cached_generated_playlist_without_generating(
     artist_name = f"Cached Artist {run_id}"
     session_factory = get_session_factory()
     cache_lookups: list[str] = []
-    queued_jobs: list[tuple[object, tuple[str, ...]]] = []
+    queued_jobs: list[tuple[object, tuple[str, ...], bool]] = []
 
     async def cached_playlist(session, requested_artist):
         cache_lookups.append(requested_artist)
