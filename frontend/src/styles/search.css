@@ -10875,3 +10875,60 @@ button:disabled {
     max-width: 124px !important;
   }
 }
+
+/* Download completion: a quiet, handwritten-style check beside row duration. */
+.hs-download-inline-check {
+  display: inline-block !important;
+  margin-left: 7px !important;
+  color: #79b9ca !important;
+  font-family: Georgia, "Times New Roman", serif !important;
+  font-size: 13px !important;
+  font-style: italic !important;
+  font-weight: 400 !important;
+  line-height: 1 !important;
+  vertical-align: baseline !important;
+  opacity: .9 !important;
+}
+
+.hs-search-playlist-download-button.is-downloaded {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: auto !important;
+  min-width: 0 !important;
+  height: auto !important;
+  min-height: 0 !important;
+  padding: 0 3px !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  color: #79b9ca !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+.hs-search-playlist-download-button.is-downloaded .hs-download-inline-check {
+  margin: 0 !important;
+}
+
+/* A downloaded Library playlist keeps its removal action but displays only
+   the same subtle check at the far-right end of its row. */
+.hs-library-page .hs-library-playlist-row .hs-library-playlist-download-control.is-downloaded {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: auto !important;
+  min-width: 0 !important;
+  max-width: none !important;
+  height: auto !important;
+  min-height: 0 !important;
+  max-height: none !important;
+  padding: 0 3px !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  color: #79b9ca !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  transform: none !important;
+}
+.hs-library-page .hs-library-playlist-row .hs-library-playlist-download-control.is-downloaded .hs-download-inline-check {
+  margin: 0 !important;
+}
