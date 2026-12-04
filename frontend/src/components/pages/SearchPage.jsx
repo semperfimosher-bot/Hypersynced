@@ -755,7 +755,7 @@ const [currentTrackIsPlaying, setCurrentTrackIsPlaying] = useState(
     refreshLibrarySuggestions();
     const handleLibraryUpdated = (event) => {
       const updatedOwner = event?.detail?.ownerKey;
-      if (!updatedOwner || updatedOwner === String(offlineOwnerKey ?? "").trim() || updatedOwner === "anonymous") {
+      if (!updatedOwner || updatedOwner === String(offlineOwnerKey ?? "").trim() || false) {
         refreshLibrarySuggestions();
       }
     };
