@@ -10932,3 +10932,22 @@ button:disabled {
 .hs-library-page .hs-library-playlist-row .hs-library-playlist-download-control.is-downloaded .hs-download-inline-check {
   margin: 0 !important;
 }
+
+/* Keep duration and its downloaded check vertically centered in every row. */
+.hs-search-page .hs-search-track__duration,
+.hs-library-page .hs-search-track__duration,
+.hs-artist-profile-page .hs-search-track__duration {
+  display: inline-flex !important;
+  align-items: center !important;
+  align-self: center !important;
+  line-height: 1 !important;
+}
+.hs-search-page .hs-download-inline-check,
+.hs-library-page .hs-download-inline-check,
+.hs-artist-profile-page .hs-download-inline-check {
+  display: inline-flex !important;
+  align-items: center !important;
+  align-self: center !important;
+  line-height: 1 !important;
+  vertical-align: middle !important;
+}
