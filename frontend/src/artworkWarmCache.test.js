@@ -114,9 +114,9 @@ test("persisted playlist artwork is warmed again after twelve hours", async (t) 
     getItem: () => JSON.stringify(stored),
     setItem: () => {},
   };
-  let fetches = 0;
-  globalThis.fetch = async () => {
-    fetches += 1;
+  const requestedUrls = [];
+  globalThis.fetch = async (url) => {
+    requestedUrls.push(String(url));
     return new Response(new Blob(["artwork"], { type: "image/jpeg" }), {
       status: 200,
       headers: { "Content-Type": "image/jpeg" },
@@ -137,5 +137,6 @@ test("persisted playlist artwork is warmed again after twelve hours", async (t) 
     "https://cdn.example/stale.jpg",
   ], 2), 1, "only the artwork older than twelve hours should be re-warmed");
   await new Promise((resolve) => setImmediate(resolve));
-  assert.equal(fetches, 1);
+  assert.ok(requestedUrls.includes("https://cdn.example/stale.jpg"));
+  assert.ok(!requestedUrls.includes("https://cdn.example/fresh.jpg"));
 });
