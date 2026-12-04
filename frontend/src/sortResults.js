@@ -1,6 +1,7 @@
 export const RESULTS_SORT_OPTIONS = [
   { value: "alphabetical", label: "Alphabetical" },
   { value: "smart", label: "Smart" },
+  { value: "ranked", label: "Recommended" },
   { value: "albums", label: "Albums" },
   { value: "artists", label: "Artists" },
   { value: "recentlyAdded", label: "Recently Added" },
@@ -58,6 +59,8 @@ export function sortResultItems(
     Array.isArray(items)
       ? items
       : [];
+
+  if (mode === "ranked") return source;
 
   const indexed =
     source.map(
