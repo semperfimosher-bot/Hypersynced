@@ -532,9 +532,9 @@ useEffect(() => {
             ),
           ]);
 
-        setOpenedPlaylist(
-          refreshed,
-        );
+        setOpenedPlaylist((current) => current?.generated_kind === "genre"
+          ? { ...current, ...refreshed, tracks: current.tracks ?? refreshed.tracks }
+          : refreshed);
 
         const downloaded =
           downloads.find(
@@ -1000,10 +1000,10 @@ const [currentTrackIsPlaying, setCurrentTrackIsPlaying] = useState(
       }
 
       try {
-        const refreshed =
-          await getPlaylist(
-            playlistId,
-          );
+        const refreshed = await getPlaylist(
+          playlistId,
+          openedPlaylist?.generated_kind === "genre" ? { limit: 200, offset: 0 } : undefined,
+        );
 
         await reconcileDownloadedPlaylistMembership(
           refreshed,
@@ -3841,11 +3841,7 @@ async function downloadOpenedPlaylist() {
                   </p>
 
                   <small>
-                    {displayResults.tracks.length}
-                    {" "}
-                    {displayResults.tracks.length === 1
-                      ? "song"
-                      : "songs"}
+                    {displayResults.tracks.length > 200 ? "Top 200 songs shown" : (displayResults.tracks.length + " " + (displayResults.tracks.length === 1 ? "song" : "songs"))}
                   </small>
 
                   <div className="hs-search-generated-playlist__actions">
