@@ -183,24 +183,26 @@ test("search shortcut polish and instant social cache are present", () => {
 });
 
 
-test("search history suggestions and discovery shortcuts are lightweight and sparkle on hover", () => {
-  assert.match(searchPageSource, /normalizedQuery && !openedPlaylist && !suggestionsDismissed && recentSearches\.some/);
-  assert.match(searchPageSource, /setSuggestionsDismissed\(true\)/);
-  assert.match(searchPageSource, /setSuggestionsDismissed\(false\)/);
-  assert.match(searchPageSource, /hs-search-history-suggestions/);
-  assert.doesNotMatch(searchPageSource, /YOUR HISTORY/);
+test("Library text suggestions replace search history and discovery shortcuts remain lightweight", () => {
+  assert.match(searchPageSource, /getCachedLibraryAsync\\(offlineOwnerKey\\)/);
+  assert.match(searchPageSource, /librarySuggestionItems/);
+  assert.match(searchPageSource, /aria-label="Library suggestions"/);
+  assert.match(searchPageSource, /hs-search-library-suggestion/);
+  assert.match(searchPageSource, /setSuggestionsDismissed\\(true\\)/);
+  assert.match(searchPageSource, /setSuggestionsDismissed\\(false\\)/);
+  assert.doesNotMatch(searchPageSource, /readRecentSearches|saveRecentSearch|removeRecentSearch|Recent search suggestions/);
   const discoveryTiles = searchPageSource.slice(
     searchPageSource.indexOf('className="hs-search-discovery__tiles"'),
     searchPageSource.indexOf("!openedPlaylist && normalizedQuery && completedSearchQuery"),
   );
   assert.doesNotMatch(discoveryTiles, /PlaylistArtwork|artworkUrls/);
   assert.match(discoveryTiles, /hs-search-discovery__tile-art/);
-  assert.match(discoveryTiles, /discoveryPeopleArtwork\.map/);
+  assert.match(discoveryTiles, /discoveryPeopleArtwork\\.map/);
   assert.match(discoveryTiles, /hs-search-discovery__tile-sparkles/);
   assert.match(searchStylesSource, /hs-search-history-suggestions/);
   assert.match(searchStylesSource, /hs-search-discovery__tile-sparkles/);
+  assert.match(searchStylesSource, /hs-search-history-suggestion__open/);
   assert.match(searchStylesSource, /hs-search-discovery__tile-art-cover--1/);
-  assert.match(searchStylesSource, /hs-search-discovery__tile-sparkles/);
 });
 
 test("home quick picks have right-side sparkle accents and Library playlist action is right-aligned", () => {
