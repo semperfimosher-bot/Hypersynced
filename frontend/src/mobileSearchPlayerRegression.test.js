@@ -66,3 +66,17 @@ test("Library and Artist rows use animated bars as the only playback indicator",
   assert.match(styles, /hs-library-page \.hs-search-track--playlist-download \.hs-search-track__download[\s\S]*?display:\s*none !important/);
   assert.match(styles, /hs-artist-profile-page \.hs-search-track__play/);
 });
+
+
+test(
+  "renders every smart playlist query through the normal playlist index",
+  async () => {
+    const source = await import("node:fs/promises").then((fs) =>
+      fs.readFile(new URL("./components/pages/SearchPage.jsx", import.meta.url), "utf8"),
+    );
+    assert.match(source, /const showGeneratedSmartPlaylist =\\s*looksLikeSmartPlaylistQuery\\(normalizedQuery\\)/);
+    assert.match(source, /hs-search-generated-smart-playlist/);
+    assert.doesNotMatch(source, /hs-search-generated-playlist__hero/);
+    assert.doesNotMatch(source, /hs-search-generated-playlist__tracks/);
+  },
+);
