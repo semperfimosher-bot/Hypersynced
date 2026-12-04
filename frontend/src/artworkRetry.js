@@ -7,6 +7,9 @@ export function retryTransientArtwork(event, source) {
   if (!image) return false;
   const requestedSource = String(source ?? image.currentSrc ?? image.src ?? "");
   if (!/^https?:\/\//i.test(requestedSource)) return false;
+  let artworkPath = "";
+  try { artworkPath = new URL(requestedSource, "https://local.invalid").pathname; } catch { return false; }
+  if (!artworkPath.startsWith("/api/")) return false;
   if (image.dataset.artworkRetrySource && image.dataset.artworkRetrySource !== requestedSource) resetArtworkRetry(image);
   const attempts = Number(image.dataset.artworkRetryCount ?? 0);
   if (attempts >= 3) return false;
