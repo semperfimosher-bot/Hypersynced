@@ -724,31 +724,46 @@ const [currentTrackIsPlaying, setCurrentTrackIsPlaying] = useState(
 
   useEffect(() => {
     let cancelled = false;
-    getCachedLibraryAsync(offlineOwnerKey).then((library) => {
-      if (cancelled) return;
-      const tracks = Array.isArray(library?.tracks) ? library.tracks : [];
-      const playlists = [
-        ...(Array.isArray(library?.owned) ? library.owned : []),
-        ...(Array.isArray(library?.saved) ? library.saved : []),
-      ];
-      const suggestions = new Map();
-      const add = (value, kind) => {
-        const text = String(value ?? "").trim();
-        const key = text.toLocaleLowerCase();
-        if (text && !suggestions.has(key)) suggestions.set(key, { text, kind });
-      };
-      for (const track of tracks) {
-        add(track?.title, "Track");
-        add(track?.album, "Album");
-        for (const artist of splitArtistCredits(track?.artist)) add(artist, "Artist");
-        for (const genre of String(track?.genre ?? "").split(/[,;]/)) add(genre, "Genre");
+    let refreshVersion = 0;
+    const refreshLibrarySuggestions = () => {
+      const version = ++refreshVersion;
+      getCachedLibraryAsync(offlineOwnerKey).then((library) => {
+        if (cancelled || version !== refreshVersion) return;
+        const tracks = Array.isArray(library?.tracks) ? library.tracks : [];
+        const playlists = [
+          ...(Array.isArray(library?.owned) ? library.owned : []),
+          ...(Array.isArray(library?.saved) ? library.saved : []),
+        ];
+        const suggestions = new Map();
+        const add = (value, kind) => {
+          const text = String(value ?? "").trim();
+          const key = text.toLocaleLowerCase();
+          if (text && !suggestions.has(key)) suggestions.set(key, { text, kind });
+        };
+        for (const track of tracks) {
+          add(track?.title, "Track");
+          add(track?.album, "Album");
+          for (const artist of splitArtistCredits(track?.artist)) add(artist, "Artist");
+          for (const genre of String(track?.genre ?? "").split(/[,;]/)) add(genre, "Genre");
+        }
+        for (const playlist of playlists) add(playlist?.title, "Playlist");
+        setLibrarySuggestionItems([...suggestions.values()]);
+      }).catch(() => {
+        if (!cancelled && version === refreshVersion) setLibrarySuggestionItems([]);
+      });
+    };
+    refreshLibrarySuggestions();
+    const handleLibraryUpdated = (event) => {
+      const updatedOwner = event?.detail?.ownerKey;
+      if (!updatedOwner || updatedOwner === String(offlineOwnerKey ?? "").trim() || updatedOwner === "anonymous") {
+        refreshLibrarySuggestions();
       }
-      for (const playlist of playlists) add(playlist?.title, "Playlist");
-      setLibrarySuggestionItems([...suggestions.values()]);
-    }).catch(() => {
-      if (!cancelled) setLibrarySuggestionItems([]);
-    });
-    return () => { cancelled = true; };
+    };
+    window.addEventListener("hypersynced:library-updated", handleLibraryUpdated);
+    return () => {
+      cancelled = true;
+      window.removeEventListener("hypersynced:library-updated", handleLibraryUpdated);
+    };
   }, [offlineOwnerKey]);
 
   const librarySuggestions = useMemo(() => {
