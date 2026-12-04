@@ -4874,6 +4874,9 @@ useEffect(() => {
                       {formatTrackDuration(
                         track.duration_seconds,
                       )}
+                      {!focusedLibraryTrack ? (
+                        <span className="hs-download-inline-check" title="Downloaded for offline" aria-label="Downloaded">✓</span>
+                      ) : null}
                     </span>
 
                     <span className="hs-search-track__play">
