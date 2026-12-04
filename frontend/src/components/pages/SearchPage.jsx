@@ -642,7 +642,7 @@ useEffect(() => {
   const [sortModes, changeSortModes] = useState({
     tracks: "alphabetical", artists: "alphabetical", albums: "alphabetical",
     collaborations: "alphabetical", playlists: "alphabetical", people: "alphabetical",
-    openedPlaylist: "alphabetical", generatedPlaylist: "smart",
+    openedPlaylist: "alphabetical", generatedPlaylist: "ranked",
   });
 
   const [
@@ -1956,7 +1956,7 @@ const [currentTrackIsPlaying, setCurrentTrackIsPlaying] = useState(
     const cached = searchPlaylistCache.get(cacheKey) ?? seededCache;
     if (cached && !searchPlaylistCache.has(cacheKey)) searchPlaylistCache.set(cacheKey, cached);
     if ((seed?.generated_kind ?? cached?.generated_kind) === "genre") {
-      changeSortModes((current) => ({ ...current, openedPlaylist: "smart" }));
+      changeSortModes((current) => ({ ...current, openedPlaylist: "ranked" }));
     }
     if (cached?.tracks?.length) warmTrackArtwork(cached.tracks);
     if (seed?.tracks?.length) warmTrackArtwork(seed.tracks);
