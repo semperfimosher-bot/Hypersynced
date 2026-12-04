@@ -886,6 +886,47 @@ async def _load_track_candidates(
 
             return direct
 
+        # A second, broader indexed pass recovers longer-tail spelling errors
+        # without scanning an arbitrary newest-first slice of the catalog.
+        # It only runs when the normal trigram pass returned no candidates.
+        if query_tokens:
+            await session.execute(
+                select(
+                    func.set_config(
+                        "pg_trgm.word_similarity_threshold",
+                        "0.22",
+                        True,
+                    )
+                )
+            )
+            relaxed_token_conditions = []
+            for token in query_tokens:
+                token_literal = literal(token)
+                relaxed_token_conditions.append(
+                    or_(
+                        *[
+                            token_literal.bool_op("<%")(field)
+                            for field in fields
+                        ]
+                    )
+                )
+            relaxed_condition = and_(*relaxed_token_conditions)
+        else:
+            relaxed_condition = or_(*candidate_conditions)
+
+        relaxed_result = await session.execute(
+            stmt.where(relaxed_condition)
+            .order_by(
+                best_similarity.desc(),
+                Track.artist.asc(),
+                Track.title.asc(),
+            )
+            .limit(TRACK_CANDIDATE_LIMIT)
+        )
+        relaxed_candidates = list(relaxed_result.scalars().all())
+        if relaxed_candidates:
+            return relaxed_candidates
+
     if not used_postgresql_similarity:
         direct_pattern = contains_pattern
 
