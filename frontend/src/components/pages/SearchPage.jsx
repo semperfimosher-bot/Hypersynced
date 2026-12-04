@@ -4282,7 +4282,7 @@ async function downloadOpenedPlaylist() {
                             }
                           }}
                         >
-                          {rowDownload?.status === "downloaded" ? <Icon name="check" size={16} /> : rowDownload?.status === "downloading" ? <span className="hs-search-track__download-progress">{rowDownloadPercent}</span> : <Icon name="download" size={16} />}
+                          {rowDownload?.status === "downloaded" ? <span className="hs-download-inline-check" aria-label="Downloaded">✓</span> : rowDownload?.status === "downloading" ? <span className="hs-search-track__download-progress">{rowDownloadPercent}</span> : <Icon name="download" size={16} />}
                         </button>
 
                       </div>
