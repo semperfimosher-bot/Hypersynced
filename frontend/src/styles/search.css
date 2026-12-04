@@ -11113,3 +11113,45 @@ button:disabled {
   .hs-search-page .hs-search-playlist-result-row .hs-search-playlist-library-button { grid-column: 3 !important; }
   .hs-search-page .hs-search-playlist-result-row .hs-search-playlist-download-button { grid-column: 4 !important; transform: none !important; }
 }
+
+/* Mobile track rows: remove the legacy square play/download controls everywhere.
+   Keep the inline downloaded check beside duration and the animated bars for
+   the currently playing track; desktop controls are unchanged. */
+@media (max-width: 760px) {
+  .hs-search-track-list .hs-search-track__download,
+  .hs-search-track-list .hs-search-track__play > button,
+  .hs-search-track-list .hs-search-track__play > svg,
+  .hs-library-page .hs-library-track-row > .hs-search-track__download,
+  .hs-library-page .hs-library-track-row .hs-search-track__play > button,
+  .hs-artist-profile-page .hs-artist-library-track-row .hs-search-track__play > button {
+    display: none !important;
+  }
+
+  .hs-search-track-list .hs-search-track__rank {
+    display: none !important;
+  }
+
+  .hs-search-track-list .hs-search-track__play {
+    display: flex !important;
+    width: 18px !important;
+    min-width: 18px !important;
+    height: 18px !important;
+    min-height: 18px !important;
+    padding: 0 !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    justify-self: end !important;
+    align-items: center !important;
+    justify-content: center !important;
+  }
+
+  .hs-search-track-list .hs-search-track__play .hs-playing-indicator {
+    display: none;
+  }
+
+  .hs-search-track-list .hs-search-track.is-playing-track .hs-search-track__play .hs-playing-indicator {
+    display: flex !important;
+  }
+}
