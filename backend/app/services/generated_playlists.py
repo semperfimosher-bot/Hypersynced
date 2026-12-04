@@ -39,7 +39,7 @@ from .artists import (
 )
 from .search import normalize_text
 
-GENERATOR_VERSION = 3
+GENERATOR_VERSION = 4
 
 MIN_GENERATED_TRACKS = 1
 
