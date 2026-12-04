@@ -3121,7 +3121,7 @@ async function downloadOpenedPlaylist() {
 
           <button
             type="button"
-            className="hs-search-playlist-action hs-search-playlist-download-action"
+            className={`hs-search-playlist-action hs-search-playlist-download-action${playlistDownload.status === "downloaded" ? " is-downloaded" : ""}`}
             disabled={
               openedPlaylist.transient ||
               !openedPlaylist.tracks?.length ||
