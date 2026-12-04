@@ -97,9 +97,9 @@ test("Search playlist rows provide Add to Library without a Download square", as
   const search = readFileSync(new URL("./components/pages/SearchPage.jsx", import.meta.url), "utf8");
   const styles = readFileSync(new URL("./styles/search.css", import.meta.url), "utf8");
   assert.match(search, /hs-search-playlist-library-button/);
-  assert.match(search, /await savePlaylist\\(playlist\\.id\\)/);
+  assert.match(search, /await savePlaylist\(playlist\.id\)/);
   assert.doesNotMatch(search, /hs-search-playlist-download-button/);
-  assert.doesNotMatch(search, /downloadPlaylistByIdForOffline\\(playlist\\.id, currentUser/);
+  assert.doesNotMatch(search, /downloadPlaylistByIdForOffline\(playlist\.id, currentUser/);
   assert.doesNotMatch(styles, /Every Search playlist row exposes separate Library and offline actions/);
 });
 test("Library cached playlists hydrate before pending server membership reconciliation", async () => {
