@@ -419,6 +419,10 @@ function MainPage({
     ) {
       return (
         <LibraryPage
+          // Remount the Library at account boundaries so no in-flight request
+          // or component state from the previous session can block or overwrite
+          // the newly authenticated account's playlists.
+          key={String(currentUser?.id ?? currentUser?.username ?? "guest") + ":" + String(currentUser?.account_type ?? "guest")}
           currentUser={
             currentUser
           }
