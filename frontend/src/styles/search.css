@@ -11007,6 +11007,26 @@ button:disabled {
   background: #35d5f7;
 }
 
+
+
+/* Keep the playlist Download action a readable horizontal button. */
+.hs-search-playlist-view__actions .hs-search-playlist-download-action {
+  width: max-content !important;
+  min-width: 120px !important;
+  max-width: max-content !important;
+  flex: 0 0 auto !important;
+  flex-shrink: 0 !important;
+  flex-wrap: nowrap !important;
+  white-space: nowrap !important;
+  word-break: normal !important;
+  overflow-wrap: normal !important;
+  writing-mode: horizontal-tb !important;
+}
+.hs-search-playlist-view__actions .hs-search-playlist-download-action > * {
+  flex: 0 0 auto !important;
+  white-space: nowrap !important;
+}
+
 /* Local-library fallback rows keep duration and download check, but drop
    the redundant LOCAL MATCH / undefined play-count metadata column. */
 .hs-search-track.is-local-library-match .hs-search-track__signals {
