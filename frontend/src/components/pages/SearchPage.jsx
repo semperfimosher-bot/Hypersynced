@@ -3354,9 +3354,7 @@ async function downloadOpenedPlaylist() {
                 )
               )
             : (
-                openedPlaylist.tracks
-                  ?.length ??
-                0
+                openedPlaylist.track_count ?? openedPlaylist.tracks?.length ?? 0
               )}
         </strong><button {...resultsSortMenu.getSortButtonProps("openedPlaylist")} className="hs-sort-menu-dots hs-sort-menu-dots--inline">⋮</button></div>
 
