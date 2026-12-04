@@ -11063,16 +11063,15 @@ button:disabled {
 }
 
 
-/* Every Search playlist row exposes separate Library and offline actions. */
+/* Search playlist rows keep one Library action; no playlist download square. */
 .hs-search-page .hs-search-playlist-result-row {
-  grid-template-columns: 28px 46px minmax(0, 1fr) minmax(78px, auto) 32px 32px !important;
+  grid-template-columns: 28px 46px minmax(0, 1fr) minmax(78px, auto) 32px !important;
 }
 .hs-search-page .hs-search-playlist-result-row .hs-search-track__rank { grid-column: 1; }
 .hs-search-page .hs-search-playlist-result-row .hs-search-track__art { grid-column: 2; }
 .hs-search-page .hs-search-playlist-result-row .hs-search-track__copy { grid-column: 3; }
 .hs-search-page .hs-search-playlist-result-row .hs-search-track__duration { grid-column: 4; }
-.hs-search-page .hs-search-playlist-result-row .hs-search-playlist-library-button,
-.hs-search-page .hs-search-playlist-result-row .hs-search-playlist-download-button {
+.hs-search-page .hs-search-playlist-result-row .hs-search-playlist-library-button {
   display: inline-flex !important;
   align-items: center;
   justify-content: center;
@@ -11085,11 +11084,9 @@ button:disabled {
   color: #79a9bd;
   background: var(--hs-surface, #012036);
   cursor: pointer;
+  grid-column: 5;
 }
-.hs-search-page .hs-search-playlist-result-row .hs-search-playlist-library-button { grid-column: 5; }
-.hs-search-page .hs-search-playlist-result-row .hs-search-playlist-download-button { grid-column: 6; }
-.hs-search-page .hs-search-playlist-result-row .hs-search-playlist-library-button:hover:not(:disabled),
-.hs-search-page .hs-search-playlist-result-row .hs-search-playlist-download-button:hover:not(:disabled) {
+.hs-search-page .hs-search-playlist-result-row .hs-search-playlist-library-button:hover:not(:disabled) {
   color: #bcefff;
   border-color: rgba(77, 227, 255, .48);
 }
@@ -11099,19 +11096,15 @@ button:disabled {
   cursor: default;
   opacity: 1;
 }
-.hs-search-page .hs-search-playlist-result-row .hs-search-playlist-download-button.is-downloaded {
-  color: #58dff5;
-}
 @media (max-width: 720px) {
   .hs-search-page .hs-search-playlist-result-row {
-    grid-template-columns: 42px minmax(0, 1fr) 32px 32px !important;
+    grid-template-columns: 42px minmax(0, 1fr) 32px !important;
   }
   .hs-search-page .hs-search-playlist-result-row .hs-search-track__rank,
   .hs-search-page .hs-search-playlist-result-row .hs-search-track__duration { display: none !important; }
   .hs-search-page .hs-search-playlist-result-row .hs-search-track__art { grid-column: 1 !important; }
   .hs-search-page .hs-search-playlist-result-row .hs-search-track__copy { grid-column: 2 !important; }
   .hs-search-page .hs-search-playlist-result-row .hs-search-playlist-library-button { grid-column: 3 !important; }
-  .hs-search-page .hs-search-playlist-result-row .hs-search-playlist-download-button { grid-column: 4 !important; transform: none !important; }
 }
 
 /* Mobile track rows: remove the legacy square play/download controls everywhere.
