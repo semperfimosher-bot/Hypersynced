@@ -19,11 +19,13 @@ test("search playlist navigation renders the shell before awaiting playlist data
   assert.match(openHandler, /searchPlaylistCache\.get\(cacheKey\)/);
 });
 
-test("search playlist hydration fetches the first page and progressively appends ordered pages", () => {
-  assert.match(openHandler, /limit:\s*100,\s*offset:\s*0/);
+test("search playlist hydration loads 200 tracks initially and defers genre pages until the bottom", () => {
+  assert.match(openHandler, /limit:\s*200,\s*offset:\s*0/);
   assert.match(openHandler, /pageOffsets\.slice\(index,\s*index\s*\+\s*5\)/);
   assert.match(openHandler, /tracks:\s*\[\s*\.\.\.hydrated\.tracks,[\s\S]*?pages\.flatMap/);
   assert.match(openHandler, /searchPlaylistCache\.set\(cacheKey,\s*hydrated\)/);
+  assert.match(openHandler, /firstPage\?\.generated_kind === "genre"/);
+  assert.match(searchPageSource, /playlistMoreSentinelRef/);
 });
 
 test("playlist fetches are deduplicated and stale responses are guarded", () => {
