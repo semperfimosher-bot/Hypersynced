@@ -2794,7 +2794,7 @@ async function downloadOpenedPlaylist() {
 
 
   const collaborationTracks = sortResultItems(displayResults.tracks.filter(isCollaborativeTrack), sortModes.collaborations ?? "smart");
-  const generatedPlaylistTracks = sortResultItems(displayResults.tracks, sortModes.generatedPlaylist);
+  const generatedPlaylistTracks = sortResultItems(displayResults.tracks, sortModes.generatedPlaylist).slice(0, 200);
 
   const collaborationPanel = collaborationTracks.length > 0 ? (
     <SearchEntityPanel
@@ -3198,16 +3198,15 @@ async function downloadOpenedPlaylist() {
           }
           {" • "}
           {
-            openedPlaylist.tracks?.length ??
-            0
+            openedPlaylist.track_count ?? openedPlaylist.tracks?.length ?? 0
           }
           {" "}
           {
-            openedPlaylist.tracks?.length ===
-            1
+            (openedPlaylist.track_count ?? openedPlaylist.tracks?.length ?? 0) === 1
               ? "track"
               : "tracks"
           }
+          {Number(openedPlaylist.total_duration_seconds) > 0 ? " • " + formatDuration(openedPlaylist.total_duration_seconds) : ""}
         </small>
 
 
@@ -3351,9 +3350,7 @@ async function downloadOpenedPlaylist() {
                 filteredOpenedPlaylistTracks.length +
                 " / " +
                 (
-                  openedPlaylist.tracks
-                    ?.length ??
-                  0
+                  openedPlaylist.track_count ?? openedPlaylist.tracks?.length ?? 0
                 )
               )
             : (
@@ -3402,9 +3399,7 @@ async function downloadOpenedPlaylist() {
                     filteredOpenedPlaylistTracks.length +
                     " of " +
                     (
-                      openedPlaylist.tracks
-                        ?.length ??
-                      0
+                      openedPlaylist.track_count ?? openedPlaylist.tracks?.length ?? 0
                     ) +
                     " tracks"
                   )
