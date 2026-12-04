@@ -250,6 +250,14 @@ function playlistDurationSeconds(playlist) {
   return total > 0 ? total : 0;
 }
 
+function formatPlaylistDuration(totalSeconds) {
+  const totalMinutes = Math.floor(Math.max(0, Number(totalSeconds) || 0) / 60);
+  if (totalMinutes < 60) return `${totalMinutes} min`;
+  const hours = Math.floor(totalMinutes / 60);
+  const minutes = totalMinutes % 60;
+  return minutes ? `${hours} hr ${minutes} min` : `${hours} hr`;
+}
+
 function SearchPage({
   query,
   onQueryChange,
@@ -4134,8 +4142,8 @@ async function downloadOpenedPlaylist() {
                         </span>
 
 
-                        <span className="hs-search-track__duration" aria-label={`${playlist.title}, ${formatDuration(playlistDurationById[String(playlist.id)] ?? playlistDurationSeconds(playlist))}`} title={`${playlist.title} · ${formatDuration(playlistDurationById[String(playlist.id)] ?? playlistDurationSeconds(playlist))}`}>
-                          {formatDuration(playlistDurationById[String(playlist.id)] ?? playlistDurationSeconds(playlist))}
+                        <span className="hs-search-track__duration" aria-label={`${playlist.title}, ${formatPlaylistDuration(playlistDurationById[String(playlist.id)] ?? playlistDurationSeconds(playlist))}`} title={`${playlist.title} · ${formatPlaylistDuration(playlistDurationById[String(playlist.id)] ?? playlistDurationSeconds(playlist))}`}>
+                          {formatPlaylistDuration(playlistDurationById[String(playlist.id)] ?? playlistDurationSeconds(playlist))}
                         </span>
 
 
@@ -4175,38 +4183,7 @@ async function downloadOpenedPlaylist() {
                         </button>
                         ) : null}
 
-                        <button
-                          type="button"
-                          className={`hs-search-track__download hs-search-playlist-download-button ${rowDownload?.status === "downloaded" ? "is-downloaded" : rowDownload?.status === "downloading" ? "is-downloading" : ""}`}
-                          title={rowDownload?.status === "downloaded" ? "Downloaded for offline" : rowDownload?.status === "downloading" ? `Downloading ${rowDownloadPercent}%` : "Download playlist"}
-                          aria-label={rowDownload?.status === "downloaded" ? `${playlist.title} downloaded` : `Download ${playlist.title}`}
-                          disabled={Boolean(playlist.transient) || rowDownload?.status === "downloaded" || rowDownload?.status === "downloading"}
-                          onClick={async (event) => {
-                            event.stopPropagation();
-                            if (playlist.transient || rowDownload?.status === "downloaded" || rowDownload?.status === "downloading") return;
-                            if (!isRegistered) {
-                              onOpenAuth?.();
-                              return;
-                            }
-                            const playlistId = String(playlist.id);
-                            setOptimisticSavedPlaylistIds((current) => new Set([...current, playlistId]));
-                            setOptimisticPlaylistRowDownloads((current) => ({ ...current, [playlistId]: { status: "downloading", progress: 0 } }));
-                            if (!playlist.is_owner && !playlist.is_saved) {
-                              const ownerKey = currentUser?.id ?? currentUser?.username ?? "anonymous";
-                              applySavedPlaylistMembership(ownerKey, { ...playlist, is_saved: true }, true);
-                              window.dispatchEvent(new CustomEvent("hypersync:library-changed", { detail: { phase: "optimistic", playlist: { ...playlist, is_saved: true }, saved: true, ownerKey } }));
-                            }
-                            try {
-                              await downloadPlaylistByIdForOffline(playlist.id, currentUser, { ensureSaved: true });
-                              setOptimisticPlaylistRowDownloads((current) => ({ ...current, [playlistId]: { status: "downloaded", progress: 1 } }));
-                            } catch (requestError) {
-                              setOptimisticPlaylistRowDownloads((current) => ({ ...current, [playlistId]: { status: "error", progress: 0 } }));
-                              setPlaylistError(requestError instanceof Error ? requestError.message : "Unable to download playlist.");
-                            }
-                          }}
-                        >
-                          {rowDownload?.status === "downloaded" ? <span className="hs-download-inline-check hs-search-track-download-check" aria-label="Downloaded">✓</span> : rowDownload?.status === "downloading" ? <span className="hs-search-track__download-progress">{rowDownloadPercent}</span> : <Icon name="download" size={16} />}
-                        </button>
+
 
                       </div>
                     );
@@ -4260,25 +4237,7 @@ async function downloadOpenedPlaylist() {
                     >
                       <Icon name="plus" size={15} />
                     </button>
-                    <button
-                      type="button"
-                      className="hs-search-track__download hs-search-playlist-download-button"
-                      aria-label={`Download ${normalizedQuery} playlist`}
-                      title="Create playlist and download for offline"
-                      disabled={generatedPlaylistBusy}
-                      onClick={async (event) => {
-                        event.stopPropagation();
-                        const playlist = await addGeneratedPlaylistToLibrary();
-                        if (!playlist?.id) return;
-                        try {
-                          await downloadPlaylistByIdForOffline(playlist.id, currentUser, { ensureSaved: true });
-                        } catch (requestError) {
-                          setPlaylistError(requestError instanceof Error ? requestError.message : "Unable to download playlist.");
-                        }
-                      }}
-                    >
-                      <Icon name="download" size={16} />
-                    </button>
+
                   </div>
                 ) : null}
 
