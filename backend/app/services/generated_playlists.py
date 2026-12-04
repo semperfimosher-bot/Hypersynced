@@ -1002,13 +1002,24 @@ async def _prepare_smart_rankings(
             .subquery()
         )
 
+    artist_play_count_expression = (
+        func.coalesce(artist_play_counts.c.artist_play_count, 0)
+        if artist_play_counts is not None
+        else literal(0)
+    )
     statement = select(
         Track,
         func.coalesce(play_counts.c.play_count, 0),
-        func.coalesce(artist_play_counts.c.artist_play_count, 0) if artist_play_counts is not None else literal(0),
-    ).outerjoin(play_counts, play_counts.c.track_id == Track.id)
+        artist_play_count_expression,
+    ).outerjoin(
+        play_counts,
+        play_counts.c.track_id == Track.id,
+    )
     if artist_play_counts is not None:
-        statement = statement.outerjoin(artist_play_counts, artist_play_counts.c.artist_key == func.lower(Track.artist))
+        statement = statement.outerjoin(
+            artist_play_counts,
+            artist_play_counts.c.artist_key == func.lower(Track.artist),
+        )
     result = await session.stream(
         statement
         .where(
@@ -1030,7 +1041,10 @@ async def _prepare_smart_rankings(
                     score = smart_track_score(track, query)
                     if score <= 0:
                         continue
-                    taste_score = min(int(play_count or 0), 40) * 7.0 + min(int(artist_play_count or 0), 80) * 2.5
+                    taste_score = (
+                        min(int(play_count or 0), 40) * 7.0
+                        + min(int(artist_play_count or 0), 80) * 2.5
+                    )
                     candidate = _SmartCandidate(
                         (-(score + taste_score), -int(play_count or 0), -created,
                          track.artist.casefold(), track.title.casefold(), ordinal),
