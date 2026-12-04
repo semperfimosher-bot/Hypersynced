@@ -1248,7 +1248,9 @@ async def refresh_smart_playlists_for_track(
         ).where(
             Playlist.owner_id.is_not(None),
             Playlist.visibility == "generated",
-            Playlist.generated_kind.in_(("smart", "genre")),
+            # Genre playlists are personalized and refreshed lazily on read;
+            # avoid a full per-account catalog scan in the upload worker.
+            Playlist.generated_kind == "smart",
             Playlist.generated_query.is_not(None),
         ).order_by(Playlist.id).limit(SMART_REFRESH_TARGET_BATCH_SIZE)
         if changed_at is not None:
