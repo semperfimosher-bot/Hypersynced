@@ -85,7 +85,20 @@ def normalize_text(
     if not value:
         return ""
 
-    return " ".join(value.casefold().split())
+    # Normalize accents and punctuation so visually equivalent catalog names
+    # (for example, "Beyoncé" / "Beyonce" or "AC/DC" / "AC DC") share a
+    # stable matching representation without changing the stored display text.
+    decomposed = unicodedata.normalize("NFKD", value.casefold())
+    without_marks = "".join(
+        character
+        for character in decomposed
+        if not unicodedata.combining(character)
+    )
+    normalized = "".join(
+        character if character.isalnum() else " "
+        for character in without_marks
+    )
+    return " ".join(normalized.split())
 
 
 def extract_featured_artists(
