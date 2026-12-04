@@ -27,7 +27,7 @@ test(
         isConnected: true,
       };
 
-      for (let attempt = 0; attempt < 3; attempt += 1) {
+      for (let attempt = 0; attempt < 6; attempt += 1) {
         assert.equal(
           retryTransientArtwork(
             { currentTarget: image },
@@ -45,7 +45,7 @@ test(
         false,
       );
       assert.equal(scheduled.length, 3);
-      assert.ok(scheduled.every(({ delay }) => delay >= 750 && delay < 5_000));
+      assert.ok(scheduled.every(({ delay }) => delay >= 1_000 && delay < 15_350));
 
       scheduled[0].callback();
       assert.equal(image.src, image.dataset.artworkRetrySource);

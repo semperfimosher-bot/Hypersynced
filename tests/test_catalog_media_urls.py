@@ -327,8 +327,10 @@ async def test_artwork_proxy_redirects_to_b2_without_server_side_stream(
         "https://b2.example.test/artwork/private.jpg?signature=test"
     )
     assert response.headers["cache-control"] == (
-        "public, max-age=3600, stale-while-revalidate=7200"
+        "no-store, no-cache, must-revalidate, max-age=0"
     )
+    assert response.headers["cdn-cache-control"] == "no-store"
+    assert response.headers["surrogate-control"] == "no-store"
 
 
 @pytest.mark.asyncio

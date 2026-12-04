@@ -718,16 +718,16 @@ async def get_track_artwork(track_id: UUID):
             headers={"Retry-After": "5"},
         ) from exc
 
-    settings = get_settings()
-    cache_seconds = min(max(int(settings.client_cache_hours * 3600), 300), 3600)
     return RedirectResponse(
         url=destination,
         status_code=302,
         headers={
-            "Cache-Control": (
-                f"public, max-age={cache_seconds}, "
-                f"stale-while-revalidate={cache_seconds * 2}"
-            ),
+            # Do not cache a short-lived signed destination; cache the image itself.
+            "Cache-Control": "no-store, no-cache, must-revalidate, max-age=0",
+            "CDN-Cache-Control": "no-store",
+            "Surrogate-Control": "no-store",
+            "Pragma": "no-cache",
+            "Expires": "0",
             "Vary": "Origin",
         },
     )

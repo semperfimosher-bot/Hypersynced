@@ -156,3 +156,34 @@ test(
     assert.equal(getOfflineDownloadWorkerCount(12, -4), 1);
   },
 );
+
+test("download retries recover from 502/503 and respect Retry-After", async () => {
+  const { retryDownloadRequest, isRetryableDownloadError } = await import("./offlineDownloadMath.js");
+  let calls = 0; const delays = [];
+  const value = await retryDownloadRequest(async () => {
+    calls += 1;
+    if (calls < 3) { const error = new Error("temporary gateway failure"); error.status = 503; throw error; }
+    return "complete";
+  }, { wait: async (delay) => delays.push(delay), random: () => 0 });
+  assert.equal(value, "complete"); assert.equal(calls, 3); assert.deepEqual(delays, [500, 1000]);
+  assert.equal(isRetryableDownloadError(Object.assign(new Error("missing"), { status: 404 })), false);
+  assert.equal(isRetryableDownloadError(new DOMException("cancelled", "AbortError")), false);
+  const retryAfter = [];
+  await retryDownloadRequest(async () => { const error = new Error("busy"); error.status = 503; error.retryAfter = "2"; if (!retryAfter.length) throw error; return true; }, { wait: async (delay) => retryAfter.push(delay) });
+  assert.deepEqual(retryAfter, [2000]);
+});
+
+test("partial and failed playlist jobs stay visible with completed tracks marked", async () => {
+  const { isVisiblePlaylistDownloadJob, buildPersistedPlaylistDownloadSnapshot } = await import("./playlistDownloadUpdates.js");
+  for (const state of ["downloading", "paused", "error", "complete"]) {
+    assert.equal(isVisiblePlaylistDownloadJob({ id: "playlist:user:one", kind: "playlist", ownerKey: "user", state }, "user"), true);
+  }
+  assert.equal(isVisiblePlaylistDownloadJob({ id: "playlist:other:one", kind: "playlist", ownerKey: "other", state: "error" }, "user"), false);
+  const snapshot = buildPersistedPlaylistDownloadSnapshot({ id: "playlist:user:one", ownerKey: "user", playlistId: "one", state: "error", totalBytes: 1000 }, [
+    { trackId: "done", state: "PINNED", cachedBytes: 600 },
+    { trackId: "pending", state: "PARTIAL", cachedBytes: 100 },
+  ]);
+  assert.equal(snapshot.state, "paused");
+  assert.equal(snapshot.trackProgress.done.status, "downloaded");
+  assert.equal(snapshot.trackProgress.pending.status, "downloading");
+});

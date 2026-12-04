@@ -12,11 +12,11 @@ export function retryTransientArtwork(event, source) {
   if (!artworkPath.startsWith("/api/")) return false;
   if (image.dataset.artworkRetrySource && image.dataset.artworkRetrySource !== requestedSource) resetArtworkRetry(image);
   const attempts = Number(image.dataset.artworkRetryCount ?? 0);
-  if (attempts >= 3) return false;
+  if (attempts >= 6) return false;
   const nextAttempt = attempts + 1;
   image.dataset.artworkRetryCount = String(nextAttempt);
   image.dataset.artworkRetrySource = requestedSource;
-  const baseDelay = Math.min(4_000, 750 * (2 ** attempts));
+  const baseDelay = Math.min(15_000, 1_000 * (2 ** attempts));
   const jitter = Math.floor(Math.random() * 350);
   window.setTimeout(() => {
     if (!image.isConnected || String(currentImageSource(image) ?? "") !== requestedSource) return;

@@ -115,9 +115,12 @@ def get_b2_s3_client():
         aws_secret_access_key=(settings.b2_application_key),
         config=Config(
             signature_version="s3v4",
-            s3={
-                "addressing_style": "path",
-            },
+            retries={"max_attempts": 5, "mode": "standard"},
+            connect_timeout=5,
+            read_timeout=60,
+            max_pool_connections=24,
+            tcp_keepalive=True,
+            s3={"addressing_style": "path"},
         ),
     )
 
