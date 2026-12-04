@@ -416,6 +416,9 @@ const [
   playlistActionBusy,
   setPlaylistActionBusy,
 ] = useState(false);
+const [generatedPlaylistBusy, setGeneratedPlaylistBusy] = useState(false);
+const playlistMoreLoadingRef = useRef(false);
+const playlistMoreSentinelRef = useRef(null);
 
 const [
   playlistDownload,
@@ -954,6 +957,36 @@ const [currentTrackIsPlaying, setCurrentTrackIsPlaying] = useState(
   }, [preferenceReady, normalizedQuery]);
 
 
+  useEffect(() => {
+    const playlist = openedPlaylist;
+    if (!playlist?.id || playlist.generated_kind !== "genre" || playlist.complete) return undefined;
+    const sentinel = playlistMoreSentinelRef.current;
+    if (!sentinel || typeof IntersectionObserver === "undefined") return undefined;
+    const observer = new IntersectionObserver((entries) => {
+      if (!entries.some((entry) => entry.isIntersecting) || playlistMoreLoadingRef.current) return;
+      const offset = Array.isArray(playlist.tracks) ? playlist.tracks.length : 0;
+      const total = Number(playlist.track_count ?? 0);
+      if (offset >= total) { setOpenedPlaylist((current) => current?.id === playlist.id ? { ...current, complete: true } : current); return; }
+      playlistMoreLoadingRef.current = true;
+      void getPlaylist(playlist.id, { limit: 200, offset }).then((page) => {
+        const rows = Array.isArray(page?.tracks) ? page.tracks : [];
+        setOpenedPlaylist((current) => {
+          if (String(current?.id) !== String(playlist.id)) return current;
+          const known = new Set((current.tracks ?? []).map((track) => String(track.id)));
+          const nextTracks = [...(current.tracks ?? []), ...rows.filter((track) => !known.has(String(track.id)))];
+          const complete = nextTracks.length >= Number(current.track_count ?? page?.track_count ?? 0) || rows.length === 0;
+          const next = { ...current, ...page, tracks: nextTracks, complete, transient: false };
+          const cacheKey = String(offlineOwnerKey ?? "guest") + "::" + String(playlist.id);
+          searchPlaylistCache.set(cacheKey, next);
+          void setCachedPlaylist(offlineOwnerKey, next).catch(() => {});
+          return next;
+        });
+        warmTrackArtwork(rows);
+      }).catch(() => {}).finally(() => { playlistMoreLoadingRef.current = false; });
+    }, { rootMargin: "700px 0px" });
+    observer.observe(sentinel);
+    return () => observer.disconnect();
+  }, [openedPlaylist?.id, openedPlaylist?.generated_kind, openedPlaylist?.tracks?.length, openedPlaylist?.track_count, openedPlaylist?.complete, offlineOwnerKey]);
   useQuietRefresh(
     async () => {
       const playlistId =
@@ -2226,6 +2259,19 @@ function playOpenedPlaylist(
 }
 
 
+async function addGeneratedPlaylistToLibrary() {
+  if (!isRegistered) { onOpenAuth?.(); return; }
+  if (generatedPlaylistBusy || !normalizedQuery) return;
+  setGeneratedPlaylistBusy(true);
+  setSearchError("");
+  try {
+    const playlist = await generateSmartPlaylist(normalizedQuery);
+    if (!playlist?.id) throw new Error("HyperSynced could not create this playlist.");
+    openSearchPlaylist(playlist);
+  } catch (error) {
+    setSearchError(error instanceof Error ? error.message : "Unable to add this playlist to your Library.");
+  } finally { setGeneratedPlaylistBusy(false); }
+}
 async function playSearchCollection(
   query,
 ) {
@@ -3665,7 +3711,11 @@ async function downloadOpenedPlaylist() {
             );
           },
         )}
-
+        {openedPlaylist.generated_kind === "genre" && !openedPlaylist.complete ? (
+          <div ref={playlistMoreSentinelRef} className="hs-playlist-more-loading" role="status" aria-live="polite">
+            Loading more genre tracks…
+          </div>
+        ) : null}
       </div>
       )}
 
@@ -3804,6 +3854,14 @@ async function downloadOpenedPlaylist() {
                   </small>
 
                   <div className="hs-search-generated-playlist__actions">
+                    <button
+                      type="button"
+                      disabled={generatedPlaylistBusy || displayResults.tracks.length === 0}
+                      onClick={() => { void addGeneratedPlaylistToLibrary(); }}
+                    >
+                      <Icon name="plus" size={15} />
+                      {generatedPlaylistBusy ? "Creating playlist…" : "Add to Library"}
+                    </button>
                     <button
                       type="button"
                       disabled={
