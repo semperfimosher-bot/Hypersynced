@@ -3262,7 +3262,7 @@ async function downloadOpenedPlaylist() {
               ? "track"
               : "tracks"
           }
-          {Number(openedPlaylist.total_duration_seconds) > 0 ? " • " + formatDuration(openedPlaylist.total_duration_seconds) : ""}
+          {Number(openedPlaylist.total_duration_seconds) > 0 ? " • " + formatPlaylistDuration(openedPlaylist.total_duration_seconds) : ""}
         </small>
 
 
