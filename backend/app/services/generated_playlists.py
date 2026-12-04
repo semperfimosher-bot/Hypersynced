@@ -962,7 +962,7 @@ async def _prepare_smart_rankings(
     *,
     user_id: UUID | None = None,
 ) -> SmartRankingBatch:
-    """Stream the catalog once; keep every direct-genre match and cap other mixes."
+    """Stream the catalog once; keep every direct-genre match and cap other mixes."""
     heaps: dict[str, list[_SmartCandidate]] = {
         _normalized_query(query): [] for query in queries
     }
@@ -988,15 +988,28 @@ async def _prepare_smart_rankings(
     if user_id is not None:
         play_count_query = play_count_query.where(ListeningEvent.user_id == user_id)
     play_counts = play_count_query.subquery()
-
-    result = await session.stream(
-        select(
-            Track,
-            func.coalesce(
-                play_counts.c.play_count,
-                0,
-            ),
+    artist_play_counts = None
+    if user_id is not None:
+        artist_play_counts = (
+            select(
+                func.lower(Track.artist).label("artist_key"),
+                func.count(ListeningEvent.id).label("artist_play_count"),
+            )
+            .join(ListeningEvent, ListeningEvent.track_id == Track.id)
+            .where(ListeningEvent.user_id == user_id)
+            .group_by(func.lower(Track.artist))
+            .subquery()
         )
+
+    statement = select(
+        Track,
+        func.coalesce(play_counts.c.play_count, 0),
+        func.coalesce(artist_play_counts.c.artist_play_count, 0) if artist_play_counts is not None else func.literal(0),
+    ).outerjoin(play_counts, play_counts.c.track_id == Track.id)
+    if artist_play_counts is not None:
+        statement = statement.outerjoin(artist_play_counts, artist_play_counts.c.artist_key == func.lower(Track.artist))
+    result = await session.stream(
+        statement
         .outerjoin(
             play_counts,
             play_counts.c.track_id == Track.id,
@@ -1014,14 +1027,15 @@ async def _prepare_smart_rankings(
         async for rows in result.partitions(256):
             # Yield between bounded partitions so worker cancellation/deadlines apply.
             await asyncio.sleep(0)
-            for track, play_count in rows:
+            for track, play_count, artist_play_count in rows:
                 created = track.created_at.timestamp() if track.created_at is not None else 0.0
                 for query, heap in heaps.items():
                     score = smart_track_score(track, query)
                     if score <= 0:
                         continue
+                    taste_score = min(int(play_count or 0), 40) * 7.0 + min(int(artist_play_count or 0), 80) * 2.5
                     candidate = _SmartCandidate(
-                        (-score, -int(play_count or 0), -created,
+                        (-(score + taste_score), -int(play_count or 0), -created,
                          track.artist.casefold(), track.title.casefold(), ordinal),
                         track.id,
                     )
