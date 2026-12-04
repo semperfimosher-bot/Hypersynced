@@ -3412,6 +3412,7 @@ async function downloadOpenedPlaylist() {
                 {...trackActionMenu.getTriggerProps(track)}
                 className={[
                   "hs-search-track",
+                        track.matched_field === "local_library" ? "is-local-library-match" : "",
                   "hs-search-track--playlist-download",
 
                   isCurrentTrack ? "is-current-track" : "",
