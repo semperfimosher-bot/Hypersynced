@@ -3,10 +3,11 @@ import { refreshSearchArtwork } from "./searchArtworkCache.js";
 const MAX_WARMED_ARTWORK_URLS = 600;
 const PERSISTED_ARTWORK_URLS_KEY = "hypersynced:warmed-artwork-urls:v1";
 const PERSISTED_ARTWORK_URL_LIMIT = 600;
+const ARTWORK_REWARM_AFTER_MS = 12 * 60 * 60 * 1000;
 const MAX_PRECONNECTED_ORIGINS = 4;
 const MAX_PREFETCH_CONCURRENCY = 3;
 const MAX_PREFETCH_PER_BATCH = 8;
-const warmedArtworkUrls = new Set();
+const warmedArtworkUrls = new Map();
 const warmedArtworkOrigins = new Set();
 const pendingArtworkFetches = new Set();
 const artworkFetchQueue = [];
@@ -14,12 +15,19 @@ const artworkFetchQueue = [];
 function readPersistedArtworkUrls() {
   try {
     const raw = globalThis.localStorage?.getItem(PERSISTED_ARTWORK_URLS_KEY);
-    const urls = raw ? JSON.parse(raw) : [];
-    return Array.isArray(urls) ? urls.filter((url) => typeof url === "string").slice(-PERSISTED_ARTWORK_URL_LIMIT) : [];
+    const saved = raw ? JSON.parse(raw) : [];
+    if (!Array.isArray(saved)) return [];
+    const now = Date.now();
+    return saved
+      .filter((entry) => entry && typeof entry.url === "string" && Number.isFinite(Number(entry.warmedAt)) && now - Number(entry.warmedAt) < ARTWORK_REWARM_AFTER_MS)
+      .slice(-PERSISTED_ARTWORK_URL_LIMIT);
   } catch { return []; }
 }
 function persistWarmedArtworkUrls() {
-  try { globalThis.localStorage?.setItem(PERSISTED_ARTWORK_URLS_KEY, JSON.stringify([...warmedArtworkUrls].slice(-PERSISTED_ARTWORK_URL_LIMIT))); } catch {}
+  try {
+    const saved = [...warmedArtworkUrls.entries()].slice(-PERSISTED_ARTWORK_URL_LIMIT).map(([url, warmedAt]) => ({ url, warmedAt }));
+    globalThis.localStorage?.setItem(PERSISTED_ARTWORK_URLS_KEY, JSON.stringify(saved));
+  } catch {}
 }
 function rawArtwork(track) {
   return track?.artwork_url ?? track?.artworkUrl ?? track?.cover_url ?? track?.image_url ?? null;
@@ -61,8 +69,8 @@ export function warmArtworkUrls(rawUrls, limit = 8, _priority = false) {
     if (prepared >= batchLimit) break;
     const url = resolveArtworkUrl(raw);
     if (!url || warmedArtworkUrls.has(url)) continue;
-    warmedArtworkUrls.add(url); primeArtworkOrigin(url); artworkFetchQueue.push(url);
-    while (warmedArtworkUrls.size > MAX_WARMED_ARTWORK_URLS) warmedArtworkUrls.delete(warmedArtworkUrls.values().next().value);
+    warmedArtworkUrls.set(url, Date.now()); primeArtworkOrigin(url); artworkFetchQueue.push(url);
+    while (warmedArtworkUrls.size > MAX_WARMED_ARTWORK_URLS) warmedArtworkUrls.delete(warmedArtworkUrls.keys().next().value);
     prepared += 1;
   }
   if (prepared) { persistWarmedArtworkUrls(); drainArtworkFetchQueue(); }
@@ -83,4 +91,6 @@ export function warmPlaylistArtwork(playlists, limit = 8) {
   }
   return warmArtworkUrls(urls, limit, true);
 }
-if (globalThis.document?.head) warmArtworkUrls(readPersistedArtworkUrls(), 4, true);
+if (globalThis.document?.head) {
+  for (const entry of readPersistedArtworkUrls()) warmedArtworkUrls.set(entry.url, Number(entry.warmedAt));
+}

@@ -410,6 +410,7 @@ function LibraryPage({
 const [currentTrackIsPlaying, setCurrentTrackIsPlaying] = useState(
   () => Boolean(player.getState()?.trackId && !player.getState()?.paused),
 );
+const [playlistDetailsRevision, setPlaylistDetailsRevision] = useState(0);
 
 useEffect(() => {
   return player.subscribe((nextState) => {
@@ -2036,6 +2037,7 @@ useEffect(() => {
       .then(async (playlist) => {
         await setCachedPlaylist(libraryCacheKey, playlist);
         warmPlaylistArtwork([playlist]);
+        setPlaylistDetailsRevision((revision) => revision + 1);
         return playlist;
       })
       .finally(() => {
@@ -2055,6 +2057,7 @@ useEffect(() => {
     const cached = await getCachedPlaylistAsync(libraryCacheKey, playlistId).catch(() => null);
     if (cached?.tracks?.length) {
       warmPlaylistArtwork([cached]);
+      setPlaylistDetailsRevision((revision) => revision + 1);
       return;
     }
     await requestPlaylistDetails(playlistId).catch(() => null);
@@ -5284,6 +5287,10 @@ useEffect(() => {
                       100,
                   );
 
+                const cachedPlaylistDetails = getCachedPlaylist(libraryCacheKey, playlist.id);
+                const playlistTracks = Array.isArray(playlist.tracks) ? playlist.tracks : (cachedPlaylistDetails?.tracks ?? []);
+                const playlistIsPlaying = currentTrackIsPlaying && Boolean(currentTrackId) && playlistTracks.some((track) => String(track?.id ?? "") === currentTrackId);
+
                 return (
                   <div
                     key={
@@ -5453,6 +5460,7 @@ useEffect(() => {
                     ]
                       .filter(Boolean)
                       .join(" ")}
+                    data-playlist-details-revision={playlistDetailsRevision}
                     onMouseEnter={() => {
                       void prefetchPlaylistDetails(playlist.id);
                     }}
@@ -5608,6 +5616,7 @@ useEffect(() => {
                             : <Icon name="download" size={9} />
                         )}
                       </button>
+                      {playlistIsPlaying ? <PlayingIndicator /> : null}
                     </span>
 
                   </div>

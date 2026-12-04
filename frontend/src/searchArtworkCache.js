@@ -3,7 +3,7 @@ import {
   putArtworkCacheResponse,
 } from "./artworkCacheStorage.js";
 
-const REVALIDATE_MS = 24 * 60 * 60 * 1000;
+const REVALIDATE_MS = 12 * 60 * 60 * 1000;
 const MAX_SEARCH_ARTWORK_BYTES = 2 * 1024 * 1024;
 const inflight = new Map();
 

@@ -94,3 +94,48 @@ test("artwork warming deduplicates origins and caps connection hints", async (t)
   ], 8);
   assert.equal(fake.links.filter((link) => link.rel === "preconnect").length, 4);
 });
+
+
+test("persisted playlist artwork is warmed again after twelve hours", async (t) => {
+  const originalDocument = globalThis.document;
+  const originalLocalStorage = globalThis.localStorage;
+  const originalFetch = globalThis.fetch;
+  const now = Date.now();
+  const stored = [
+    { url: "https://cdn.example/fresh.jpg", warmedAt: now - 60 * 60 * 1000 },
+    { url: "https://cdn.example/stale.jpg", warmedAt: now - 13 * 60 * 60 * 1000 },
+  ];
+  globalThis.document = {
+    baseURI: "https://app.example/",
+    head: { appendChild: () => {} },
+    createElement: () => ({}),
+  };
+  globalThis.localStorage = {
+    getItem: () => JSON.stringify(stored),
+    setItem: () => {},
+  };
+  let fetches = 0;
+  globalThis.fetch = async () => {
+    fetches += 1;
+    return new Response(new Blob(["artwork"], { type: "image/jpeg" }), {
+      status: 200,
+      headers: { "Content-Type": "image/jpeg" },
+    });
+  };
+  t.after(() => {
+    if (originalDocument === undefined) delete globalThis.document;
+    else globalThis.document = originalDocument;
+    if (originalLocalStorage === undefined) delete globalThis.localStorage;
+    else globalThis.localStorage = originalLocalStorage;
+    if (originalFetch === undefined) delete globalThis.fetch;
+    else globalThis.fetch = originalFetch;
+  });
+
+  const { warmArtworkUrls } = await import(`./artworkWarmCache.js?twelve-hour-refresh=${Date.now()}`);
+  assert.equal(warmArtworkUrls([
+    "https://cdn.example/fresh.jpg",
+    "https://cdn.example/stale.jpg",
+  ], 2), 1, "only the artwork older than twelve hours should be re-warmed");
+  await new Promise((resolve) => setImmediate(resolve));
+  assert.equal(fetches, 1);
+});
