@@ -3445,7 +3445,7 @@ useEffect(() => {
 
                 <span className="hs-search-track__duration">
                   {formatTrackDuration(track.duration_seconds)}
-                  {downloadedTrackIds.has(String(track.id)) ? <span className="hs-download-inline-check" title="Downloaded for offline" aria-label="Downloaded">✓</span> : null}
+                  {downloadedTrackIds.has(String(track.id)) ? <span className="hs-download-inline-check hs-search-track-download-check" title="Downloaded for offline" aria-label="Downloaded">✓</span> : null}
                 </span>
 
                 <span className="hs-search-track__play">
@@ -4386,7 +4386,7 @@ useEffect(() => {
 
                       <span className="hs-search-track__duration">
                         {formatTrackDuration(track.duration_seconds)}
-                        {trackDownloaded ? <span className="hs-download-inline-check" title="Downloaded for offline" aria-label="Downloaded">✓</span> : null}
+                        {trackDownloaded ? <span className="hs-download-inline-check hs-search-track-download-check" title="Downloaded for offline" aria-label="Downloaded">✓</span> : null}
                       </span>
 
 
@@ -4875,7 +4875,7 @@ useEffect(() => {
                         track.duration_seconds,
                       )}
                       {!focusedLibraryTrack ? (
-                        <span className="hs-download-inline-check" title="Downloaded for offline" aria-label="Downloaded">✓</span>
+                        <span className="hs-download-inline-check hs-search-track-download-check" title="Downloaded for offline" aria-label="Downloaded">✓</span>
                       ) : null}
                     </span>
 
@@ -5599,7 +5599,7 @@ useEffect(() => {
                           <span className="hs-search-track__download-progress">{rowDownloadPercent}</span>
                         ) : (
                           {playlist.is_offline_download || rowDownload?.status === "downloaded"
-                            ? <span className="hs-download-inline-check" aria-label="Downloaded">✓</span>
+                            ? <span className="hs-download-inline-check hs-search-track-download-check" aria-label="Downloaded">✓</span>
                             : <Icon name="download" size={9} />}
                         )}
                       </button>
