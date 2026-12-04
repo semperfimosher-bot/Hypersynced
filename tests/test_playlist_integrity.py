@@ -274,8 +274,8 @@ async def test_maintenance_batch_reuses_one_stream_for_same_query_across_owners(
             password_hash="unused", account_type="registered",
         ))
         await session.commit()
-        await ensure_smart_playlist(session, user_id, "country")
-        await ensure_smart_playlist(session, second_id, "country")
+        await ensure_smart_playlist(session, user_id, "country roadtrip")
+        await ensure_smart_playlist(session, second_id, "country roadtrip")
 
         calls = 0
         original = generated._prepare_smart_rankings
@@ -331,7 +331,7 @@ async def test_worker_smart_refresh_resumes_after_committed_page_and_new_track_c
     async with factory() as session:
         track = await session.get(Track, track_ids[0])
         assert track is not None
-        for query in ("country", "country mix", "country music"):
+        for query in ("country roadtrip", "country night drive", "country workout"):
             playlist = await ensure_smart_playlist(session, user_id, query)
             assert playlist is not None
             playlist.generated_at = track.updated_at - timedelta(days=1)
