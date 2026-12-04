@@ -3444,9 +3444,8 @@ useEffect(() => {
                 </span>
 
                 <span className="hs-search-track__duration">
-                  {formatTrackDuration(
-                    track.duration_seconds,
-                  )}
+                  {formatTrackDuration(track.duration_seconds)}
+                  {downloadedTrackIds.has(String(track.id)) ? <span className="hs-download-inline-check" title="Downloaded for offline" aria-label="Downloaded">✓</span> : null}
                 </span>
 
                 <span className="hs-search-track__play">
@@ -4386,9 +4385,8 @@ useEffect(() => {
 
 
                       <span className="hs-search-track__duration">
-                        {formatTrackDuration(
-                          track.duration_seconds,
-                        )}
+                        {formatTrackDuration(track.duration_seconds)}
+                        {trackDownloaded ? <span className="hs-download-inline-check" title="Downloaded for offline" aria-label="Downloaded">✓</span> : null}
                       </span>
 
 
