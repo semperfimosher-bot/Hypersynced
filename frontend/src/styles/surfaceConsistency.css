@@ -1525,3 +1525,11 @@
   object-fit: cover !important;
   object-position: center !important;
 }
+
+/* Row thumbnails only: narrow their width without changing card artwork geometry. */
+.hs-search-track .hs-search-track__art,
+.hs-library-entity-row .hs-search-track__art,
+.hs-artist-track-row .hs-search-track__art {
+  width: 40px !important;
+  flex: 0 0 40px !important;
+}
