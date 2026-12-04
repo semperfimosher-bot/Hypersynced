@@ -25,12 +25,7 @@ function artworkSources({
             0,
             4,
           )
-          .map(
-            (track) =>
-              track?.artwork_url ??
-              track?.artworkUrl ??
-              null,
-          )
+          .map((track) => track ? resolveArtworkUrl(track) : null)
       : [];
 
   const fromUrls =

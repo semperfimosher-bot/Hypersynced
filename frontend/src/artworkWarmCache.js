@@ -30,7 +30,7 @@ function persistWarmedArtworkUrls() {
   } catch {}
 }
 function rawArtwork(track) {
-  return track?.artwork_url ?? track?.artworkUrl ?? track?.cover_url ?? track?.image_url ?? null;
+  return track && typeof track === "object" ? resolveArtworkUrl(track) : null;
 }
 function primeArtworkOrigin(rawUrl) {
   const document = globalThis.document;
