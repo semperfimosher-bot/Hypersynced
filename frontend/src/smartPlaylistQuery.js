@@ -33,6 +33,7 @@ const GENRE_QUERIES = new Set([
   "hip hop",
   "hip-hop",
   "rap",
+  "rap hip hop",
   "trap",
   "r&b",
   "rnb",
