@@ -11155,3 +11155,25 @@ button:disabled {
     display: flex !important;
   }
 }
+
+/* Keep Library playlist duration anchored when its offline check appears.
+   The check overlays just beyond the fixed duration slot, so the time never
+   shifts left or right when download state changes. */
+.hs-library-page .hs-library-playlist-row .hs-search-track__duration {
+  position: absolute !important;
+  right: 96px !important;
+  width: 42px !important;
+  min-width: 42px !important;
+  max-width: 42px !important;
+  box-sizing: border-box !important;
+  display: block !important;
+  text-align: right !important;
+  white-space: nowrap !important;
+}
+.hs-library-page .hs-library-playlist-row .hs-search-track__duration .hs-download-inline-check {
+  position: absolute !important;
+  left: calc(100% + 5px) !important;
+  top: 50% !important;
+  margin: 0 !important;
+  transform: translateY(-50%) !important;
+}
