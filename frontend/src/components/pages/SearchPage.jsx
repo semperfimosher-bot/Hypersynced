@@ -1947,8 +1947,13 @@ const [currentTrackIsPlaying, setCurrentTrackIsPlaying] = useState(
 
     const key = String(playlistId);
     const cacheKey = `${offlineOwnerKey ?? "guest"}::${key}`;
-    const cached = searchPlaylistCache.get(cacheKey);
     const seed = typeof playlistSeed === "object" ? playlistSeed : null;
+    const seededCache = seed?.tracks?.length ? {
+      ...seed,
+      complete: Number(seed.track_count ?? seed.tracks.length) <= seed.tracks.length,
+    } : null;
+    const cached = searchPlaylistCache.get(cacheKey) ?? seededCache;
+    if (cached && !searchPlaylistCache.has(cacheKey)) searchPlaylistCache.set(cacheKey, cached);
     if (cached?.tracks?.length) warmTrackArtwork(cached.tracks);
     if (seed?.tracks?.length) warmTrackArtwork(seed.tracks);
     const shell = {
@@ -2006,7 +2011,7 @@ const [currentTrackIsPlaying, setCurrentTrackIsPlaying] = useState(
         }
       }
 
-      let playlist = persistentCached?.complete ? persistentCached : null;
+      let playlist = persistentCached?.complete || persistentCached?.generated_kind === "genre" ? persistentCached : null;
 
       if (!playlist) {
         let request = searchPlaylistRequests.get(cacheKey);
