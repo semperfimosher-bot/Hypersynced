@@ -94,8 +94,8 @@ test("Search typing suggestions refresh when the active Library cache is populat
 
 
 test("Search playlist rows provide separate Add to Library and Download actions", async () => {
-  const search = await readFile(new URL("./components/pages/SearchPage.jsx", import.meta.url), "utf8");
-  const styles = await readFile(new URL("./styles/search.css", import.meta.url), "utf8");
+  const search = readFileSync(new URL("./components/pages/SearchPage.jsx", import.meta.url), "utf8");
+  const styles = readFileSync(new URL("./styles/search.css", import.meta.url), "utf8");
   assert.match(search, /hs-search-playlist-library-button/);
   assert.match(search, /await savePlaylist\(playlist\.id\)/);
   assert.match(search, /downloadPlaylistByIdForOffline\(playlist\.id, currentUser/);
@@ -105,7 +105,7 @@ test("Search playlist rows provide separate Add to Library and Download actions"
 });
 
 test("Library cached playlists hydrate before pending server membership reconciliation", async () => {
-  const library = await readFile(new URL("./components/pages/LibraryPage.jsx", import.meta.url), "utf8");
+  const library = readFileSync(new URL("./components/pages/LibraryPage.jsx", import.meta.url), "utf8");
   const hydration = library.indexOf("Restore IndexedDB-only snapshots before checking the server.");
   const reconciliation = library.indexOf("Replay pending membership changes in the background.");
   assert.ok(hydration >= 0 && reconciliation > hydration);
