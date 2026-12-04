@@ -4160,6 +4160,7 @@ async function downloadOpenedPlaylist() {
                             window.dispatchEvent(new CustomEvent("hypersync:library-changed", { detail: { phase: "optimistic", playlist: { ...playlist, is_saved: true }, saved: true, ownerKey } }));
                             try {
                               await savePlaylist(playlist.id);
+                              settleSavedPlaylistMembership(ownerKey, playlistId);
                               window.dispatchEvent(new CustomEvent("hypersync:library-changed", { detail: { phase: "confirmed", playlist: { ...playlist, is_saved: true }, saved: true, ownerKey } }));
                             } catch (requestError) {
                               setOptimisticSavedPlaylistIds(current => { const next = new Set(current); next.delete(playlistId); return next; });
@@ -4262,7 +4263,7 @@ async function downloadOpenedPlaylist() {
                       className="hs-search-track__download hs-search-playlist-download-button"
                       aria-label={`Download ${normalizedQuery} playlist`}
                       title="Create playlist and download for offline"
-                      disabled={generatedPlaylistBusy || !isRegistered}
+                      disabled={generatedPlaylistBusy}
                       onClick={async (event) => {
                         event.stopPropagation();
                         const playlist = await addGeneratedPlaylistToLibrary();
