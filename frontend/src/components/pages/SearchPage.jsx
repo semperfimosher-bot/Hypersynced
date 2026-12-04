@@ -123,6 +123,7 @@ import useQuietRefresh from
 
 import {
   getPlaylist,
+  generateSmartPlaylist,
   savePlaylist,
   unsavePlaylist,
   searchPlaylists,
@@ -1981,7 +1982,7 @@ const [currentTrackIsPlaying, setCurrentTrackIsPlaying] = useState(
             // Fetch the first page only, then reveal tracks immediately.
             // Larger playlist pages are appended asynchronously in order.
             const firstPage = await getPlaylist(playlistId, {
-              limit: 100,
+              limit: 200,
               offset: 0,
             });
             let hydrated = {
@@ -2001,12 +2002,13 @@ const [currentTrackIsPlaying, setCurrentTrackIsPlaying] = useState(
             }
 
             const expectedCount = Number(firstPage?.track_count);
+            const isGenrePlaylist = firstPage?.generated_kind === "genre";
             const pageOffsets = [];
-            if (Number.isInteger(expectedCount) && expectedCount > hydrated.tracks.length) {
+            if (!isGenrePlaylist && Number.isInteger(expectedCount) && expectedCount > hydrated.tracks.length) {
               for (let offset = hydrated.tracks.length; offset < expectedCount; offset += 100) {
                 pageOffsets.push(offset);
               }
-            } else if (hydrated.tracks.length === 100 && !Number.isFinite(expectedCount)) {
+            } else if (!isGenrePlaylist && hydrated.tracks.length === 100 && !Number.isFinite(expectedCount)) {
               // Unknown legacy total: continue until a short page is returned.
               for (let offset = 100; ; offset += 100) {
                 const page = await getPlaylist(playlistId, {
@@ -2053,7 +2055,9 @@ const [currentTrackIsPlaying, setCurrentTrackIsPlaying] = useState(
               }
             }
 
-            hydrated.complete = true;
+            hydrated.complete = isGenrePlaylist
+              ? Number.isFinite(expectedCount) && hydrated.tracks.length >= expectedCount
+              : true;
             searchPlaylistCache.set(cacheKey, hydrated);
             void setCachedPlaylist(offlineOwnerKey, hydrated).catch(() => {});
             return hydrated;
