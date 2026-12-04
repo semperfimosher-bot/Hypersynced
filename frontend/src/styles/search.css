@@ -10951,3 +10951,67 @@ button:disabled {
   line-height: 1 !important;
   vertical-align: middle !important;
 }
+
+
+/* Playlist detail actions use the same outlined-empty / cyan-filled-complete
+   state language as the Library playlist controls. */
+.hs-search-playlist-view__actions .hs-search-playlist-download-action,
+.hs-search-playlist-view__actions .hs-search-library-toggle {
+  display: inline-flex;
+  width: auto;
+  min-width: 0;
+  max-width: none;
+  height: 36px;
+  min-height: 36px;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 0 14px;
+  border: 1px solid rgba(78, 173, 206, 0.24);
+  border-radius: 8px;
+  color: #91aab5;
+  background: var(--hs-surface, #020a10);
+  font-size: 11px;
+  font-weight: 650;
+  letter-spacing: 0;
+  text-transform: none;
+}
+.hs-search-playlist-view__actions .hs-search-playlist-download-action svg,
+.hs-search-playlist-view__actions .hs-search-library-toggle svg {
+  width: 15px;
+  height: 15px;
+  stroke: currentColor;
+  stroke-width: 2;
+}
+.hs-search-playlist-view__actions .hs-search-playlist-download-action.is-downloaded,
+.hs-search-playlist-view__actions .hs-search-library-toggle.is-saved {
+  border-color: #00bce8;
+  color: #06131b;
+  background: #00bce8;
+}
+.hs-search-playlist-view__actions .hs-search-playlist-download-action.is-downloaded svg,
+.hs-search-playlist-view__actions .hs-search-library-toggle.is-saved svg {
+  stroke: #06131b;
+  stroke-width: 2.5;
+}
+.hs-search-playlist-view__actions .hs-search-playlist-download-action:hover:not(:disabled),
+.hs-search-playlist-view__actions .hs-search-library-toggle:hover:not(:disabled) {
+  border-color: #35d5f7;
+  color: #e7fbff;
+  background: #06283a;
+}
+.hs-search-playlist-view__actions .hs-search-playlist-download-action.is-downloaded:hover:not(:disabled),
+.hs-search-playlist-view__actions .hs-search-library-toggle.is-saved:hover:not(:disabled) {
+  color: #06131b;
+  background: #35d5f7;
+}
+
+/* Local-library fallback rows keep duration and download check, but drop
+   the redundant LOCAL MATCH / undefined play-count metadata column. */
+.hs-search-track.is-local-library-match .hs-search-track__signals {
+  display: none !important;
+}
+.hs-search-track.is-local-library-match .hs-search-track__duration {
+  transform: translateX(12px) !important;
+}
