@@ -4142,6 +4142,7 @@ async function downloadOpenedPlaylist() {
 
 
 
+                        {!(playlist.is_owner || playlist.is_saved || optimisticSavedPlaylistIds.has(String(playlist.id)) || librarySavedPlaylistIds.has(String(playlist.id))) ? (
                         <button
                           type="button"
                           className={`hs-search-playlist-library-button ${playlist.is_owner || playlist.is_saved || optimisticSavedPlaylistIds.has(String(playlist.id)) || librarySavedPlaylistIds.has(String(playlist.id)) ? "is-in-library" : ""}`}
@@ -4172,6 +4173,7 @@ async function downloadOpenedPlaylist() {
                         >
                           {playlist.is_owner || playlist.is_saved || optimisticSavedPlaylistIds.has(String(playlist.id)) || librarySavedPlaylistIds.has(String(playlist.id)) ? <Icon name="check" size={15} /> : <Icon name="plus" size={15} />}
                         </button>
+                        ) : null}
 
                         <button
                           type="button"
