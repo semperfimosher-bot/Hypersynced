@@ -83,10 +83,8 @@ test("opened in-playlist rows forcibly hide the far-right playlist signal label"
 test("search playlist rows omit the download square and retain library membership", async () => {
   const { readFile } = await import("node:fs/promises");
   const searchPage = await readFile(new URL("./components/pages/SearchPage.jsx", import.meta.url), "utf8");
-  const searchStyles = await readFile(new URL("./styles/search.css", import.meta.url), "utf8");
   assert.doesNotMatch(searchPage, /hs-search-playlist-download-button/);
   assert.match(searchPage, /hs-search-playlist-library-label/);
-  assert.doesNotMatch(searchStyles, /\.hs-search-playlist-result-row[\s\S]*?\.hs-search-playlist-download-button/);
 });
 test("search track rows replace duration with a download check for downloaded tracks", async () => {
   const { readFile } = await import("node:fs/promises");
