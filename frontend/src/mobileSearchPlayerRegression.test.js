@@ -72,9 +72,9 @@ test(
   "renders every smart playlist query through the normal playlist index",
   () => {
     const source = readFileSync(new URL("./components/pages/SearchPage.jsx", import.meta.url), "utf8");
-    assert.match(source, /const showGeneratedSmartPlaylist =\\s*looksLikeSmartPlaylistQuery\\(normalizedQuery\\)/);
+    assert.match(source, /const showGeneratedSmartPlaylist =\s*looksLikeSmartPlaylistQuery\\(normalizedQuery\\)/);
     assert.match(source, /hs-search-generated-smart-playlist/);
-    assert.match(source, /displayResults\\.playlists\\?\\.length > 0 \\|\\| showGeneratedSmartPlaylist/);
+    assert.match(source, /displayResults\.playlists\?\.length > 0 \|\| showGeneratedSmartPlaylist/);
     assert.doesNotMatch(source, /hs-search-generated-playlist__hero/);
     assert.doesNotMatch(source, /hs-search-generated-playlist__tracks/);
   },
