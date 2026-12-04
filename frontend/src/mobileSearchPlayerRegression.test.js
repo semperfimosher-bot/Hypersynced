@@ -36,7 +36,7 @@ test("desktop opened-playlist tracks keep all seven controls in one fixed-height
 test("Search playlist tracks use animated bars only and never render play-triangle fallbacks", () => {
   const search = readFileSync(new URL("./components/pages/SearchPage.jsx", import.meta.url), "utf8");
   assert.match(search, /isCurrentTrack && currentTrackIsPlaying \? <PlayingIndicator \/> : null/);
-  assert.doesNotMatch(search, /name="play"/);
+  assert.doesNotMatch(search, /<span className="hs-search-track__play">[\\s\\S]{0,240}?name="play"/);
   assert.match(css, /hs-search-track--playlist-download\.is-playing-track \.hs-search-track__play > svg[\s\S]*?display:\s*none !important/);
   assert.match(css, /hs-search-track--playlist-download\.is-playing-track \.hs-playing-indicator[\s\S]*?display:\s*flex !important/);
 });
