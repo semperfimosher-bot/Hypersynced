@@ -1473,6 +1473,7 @@
 .hs-playlist-loading-thumb {
   aspect-ratio: 1 / 1 !important;
   overflow: hidden !important;
+  height: auto !important;
   min-width: 0;
   box-sizing: border-box;
 }
