@@ -11015,3 +11015,18 @@ button:disabled {
 .hs-search-track.is-local-library-match .hs-search-track__duration {
   transform: translateX(12px) !important;
 }
+
+
+/* Track and playlist rows show only useful trailing metadata: duration,
+   plus the downloaded check beside it. Hide rotation/match/status labels. */
+.hs-search-page .hs-search-track-list .hs-search-track__signals,
+.hs-library-page .hs-search-track-list .hs-search-track__signals,
+.hs-artist-profile-page .hs-search-track-list .hs-search-track__signals {
+  display: none !important;
+}
+.hs-search-page .hs-search-track-list .hs-search-track__duration,
+.hs-library-page .hs-search-track-list .hs-search-track__duration,
+.hs-artist-profile-page .hs-search-track-list .hs-search-track__duration {
+  justify-self: end !important;
+  transform: translateX(8px);
+}
