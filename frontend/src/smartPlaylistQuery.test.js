@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 
 import {
+  isGenrePlaylistQuery,
   looksLikeSmartPlaylistQuery,
 } from "./smartPlaylistQuery.js";
 
@@ -69,5 +70,17 @@ test(
       ),
       false,
     );
+  },
+);
+
+
+test(
+  "identifies direct genre searches as playlist results, not vibe blocks",
+  () => {
+    assert.equal(isGenrePlaylistQuery("country"), true);
+    assert.equal(isGenrePlaylistQuery("hip hop music"), true);
+    assert.equal(isGenrePlaylistQuery("electronic playlist"), true);
+    assert.equal(isGenrePlaylistQuery("chill evening"), false);
+    assert.equal(isGenrePlaylistQuery("songs by Morgan Wallen"), false);
   },
 );
