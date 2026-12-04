@@ -134,6 +134,7 @@ import {
 } from "../../playlistTrackSearch.js";
 
 import {
+  isGenrePlaylistQuery,
   looksLikeSmartPlaylistQuery,
 } from "../../smartPlaylistQuery.js";
 
@@ -2707,6 +2708,10 @@ async function downloadOpenedPlaylist() {
       100,
   );
 
+  const isGenrePlaylistSearch = isGenrePlaylistQuery(normalizedQuery);
+  const showGeneratedGenrePlaylist =
+    isGenrePlaylistSearch && displayResults.tracks.length > 0;
+
   const showTracks =
     activeFilter === "all" ||
     activeFilter === "tracks";
@@ -3828,7 +3833,7 @@ async function downloadOpenedPlaylist() {
 
                     {looksLikeSmartPlaylistQuery(
             normalizedQuery,
-          ) ? (
+          ) && !isGenrePlaylistSearch ? (
             <section className="hs-search-generated-playlist">
 
               <div className="hs-search-generated-playlist__hero">
@@ -4075,7 +4080,7 @@ async function downloadOpenedPlaylist() {
 
 
           {showPlaylists &&
-          displayResults.playlists?.length > 0 ? (
+          (displayResults.playlists?.length > 0 || showGeneratedGenrePlaylist) ? (
 
             <section className="hs-search-section">
 
@@ -4094,7 +4099,7 @@ async function downloadOpenedPlaylist() {
                 <div className="hs-search-section__count-tools"><strong>
                   {
                     combinedResults.counts
-                      .playlists
+                      .playlists + (showGeneratedGenrePlaylist ? 1 : 0)
                   }
                 </strong><button {...resultsSortMenu.getSortButtonProps("playlists")} className="hs-sort-menu-dots hs-sort-menu-dots--inline" aria-label="Sort playlists" title="Sort playlists">⋮</button></div>
 
@@ -4405,6 +4410,45 @@ async function downloadOpenedPlaylist() {
                     );
                   },
                 )}
+
+                {showGeneratedGenrePlaylist ? (
+                  <div
+                    key={`genre-playlist:${normalizedQuery.toLowerCase()}`}
+                    role="button"
+                    tabIndex={0}
+                    className="hs-search-track hs-search-playlist-result-row hs-search-generated-genre-playlist"
+                    aria-label={`Create and open personalized ${normalizedQuery} playlist`}
+                    onClick={() => { void addGeneratedPlaylistToLibrary(); }}
+                    onKeyDown={(event) => {
+                      if (event.key === "Enter" || event.key === " ") {
+                        event.preventDefault();
+                        void addGeneratedPlaylistToLibrary();
+                      }
+                    }}
+                  >
+                    <span className="hs-search-track__rank">
+                      {String((displayResults.playlists?.length ?? 0) + 1).padStart(2, "0")}
+                    </span>
+                    <span className="hs-search-track__art">
+                      <PlaylistArtwork
+                        tracks={displayResults.tracks.slice(0, 4)}
+                        fallbackSize={20}
+                        loading="eager"
+                        fetchPriority="high"
+                      />
+                      <i aria-hidden="true"><Icon name="chevron" size={15} /></i>
+                    </span>
+                    <span className="hs-search-track__copy">
+                      <strong>{normalizedQuery}</strong>
+                      <small>
+                        {displayResults.tracks.length} {displayResults.tracks.length === 1 ? "track" : "tracks"} · Personalized genre playlist
+                      </small>
+                    </span>
+                    <span className="hs-search-track__duration">
+                      {generatedPlaylistBusy ? "Creating…" : "Create"}
+                    </span>
+                  </div>
+                ) : null}
 
               </div>
 
