@@ -665,7 +665,11 @@ async def test_smart_playlist_gains_future_matching_upload() -> None:
             track,
         )
 
-        assert refreshed_count >= 1
+        # Genre playlists are rebuilt on demand with the owner's current taste profile.
+        assert refreshed_count == 0
+        refreshed_playlist = await ensure_smart_playlist(session, user.id, "country")
+        assert refreshed_playlist is not None
+        assert refreshed_playlist.id == playlist.id
 
         final_count = (
             await session.execute(
