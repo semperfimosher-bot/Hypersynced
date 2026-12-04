@@ -10825,3 +10825,53 @@ button:disabled {
     font-size: 9px !important;
   }
 }
+
+
+/* Lock the Library Artists status column to one fixed width so the LEFT edge
+   of every IN LIBRARY / album pair is identical from row to row. */
+.hs-library-page .hs-library-track-row {
+  grid-template-columns: 28px 46px minmax(0, 1fr) 190px 64px 24px !important;
+}
+.hs-library-page .hs-library-track-row > .hs-search-track__signals {
+  grid-column: 4 !important;
+  width: 190px !important;
+  min-width: 190px !important;
+  max-width: 190px !important;
+  justify-self: start !important;
+  justify-items: start !important;
+  align-items: flex-start !important;
+  text-align: left !important;
+}
+.hs-artist-profile-page .hs-artist-library-track-row {
+  grid-template-columns: 46px minmax(0, 1fr) 190px 64px 24px !important;
+}
+.hs-artist-profile-page .hs-artist-library-track-row > .hs-search-track__signals {
+  grid-column: 3 !important;
+  width: 190px !important;
+  min-width: 190px !important;
+  max-width: 190px !important;
+  justify-self: start !important;
+  justify-items: start !important;
+  align-items: flex-start !important;
+  text-align: left !important;
+}
+@media (max-width: 760px) {
+  .hs-library-page .hs-library-track-row {
+    grid-template-columns: 40px minmax(0, 1fr) 124px 48px 24px !important;
+  }
+  .hs-library-page .hs-library-track-row > .hs-search-track__signals {
+    grid-column: 3 !important;
+    width: 124px !important;
+    min-width: 124px !important;
+    max-width: 124px !important;
+  }
+  .hs-artist-profile-page .hs-artist-library-track-row {
+    grid-template-columns: 40px minmax(0, 1fr) 124px 48px 24px !important;
+  }
+  .hs-artist-profile-page .hs-artist-library-track-row > .hs-search-track__signals {
+    grid-column: 3 !important;
+    width: 124px !important;
+    min-width: 124px !important;
+    max-width: 124px !important;
+  }
+}
