@@ -1341,6 +1341,7 @@ async def create_generated_playlist(
         session,
         playlist,
         user,
+        track_limit=200,
     )
 
 
