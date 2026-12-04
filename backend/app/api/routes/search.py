@@ -52,6 +52,7 @@ from ...services.generated_playlists import (
     MIN_GENERATED_TRACKS,
     direct_genre_search_aliases,
     get_cached_artist_playlist,
+    generated_playlist_needs_refresh,
     is_direct_genre_query,
     smart_query_has_semantic_signal,
     smart_track_score,
@@ -2839,17 +2840,22 @@ async def search_hypersync(
         )
 
         if generated_artist:
-            # Search is a latency-sensitive read path. Catalog maintenance
-            # creates and refreshes generated artist playlists after track
-            # ingestion, so never rank or write a playlist in this request.
+            # Serve the last completed playlist immediately, but refresh it in
+            # the durable worker whenever the catalog has changed. Re-enqueue
+            # completed jobs too; otherwise an old generated playlist can stay
+            # stale forever after its first maintenance pass.
             generated_playlist = await get_cached_artist_playlist(
                 session,
                 generated_artist,
             )
+            playlist_needs_refresh = generated_playlist is None
+            if generated_playlist is not None:
+                playlist_needs_refresh = await generated_playlist_needs_refresh(
+                    session,
+                    generated_playlist,
+                )
 
-            if generated_playlist is None:
-                # Preserve lazy generation for older catalog entries, but hand
-                # it to the durable worker instead of ranking tracks in search.
+            if playlist_needs_refresh:
                 artist_track = next(
                     (
                         row["track"]
@@ -2866,13 +2872,11 @@ async def search_hypersync(
                         session,
                         artist_track.id,
                         kinds=("playlists",),
+                        refresh_existing=True,
                     )
                     await session.commit()
 
-            if (
-                generated_playlist
-                is not None
-            ):
+            if generated_playlist is not None:
                 playlists.append(
                     await _serialize_search_playlist(
                         session,

@@ -728,6 +728,9 @@ const [currentTrackIsPlaying, setCurrentTrackIsPlaying] = useState(
     EMPTY_RESULTS,
   );
 
+  // Re-render playlist rows when their background track hydration completes.
+  const [playlistDetailsRevision, setPlaylistDetailsRevision] = useState(0);
+
   const [librarySuggestionItems, setLibrarySuggestionItems] = useState([]);
 
   useEffect(() => {
@@ -917,6 +920,7 @@ const [currentTrackIsPlaying, setCurrentTrackIsPlaying] = useState(
               complete: tracks.length < 100,
             };
             searchPlaylistCache.set(cacheKey, partial);
+            setPlaylistDetailsRevision((revision) => revision + 1);
             warmTrackArtwork(tracks);
             void setCachedPlaylist(offlineOwnerKey, partial).catch(() => {});
           } catch {
@@ -3890,6 +3894,15 @@ async function downloadOpenedPlaylist() {
                     playlist,
                     playlistIndex,
                   ) => {
+                    void playlistDetailsRevision;
+                    const cachedPlaylistDetails = searchPlaylistCache.get(
+                      `${offlineOwnerKey ?? "guest"}::${String(playlist.id)}`,
+                    );
+                    const playlistTracks = Array.isArray(playlist.tracks) && playlist.tracks.length
+                      ? playlist.tracks
+                      : (cachedPlaylistDetails?.tracks ?? []);
+                    const playlistIsPlaying = currentTrackIsPlaying && Boolean(currentTrackId) &&
+                      playlistTracks.some((track) => String(track?.id ?? "") === currentTrackId);
 
                     const rowDownload =
                       optimisticPlaylistRowDownloads[String(playlist.id)] ??
@@ -4144,6 +4157,7 @@ async function downloadOpenedPlaylist() {
 
                         <span className="hs-search-track__duration" aria-label={`${playlist.title}, ${formatPlaylistDuration(playlistDurationById[String(playlist.id)] ?? playlistDurationSeconds(playlist))}`} title={`${playlist.title} · ${formatPlaylistDuration(playlistDurationById[String(playlist.id)] ?? playlistDurationSeconds(playlist))}`}>
                           {formatPlaylistDuration(playlistDurationById[String(playlist.id)] ?? playlistDurationSeconds(playlist))}
+                          {playlistIsPlaying ? <span className="hs-search-playlist-playing-indicator" aria-label="Currently playing"><PlayingIndicator /></span> : null}
                         </span>
 
 

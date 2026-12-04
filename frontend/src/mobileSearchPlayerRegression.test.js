@@ -127,3 +127,14 @@ test("mobile Search playlist rows show duration and keep Library status beside t
   assert.match(sharedRows, /hs-search-page \.hs-search-playlist-result-row \.hs-search-track__duration[\s\S]*?display:\s*inline-flex !important/);
   assert.match(sharedRows, /hs-search-page \.hs-search-playlist-meta[\s\S]*?flex-direction:\s*row !important/);
 });
+
+
+test("Search playlist rows show the playing bars from hydrated playlist tracks and align duration with track rows", () => {
+  const search = readFileSync(new URL("./components/pages/SearchPage.jsx", import.meta.url), "utf8");
+  assert.match(search, /playlistDetailsRevision/);
+  assert.match(search, /playlistTracks\.some\(\(track\) => String\(track\?\.id \?\? ""\) === currentTrackId\)/);
+  assert.match(search, /playlistIsPlaying \? <span className="hs-search-playlist-playing-indicator"[^>]*><PlayingIndicator \/><\/span>/);
+  assert.match(sharedRows, /hs-library-playlist-playing-indicator[\s\S]*?translateX\(12px\)/);
+  assert.match(sharedRows, /hs-search-playlist-playing-indicator[\s\S]*?translateX\(12px\)/);
+  assert.match(sharedRows, /hs-search-playlist-result-row > \.hs-search-track__duration[\s\S]*?translateX\(-12px\)/);
+});

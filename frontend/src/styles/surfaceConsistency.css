@@ -1677,3 +1677,41 @@
 .hs-library-page .hs-library-playlist-row .hs-library-playlist-playing-indicator .hs-playing-indicator {
   display: flex !important;
 }
+
+
+/* Playlist playback bars: shift right by roughly 1/8 inch and center vertically. */
+.hs-library-page .hs-library-playlist-row .hs-library-playlist-playing-indicator {
+  margin-left: 12px !important;
+  transform: translateX(12px) !important;
+  align-self: center !important;
+  vertical-align: middle !important;
+}
+.hs-library-page .hs-library-playlist-row .hs-library-playlist-playing-indicator .hs-playing-indicator,
+.hs-search-page .hs-search-playlist-result-row .hs-search-playlist-playing-indicator .hs-playing-indicator {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+.hs-search-page .hs-search-playlist-result-row .hs-search-playlist-playing-indicator {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  margin-left: 12px !important;
+  transform: translateX(12px) !important;
+  vertical-align: middle !important;
+}
+.hs-search-page .hs-search-playlist-result-row > .hs-search-track__duration {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-self: start !important;
+  text-align: left !important;
+  transform: translateX(-12px) !important;
+  font-variant-numeric: tabular-nums !important;
+}
+@media (max-width: 979px) {
+  .hs-search-page .hs-search-playlist-result-row > .hs-search-track__duration {
+    justify-self: start !important;
+    text-align: left !important;
+    transform: translateX(-12px) !important;
+  }
+}
