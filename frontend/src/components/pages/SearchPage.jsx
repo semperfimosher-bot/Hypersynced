@@ -4147,7 +4147,7 @@ async function downloadOpenedPlaylist() {
                           className={`hs-search-playlist-library-button ${playlist.is_owner || playlist.is_saved || optimisticSavedPlaylistIds.has(String(playlist.id)) || librarySavedPlaylistIds.has(String(playlist.id)) ? "is-in-library" : ""}`}
                           title={playlist.is_owner || playlist.is_saved || optimisticSavedPlaylistIds.has(String(playlist.id)) || librarySavedPlaylistIds.has(String(playlist.id)) ? "In your Library" : "Add playlist to Library"}
                           aria-label={playlist.is_owner || playlist.is_saved || optimisticSavedPlaylistIds.has(String(playlist.id)) || librarySavedPlaylistIds.has(String(playlist.id)) ? `${playlist.title} is in your Library` : `Add ${playlist.title} to Library`}
-                          disabled={Boolean(playlist.transient) || playlist.is_owner || playlist.is_saved || optimisticSavedPlaylistIds.has(String(playlist.id)) || librarySavedPlaylistIds.has(String(playlist.id)) || !isRegistered}
+                          disabled={Boolean(playlist.transient) || playlist.is_owner || playlist.is_saved || optimisticSavedPlaylistIds.has(String(playlist.id)) || librarySavedPlaylistIds.has(String(playlist.id))}
                           onClick={async (event) => {
                             event.stopPropagation();
                             if (playlist.transient || playlist.is_owner || playlist.is_saved || optimisticSavedPlaylistIds.has(String(playlist.id)) || librarySavedPlaylistIds.has(String(playlist.id))) return;
@@ -4252,7 +4252,7 @@ async function downloadOpenedPlaylist() {
                       className="hs-search-playlist-library-button"
                       aria-label={`Add ${normalizedQuery} playlist to Library`}
                       title="Create and add playlist to Library"
-                      disabled={generatedPlaylistBusy || !isRegistered}
+                      disabled={generatedPlaylistBusy}
                       onClick={(event) => { event.stopPropagation(); void addGeneratedPlaylistToLibrary(); }}
                     >
                       <Icon name="plus" size={15} />
