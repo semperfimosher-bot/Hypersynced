@@ -4227,7 +4227,7 @@ async function downloadOpenedPlaylist() {
                           </strong>
 
                           <small>
-                            {playlist.is_saved || optimisticSavedPlaylistIds.has(String(playlist.id)) || librarySavedPlaylistIds.has(String(playlist.id)) ? <em className="hs-search-playlist-library-label">In Library</em> : "HyperSynced"}
+                            {playlist.track_count} {playlist.track_count === 1 ? "track" : "tracks"}
                           </small>
 
                         </span>
