@@ -10747,3 +10747,81 @@ button:disabled {
     grid-column: 3 !important;
   }
 }
+
+
+/* Library/Artist rows: give the status text and duration separate columns.
+   Keep the two status lines left-aligned and consistently anchored. */
+.hs-library-page .hs-library-track-row {
+  grid-template-columns: 28px 46px minmax(0, 1fr) minmax(150px, 190px) 64px 24px !important;
+}
+.hs-library-page .hs-library-track-row > .hs-search-track__signals {
+  grid-column: 4 !important;
+  justify-self: start !important;
+  min-width: 0 !important;
+  text-align: left !important;
+  align-items: flex-start !important;
+}
+.hs-library-page .hs-library-track-row > .hs-search-track__duration {
+  position: static !important;
+  grid-column: 5 !important;
+  grid-row: 1 !important;
+  justify-self: end !important;
+  width: 64px !important;
+  min-width: 64px !important;
+  text-align: right !important;
+  transform: none !important;
+  white-space: nowrap !important;
+}
+.hs-artist-profile-page .hs-artist-library-track-row {
+  grid-template-columns: 46px minmax(0, 1fr) minmax(150px, 190px) 64px 24px !important;
+}
+.hs-artist-profile-page .hs-artist-library-track-row > .hs-search-track__signals {
+  grid-column: 3 !important;
+  justify-self: start !important;
+  min-width: 0 !important;
+  text-align: left !important;
+  align-items: flex-start !important;
+}
+.hs-artist-profile-page .hs-artist-library-track-row > .hs-search-track__duration {
+  position: static !important;
+  grid-column: 4 !important;
+  grid-row: 1 !important;
+  justify-self: end !important;
+  width: 64px !important;
+  min-width: 64px !important;
+  text-align: right !important;
+  transform: none !important;
+  white-space: nowrap !important;
+}
+@media (max-width: 760px) {
+  .hs-library-page .hs-library-track-row {
+    grid-template-columns: 40px minmax(0, 1fr) minmax(104px, 124px) 48px 24px !important;
+  }
+  .hs-library-page .hs-library-track-row > .hs-search-track__art { grid-column: 1 !important; }
+  .hs-library-page .hs-library-track-row > .hs-search-track__copy { grid-column: 2 !important; }
+  .hs-library-page .hs-library-track-row > .hs-search-track__signals {
+    grid-column: 3 !important;
+    display: flex !important;
+  }
+  .hs-library-page .hs-library-track-row > .hs-search-track__duration {
+    grid-column: 4 !important;
+    width: 48px !important;
+    min-width: 48px !important;
+    font-size: 9px !important;
+  }
+  .hs-artist-profile-page .hs-artist-library-track-row {
+    grid-template-columns: 40px minmax(0, 1fr) minmax(104px, 124px) 48px 24px !important;
+  }
+  .hs-artist-profile-page .hs-artist-library-track-row > .hs-search-track__art { grid-column: 1 !important; }
+  .hs-artist-profile-page .hs-artist-library-track-row > .hs-search-track__copy { grid-column: 2 !important; }
+  .hs-artist-profile-page .hs-artist-library-track-row > .hs-search-track__signals {
+    grid-column: 3 !important;
+    display: flex !important;
+  }
+  .hs-artist-profile-page .hs-artist-library-track-row > .hs-search-track__duration {
+    grid-column: 4 !important;
+    width: 48px !important;
+    min-width: 48px !important;
+    font-size: 9px !important;
+  }
+}
