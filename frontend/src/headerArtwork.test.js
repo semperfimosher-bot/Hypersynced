@@ -62,6 +62,17 @@ test("playlist rows keep duration and downloaded check while hiding duplicate ow
   assert.match(libraryPage, /hs-download-inline-check/);
 });
 
+test("Library playlist rows render one downloaded check and Search playlist rows hydrate their duration", () => {
+  const searchPage = read("./components/pages/SearchPage.jsx");
+  const libraryPage = read("./components/pages/LibraryPage.jsx");
+
+  assert.match(libraryPage, /playlist\.is_offline_download \|\| rowDownload\?\.status === "downloaded" \? <span className="hs-download-inline-check/);
+  assert.match(libraryPage, /playlist\.is_offline_download \|\| rowDownload\?\.status === "downloaded"\s*\? null/);
+  assert.match(searchPage, /setPlaylistDurationById/);
+  assert.match(searchPage, /getPlaylist\(playlist\.id, \{ limit: 100, offset: 0 \}\)/);
+  assert.match(searchPage, /playlistDurationById\[String\(playlist\.id\)\]/);
+});
+
 test("Search Albums filter is slightly narrower", () => {
   const searchStyles = read("./styles/search.css");
 
