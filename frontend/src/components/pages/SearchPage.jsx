@@ -4225,8 +4225,10 @@ async function downloadOpenedPlaylist() {
                               playlist.title
                             }
                           </strong>
-
-
+                          <small>
+                            {playlist.is_saved || optimisticSavedPlaylistIds.has(String(playlist.id)) || librarySavedPlaylistIds.has(String(playlist.id)) ? <em className="hs-search-playlist-library-label">In Library</em> : null}
+                            {playlist.track_count ? <span>{playlist.is_saved || optimisticSavedPlaylistIds.has(String(playlist.id)) || librarySavedPlaylistIds.has(String(playlist.id)) ? " · " : ""}{playlist.track_count} {playlist.track_count === 1 ? "track" : "tracks"}</span> : null}
+                          </small>
 
                         </span>
 
@@ -4439,19 +4441,6 @@ displayResults.tracks.length > 0 ? (
                         </span>
 
 
-                        <span className="hs-search-track__signals">
-
-                          <em>
-                            {track.user_play_count > 0
-                              ? "IN YOUR ROTATION"
-                              : track.match_label}
-                          </em>
-
-                          <small>
-                            {`${track.global_play_count} plays`}
-                          </small>
-
-                        </span>
 
 
                         <span className="hs-search-track__duration" title={downloadedTrackIds.has(String(track.id)) ? `Downloaded for offline · ${formatDuration(track.duration_seconds)}` : formatDuration(track.duration_seconds)} aria-label={downloadedTrackIds.has(String(track.id)) ? `${track.title}, ${formatDuration(track.duration_seconds)}, downloaded` : formatDuration(track.duration_seconds)}>
