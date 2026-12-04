@@ -2282,6 +2282,13 @@ async function addGeneratedPlaylistToLibrary() {
         owned: [playlist, ...owned.filter((item) => String(item?.id) !== String(playlist.id))],
       });
     }
+    const playlistCacheKey = String(offlineOwnerKey ?? "guest") + "::" + String(playlist.id);
+    const playlistSnapshot = {
+      ...playlist,
+      complete: Number(playlist.track_count ?? playlist.tracks?.length ?? 0) <= (playlist.tracks?.length ?? 0),
+    };
+    searchPlaylistCache.set(playlistCacheKey, playlistSnapshot);
+    void setCachedPlaylist(offlineOwnerKey, playlistSnapshot).catch(() => {});
     window.dispatchEvent(new CustomEvent("hypersync:library-changed", {
       detail: { phase: "confirmed", playlist, saved: false, ownerKey },
     }));
