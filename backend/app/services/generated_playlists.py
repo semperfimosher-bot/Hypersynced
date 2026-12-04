@@ -49,7 +49,6 @@ MIN_GENERATED_TRACKS = 1
 MAX_GENERATED_TRACKS = 500
 
 MAX_SMART_GENERATED_TRACKS = 120
-MAX_GENRE_GENERATED_TRACKS = None
 SMART_REFRESH_TARGET_BATCH_SIZE = 64
 
 SMART_FILLER_WORDS = {
@@ -1040,7 +1039,7 @@ async def _prepare_smart_rankings(
                          track.artist.casefold(), track.title.casefold(), ordinal),
                         track.id,
                     )
-                    is_full_genre = is_direct_genre_query(query)
+                    is_full_genre = user_id is not None and is_direct_genre_query(query)
                     if is_full_genre:
                         heap.append(candidate)
                     elif len(heap) < MAX_SMART_GENERATED_TRACKS:
