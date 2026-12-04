@@ -1452,3 +1452,62 @@
     visibility: visible !important;
   }
 }
+
+
+/* Artwork system: all music artwork and row/card thumbnails use a true 1:1 frame. */
+.hs-search-track__art,
+.hs-search-entity-card__art,
+.hs-search-discovery__tile-art,
+.hs-search-generated-playlist__art,
+.hs-search-playlist-view__art,
+.hs-library-entity-row__art,
+.hs-artist-row__art,
+.hs-artist-albums__art,
+.hs-artist-release-card__art,
+.hs-recent-card__art,
+.hs-artist-track-list .track-artwork,
+.hs-artist-track-list > button > .track-artwork,
+.home-carousel__art,
+.home-carousel__artwork,
+.hs-playlist-loading-art,
+.hs-playlist-loading-thumb {
+  aspect-ratio: 1 / 1 !important;
+  overflow: hidden !important;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+.hs-search-track__art img,
+.hs-search-entity-card__art img,
+.hs-search-discovery__tile-art img,
+.hs-search-generated-playlist__art img,
+.hs-search-playlist-view__art img,
+.hs-library-entity-row__art img,
+.hs-artist-row__art img,
+.hs-artist-albums__art img,
+.hs-artist-release-card__art img,
+.hs-recent-card__art img,
+.hs-artist-track-list .track-artwork img,
+.hs-artist-track-list > button > .track-artwork img,
+.home-carousel__art img,
+.home-carousel__artwork img,
+.hs-playlist-loading-thumb img {
+  display: block !important;
+  width: 100% !important;
+  height: 100% !important;
+  min-width: 0 !important;
+  min-height: 0 !important;
+  max-width: 100% !important;
+  aspect-ratio: 1 / 1 !important;
+  object-fit: cover !important;
+  object-position: center !important;
+}
+
+/* Direct image children used by older artist/entity rows also stay square. */
+.hs-artist-row > img,
+.hs-library-entity-row > img,
+.hs-search-entity-row > img {
+  aspect-ratio: 1 / 1 !important;
+  object-fit: cover !important;
+  object-position: center !important;
+}
