@@ -1533,3 +1533,42 @@
   width: 40px !important;
   flex: 0 0 40px !important;
 }
+
+/* Row artwork must be square in both dimensions; never leave height to row stretching. */
+.hs-search-track .hs-search-track__art,
+.hs-library-entity-row .hs-search-track__art,
+.hs-artist-track-row .hs-search-track__art,
+.hs-library-track-row .hs-search-track__art,
+.hs-artist-library-track-row .hs-search-track__art,
+.search-music-row .search-music-row__art,
+.hs-artist-row .hs-artist-row__art,
+.hs-library-entity-row .hs-library-entity-row__art {
+  width: 40px !important;
+  height: 40px !important;
+  min-width: 40px !important;
+  min-height: 40px !important;
+  max-width: 40px !important;
+  max-height: 40px !important;
+  flex: 0 0 40px !important;
+  aspect-ratio: 1 / 1 !important;
+  overflow: hidden !important;
+  align-self: center !important;
+  box-sizing: border-box !important;
+}
+
+.hs-search-track .hs-search-track__art img,
+.hs-library-entity-row .hs-search-track__art img,
+.hs-artist-track-row .hs-search-track__art img,
+.hs-library-track-row .hs-search-track__art img,
+.hs-artist-library-track-row .hs-search-track__art img,
+.search-music-row .search-music-row__art img,
+.hs-artist-row .hs-artist-row__art img,
+.hs-library-entity-row .hs-library-entity-row__art img {
+  display: block !important;
+  width: 100% !important;
+  height: 100% !important;
+  min-width: 100% !important;
+  min-height: 100% !important;
+  object-fit: cover !important;
+  object-position: center !important;
+}
