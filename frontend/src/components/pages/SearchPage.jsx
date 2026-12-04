@@ -146,6 +146,7 @@ import {
   applySavedPlaylistMembership,
   getCachedPlaylistAsync,
   settleSavedPlaylistMembership,
+  setCachedLibrary,
   setCachedPlaylist,
 } from "../../libraryCache.js";
 
@@ -2272,6 +2273,18 @@ async function addGeneratedPlaylistToLibrary() {
   try {
     const playlist = await generateSmartPlaylist(normalizedQuery);
     if (!playlist?.id) throw new Error("HyperSynced could not create this playlist.");
+    const ownerKey = currentUser?.id ?? currentUser?.username ?? "anonymous";
+    const cachedLibrary = await getCachedLibraryAsync(ownerKey).catch(() => null);
+    if (cachedLibrary) {
+      const owned = Array.isArray(cachedLibrary.owned) ? cachedLibrary.owned : [];
+      void setCachedLibrary(ownerKey, {
+        ...cachedLibrary,
+        owned: [playlist, ...owned.filter((item) => String(item?.id) !== String(playlist.id))],
+      });
+    }
+    window.dispatchEvent(new CustomEvent("hypersync:library-changed", {
+      detail: { phase: "confirmed", playlist, saved: false, ownerKey },
+    }));
     openSearchPlaylist(playlist);
   } catch (error) {
     setSearchError(error instanceof Error ? error.message : "Unable to add this playlist to your Library.");
