@@ -93,17 +93,15 @@ test("Search typing suggestions refresh when the active Library cache is populat
 });
 
 
-test("Search playlist rows provide separate Add to Library and Download actions", async () => {
+test("Search playlist rows provide Add to Library without a Download square", async () => {
   const search = readFileSync(new URL("./components/pages/SearchPage.jsx", import.meta.url), "utf8");
   const styles = readFileSync(new URL("./styles/search.css", import.meta.url), "utf8");
   assert.match(search, /hs-search-playlist-library-button/);
-  assert.match(search, /await savePlaylist\(playlist\.id\)/);
-  assert.match(search, /downloadPlaylistByIdForOffline\(playlist\.id, currentUser/);
-  assert.match(search, /Create playlist and download for offline/);
-  assert.match(styles, /Every Search playlist row exposes separate Library and offline actions/);
-  assert.match(styles, /grid-template-columns: 42px minmax\(0, 1fr\) 32px 32px/);
+  assert.match(search, /await savePlaylist\\(playlist\\.id\\)/);
+  assert.doesNotMatch(search, /hs-search-playlist-download-button/);
+  assert.doesNotMatch(search, /downloadPlaylistByIdForOffline\\(playlist\\.id, currentUser/);
+  assert.doesNotMatch(styles, /Every Search playlist row exposes separate Library and offline actions/);
 });
-
 test("Library cached playlists hydrate before pending server membership reconciliation", async () => {
   const library = readFileSync(new URL("./components/pages/LibraryPage.jsx", import.meta.url), "utf8");
   const hydration = library.indexOf("Restore IndexedDB-only snapshots before checking the server.");
