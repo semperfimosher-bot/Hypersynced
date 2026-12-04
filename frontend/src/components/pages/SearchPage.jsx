@@ -3407,17 +3407,9 @@ async function downloadOpenedPlaylist() {
                     " tracks"
                   )
                 : (
-                    (
-                      openedPlaylist.tracks
-                        ?.length ??
-                      0
-                    ) +
-                    (
-                      openedPlaylist.tracks?.length ===
-                        1
-                        ? " track"
-                        : " tracks"
-                    )
+                    openedPlaylist.generated_kind === "genre" && !openedPlaylist.complete
+                      ? (openedPlaylist.tracks?.length ?? 0) + " of " + (openedPlaylist.track_count ?? 0) + " tracks"
+                      : (openedPlaylist.track_count ?? openedPlaylist.tracks?.length ?? 0) + ((openedPlaylist.track_count ?? openedPlaylist.tracks?.length ?? 0) === 1 ? " track" : " tracks")
                   )}
             </span>
 
