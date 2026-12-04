@@ -97,3 +97,14 @@ test("audio element does not force cross-origin CORS for direct B2 playback", ()
   assert.doesNotMatch(audioPlayer, /audio\.crossOrigin\s*=/);
   assert.match(audioPlayer, /audio\.preload\s*=\s*"auto"/);
 });
+
+test("playlist play starts at the first currently sorted track and Search suggestions come only from the Library", () => {
+  const libraryPage = read("./components/pages/LibraryPage.jsx");
+  const searchPage = read("./components/pages/SearchPage.jsx");
+  assert.match(libraryPage, /playLibraryTrackCollection\(genreFilteredSelectedPlaylistTracks, 0\)/);
+  assert.match(libraryPage, /sortResultItems\([\s\S]*fullPlaylist\.tracks \?\? \[\],[\s\S]*sortModes\.selectedPlaylistTracks/);
+  assert.match(searchPage, /getCachedLibraryAsync\(offlineOwnerKey\)/);
+  assert.match(searchPage, /librarySuggestionItems/);
+  assert.match(searchPage, /aria-label="Library suggestions"/);
+  assert.doesNotMatch(searchPage, /readRecentSearches|saveRecentSearch|removeRecentSearch|Recent search suggestions/);
+});
