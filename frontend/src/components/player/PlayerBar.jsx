@@ -105,7 +105,7 @@ export default function PlayerBar({
       if (event.key === "ArrowUp" || event.key === "ArrowDown") {
         event.preventDefault();
         keepVolumeDialOpenForAdjustment();
-        setVolume((current) => Math.max(0, Math.min(1, Math.round((current + (event.key === "ArrowUp" ? 0.05 : -0.05)) * 100) / 100)));
+        setVolume((current) => Math.max(0, Math.min(1, Math.round((current + (event.key === "ArrowUp" ? 0.01 : -0.01)) * 100) / 100)));
         return;
       }
 
@@ -733,11 +733,11 @@ export default function PlayerBar({
                   <circle cx="60" cy="60" r="57" fill="#171e22" stroke="#89949a" strokeWidth="2" />
                   <circle cx="60" cy="60" r="51" fill="url(#hs-volume-metal)" stroke="#d0d7da" strokeWidth="1.5" />
                   <circle cx="60" cy="60" r="44" fill="none" stroke="rgba(255,255,255,.28)" strokeWidth="1" />
-                  {Array.from({ length: 25 }, (_, index) => {
-                    const angle = (135 + (270 * index) / 24) * Math.PI / 180;
+                  {Array.from({ length: 101 }, (_, index) => {
+                    const angle = (135 + (270 * index) / 100) * Math.PI / 180;
                     const x = 60 + 49 * Math.cos(angle);
                     const y = 60 + 49 * Math.sin(angle);
-                    const active = index <= Math.round(volume * 24);
+                    const active = index <= Math.round(volume * 100);
                     return <circle key={index} cx={x} cy={y} r={active ? 2.35 : 2} className={active ? "desktop-player-volume-dial__tick is-lit" : "desktop-player-volume-dial__tick"} />;
                   })}
                   <path d={volumeNeedlePath} fill="#05090c" stroke="#1b252b" strokeWidth="0.8" strokeLinejoin="round" />
