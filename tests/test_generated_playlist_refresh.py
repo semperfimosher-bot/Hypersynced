@@ -741,7 +741,7 @@ async def test_generated_playlist_collision_does_not_rollback_unrelated_work(
             ),
             generated_query=query,
             generated_kind="smart",
-            generator_version=3,
+            generator_version=generated_playlists.GENERATOR_VERSION,
             generated_at=datetime.now(
                 UTC,
             ),
