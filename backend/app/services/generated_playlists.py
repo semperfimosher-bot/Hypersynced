@@ -48,6 +48,7 @@ MIN_GENERATED_TRACKS = 1
 MAX_GENERATED_TRACKS = 500
 
 MAX_SMART_GENERATED_TRACKS = 120
+MAX_GENRE_GENERATED_TRACKS = None
 SMART_REFRESH_TARGET_BATCH_SIZE = 64
 
 SMART_FILLER_WORDS = {
@@ -958,12 +959,10 @@ class _SmartCandidate:
 async def _prepare_smart_rankings(
     session: AsyncSession,
     queries: list[str],
+    *,
+    user_id: UUID | None = None,
 ) -> SmartRankingBatch:
-    """Stream one catalog/history scan and retain at most 120 IDs per query.
-
-    Cost remains O(history + catalog * distinct queries); worker deadlines bound
-    runtime. Query keys and final IDs scale with the batch's distinct queries.
-    """
+    """Stream the catalog once; keep every direct-genre match and cap other mixes."
     heaps: dict[str, list[_SmartCandidate]] = {
         _normalized_query(query): [] for query in queries
     }
@@ -971,7 +970,7 @@ async def _prepare_smart_rankings(
     if not heaps:
         return batch
 
-    play_counts = (
+    play_count_query = (
         select(
             ListeningEvent.track_id.label(
                 "track_id",
@@ -985,8 +984,10 @@ async def _prepare_smart_rankings(
         .group_by(
             ListeningEvent.track_id,
         )
-        .subquery()
     )
+    if user_id is not None:
+        play_count_query = play_count_query.where(ListeningEvent.user_id == user_id)
+    play_counts = play_count_query.subquery()
 
     result = await session.stream(
         select(
@@ -1024,7 +1025,10 @@ async def _prepare_smart_rankings(
                          track.artist.casefold(), track.title.casefold(), ordinal),
                         track.id,
                     )
-                    if len(heap) < MAX_SMART_GENERATED_TRACKS:
+                    is_full_genre = is_direct_genre_query(query)
+                    if is_full_genre:
+                        heap.append(candidate)
+                    elif len(heap) < MAX_SMART_GENERATED_TRACKS:
                         heapq.heappush(heap, candidate)
                     elif candidate.sort_key < heap[0].sort_key:
                         heapq.heapreplace(heap, candidate)
@@ -1044,10 +1048,11 @@ async def _rank_smart_tracks(
     query: str,
     *,
     batch: SmartRankingBatch | None = None,
+    user_id: UUID | None = None,
 ) -> list[Track]:
     normalized = _normalized_query(query)
     if batch is None or normalized not in batch.rankings:
-        prepared = await _prepare_smart_rankings(session, [query])
+        prepared = await _prepare_smart_rankings(session, [query], user_id=user_id)
         if batch is None:
             batch = prepared
         else:
@@ -1110,14 +1115,14 @@ async def ensure_smart_playlist(
     # Freshness records the snapshot start, not when the last playlist was written.
     # A catalog upload during this scan/batch therefore remains detectably newer.
     now = ranking_batch.snapshot_at if ranking_batch is not None else datetime.now(UTC)
+    kind = smart_playlist_kind(query)
+    # Genre playlists are personalized to this account and retain the complete
+    # matching catalog; maintenance batches remain capped/global for vibe mixes.
     tracks = await _rank_smart_tracks(
         session,
         query,
-        batch=ranking_batch,
-    )
-
-    kind = smart_playlist_kind(
-        query,
+        batch=None if kind == "genre" else ranking_batch,
+        user_id=user_id if kind == "genre" else None,
     )
 
     if existing is None:
