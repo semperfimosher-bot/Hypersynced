@@ -5594,7 +5594,7 @@ useEffect(() => {
                           <span className="hs-search-track__download-progress">{rowDownloadPercent}</span>
                         ) : (
                           playlist.is_offline_download || rowDownload?.status === "downloaded"
-                            ? <span className="hs-download-inline-check hs-search-track-download-check" aria-label="Downloaded">✓</span>
+                            ? null
                             : <Icon name="download" size={9} />
                         )}
                       </button>
