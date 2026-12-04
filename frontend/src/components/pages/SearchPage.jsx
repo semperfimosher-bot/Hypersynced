@@ -3502,7 +3502,7 @@ async function downloadOpenedPlaylist() {
 
                 <span className="hs-search-track__duration">
                   {formatDuration(track.duration_seconds)}
-                  {trackDownloaded ? <span className="hs-download-inline-check" title="Downloaded for offline" aria-label="Downloaded">✓</span> : null}
+                  {trackDownloaded ? <span className="hs-download-inline-check hs-search-track-download-check" title="Downloaded for offline" aria-label="Downloaded">✓</span> : null}
                 </span>
 
 
@@ -3907,7 +3907,7 @@ async function downloadOpenedPlaylist() {
 
                           <span className="hs-search-track__duration">
                             {formatDuration(track.duration_seconds)}
-                            {downloadedTrackIds.has(String(track.id)) ? <span className="hs-download-inline-check" title="Downloaded for offline" aria-label="Downloaded">✓</span> : null}
+                            {downloadedTrackIds.has(String(track.id)) ? <span className="hs-download-inline-check hs-search-track-download-check" title="Downloaded for offline" aria-label="Downloaded">✓</span> : null}
                           </span>
 
                           <span className="hs-search-track__play">
@@ -4282,7 +4282,7 @@ async function downloadOpenedPlaylist() {
                             }
                           }}
                         >
-                          {rowDownload?.status === "downloaded" ? <span className="hs-download-inline-check" aria-label="Downloaded">✓</span> : rowDownload?.status === "downloading" ? <span className="hs-search-track__download-progress">{rowDownloadPercent}</span> : <Icon name="download" size={16} />}
+                          {rowDownload?.status === "downloaded" ? <span className="hs-download-inline-check hs-search-track-download-check" aria-label="Downloaded">✓</span> : rowDownload?.status === "downloading" ? <span className="hs-search-track__download-progress">{rowDownloadPercent}</span> : <Icon name="download" size={16} />}
                         </button>
 
                       </div>
@@ -4469,7 +4469,7 @@ displayResults.tracks.length > 0 ? (
 
                         <span className="hs-search-track__duration" title={downloadedTrackIds.has(String(track.id)) ? `Downloaded for offline · ${formatDuration(track.duration_seconds)}` : formatDuration(track.duration_seconds)} aria-label={downloadedTrackIds.has(String(track.id)) ? `${track.title}, ${formatDuration(track.duration_seconds)}, downloaded` : formatDuration(track.duration_seconds)}>
                           {formatDuration(track.duration_seconds)}
-                          {downloadedTrackIds.has(String(track.id)) ? <span className="hs-download-inline-check" title="Downloaded for offline" aria-label="Downloaded">✓</span> : null}
+                          {downloadedTrackIds.has(String(track.id)) ? <span className="hs-download-inline-check hs-search-track-download-check" title="Downloaded for offline" aria-label="Downloaded">✓</span> : null}
                         </span>
 
 
