@@ -5551,6 +5551,7 @@ useEffect(() => {
                     <span className="hs-search-track__duration" aria-label={`Playlist duration ${formatDuration(playlistDurationSeconds(playlist))}`} title={`Playlist duration · ${formatDuration(playlistDurationSeconds(playlist))}`}>
                       {formatDuration(playlistDurationSeconds(playlist))}
                       {playlist.is_offline_download || rowDownload?.status === "downloaded" ? <span className="hs-download-inline-check hs-search-track-download-check" title="Downloaded for offline" aria-label="Downloaded">✓</span> : null}
+                      {playlistIsPlaying ? <span className="hs-library-playlist-playing-indicator"><PlayingIndicator /></span> : null}
                     </span>
 
 
@@ -5616,7 +5617,6 @@ useEffect(() => {
                             : <Icon name="download" size={9} />
                         )}
                       </button>
-                      {playlistIsPlaying ? <PlayingIndicator /> : null}
                     </span>
 
                   </div>

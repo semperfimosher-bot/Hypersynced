@@ -115,7 +115,7 @@ test("Library cached playlists hydrate before pending server membership reconcil
 test("mobile PWA playlist rows remove square controls but preserve downloaded checks and playing bars", () => {
   const library = readFileSync(new URL("./components/pages/LibraryPage.jsx", import.meta.url), "utf8");
   assert.match(library, /playlistIsPlaying[\s\S]*?playlistTracks\.some/);
-  assert.match(library, /playlistIsPlaying \? <PlayingIndicator \/>/);
+  assert.match(library, /playlistIsPlaying \? <span className="hs-library-playlist-playing-indicator"><PlayingIndicator \/><\/span> : null/);
   assert.match(sharedRows, /Mobile PWA rows: remove legacy control squares[\s\S]*?hs-library-playlist-download-control[\s\S]*?display:\s*none !important/);
   assert.match(sharedRows, /hs-library-page \.hs-library-playlist-row \.hs-search-track__play[\s\S]*?border:\s*0 !important[\s\S]*?background:\s*transparent !important/);
   assert.match(sharedRows, /hs-library-page \.hs-library-playlist-row \.hs-search-track__duration[\s\S]*?left:\s*-22px !important/);

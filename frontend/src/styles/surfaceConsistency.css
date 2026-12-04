@@ -1664,3 +1664,16 @@
     margin: 0 !important;
   }
 }
+
+
+/* Library playlist playback marker sits immediately beside the downloaded check. */
+.hs-library-page .hs-library-playlist-row .hs-library-playlist-playing-indicator {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  margin-left: 8px !important;
+  vertical-align: middle !important;
+}
+.hs-library-page .hs-library-playlist-row .hs-library-playlist-playing-indicator .hs-playing-indicator {
+  display: flex !important;
+}
