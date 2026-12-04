@@ -82,6 +82,7 @@ GENRE_FAMILIES: dict[
         "hip hop",
         "hip-hop",
         "rap",
+        "rap hip hop",
         "trap",
     ),
     "r&b": (
