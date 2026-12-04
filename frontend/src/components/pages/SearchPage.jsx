@@ -2311,8 +2311,10 @@ async function addGeneratedPlaylistToLibrary() {
       detail: { phase: "confirmed", playlist, saved: false, ownerKey },
     }));
     openSearchPlaylist(playlist);
+    return playlist;
   } catch (error) {
     setSearchError(error instanceof Error ? error.message : "Unable to add this playlist to your Library.");
+    return null;
   } finally { setGeneratedPlaylistBusy(false); }
 }
 async function playSearchCollection(
@@ -4142,6 +4144,36 @@ async function downloadOpenedPlaylist() {
 
                         <button
                           type="button"
+                          className={`hs-search-playlist-library-button ${playlist.is_owner || playlist.is_saved || optimisticSavedPlaylistIds.has(String(playlist.id)) || librarySavedPlaylistIds.has(String(playlist.id)) ? "is-in-library" : ""}`}
+                          title={playlist.is_owner || playlist.is_saved || optimisticSavedPlaylistIds.has(String(playlist.id)) || librarySavedPlaylistIds.has(String(playlist.id)) ? "In your Library" : "Add playlist to Library"}
+                          aria-label={playlist.is_owner || playlist.is_saved || optimisticSavedPlaylistIds.has(String(playlist.id)) || librarySavedPlaylistIds.has(String(playlist.id)) ? `${playlist.title} is in your Library` : `Add ${playlist.title} to Library`}
+                          disabled={Boolean(playlist.transient) || playlist.is_owner || playlist.is_saved || optimisticSavedPlaylistIds.has(String(playlist.id)) || librarySavedPlaylistIds.has(String(playlist.id)) || !isRegistered}
+                          onClick={async (event) => {
+                            event.stopPropagation();
+                            if (playlist.transient || playlist.is_owner || playlist.is_saved || optimisticSavedPlaylistIds.has(String(playlist.id)) || librarySavedPlaylistIds.has(String(playlist.id))) return;
+                            if (!isRegistered) { onOpenAuth?.(); return; }
+                            const playlistId = String(playlist.id);
+                            const ownerKey = currentUser?.id ?? currentUser?.username ?? "anonymous";
+                            setOptimisticSavedPlaylistIds(current => new Set([...current, playlistId]));
+                            setLibrarySavedPlaylistIds(current => new Set([...current, playlistId]));
+                            applySavedPlaylistMembership(ownerKey, { ...playlist, is_saved: true }, true);
+                            window.dispatchEvent(new CustomEvent("hypersync:library-changed", { detail: { phase: "optimistic", playlist: { ...playlist, is_saved: true }, saved: true, ownerKey } }));
+                            try {
+                              await savePlaylist(playlist.id);
+                              window.dispatchEvent(new CustomEvent("hypersync:library-changed", { detail: { phase: "confirmed", playlist: { ...playlist, is_saved: true }, saved: true, ownerKey } }));
+                            } catch (requestError) {
+                              setOptimisticSavedPlaylistIds(current => { const next = new Set(current); next.delete(playlistId); return next; });
+                              setLibrarySavedPlaylistIds(current => { const next = new Set(current); next.delete(playlistId); return next; });
+                              applySavedPlaylistMembership(ownerKey, playlist, false);
+                              setPlaylistError(requestError instanceof Error ? requestError.message : "Unable to add playlist to your Library.");
+                            }
+                          }}
+                        >
+                          {playlist.is_owner || playlist.is_saved || optimisticSavedPlaylistIds.has(String(playlist.id)) || librarySavedPlaylistIds.has(String(playlist.id)) ? <Icon name="check" size={15} /> : <Icon name="plus" size={15} />}
+                        </button>
+
+                        <button
+                          type="button"
                           className={`hs-search-track__download hs-search-playlist-download-button ${rowDownload?.status === "downloaded" ? "is-downloaded" : rowDownload?.status === "downloading" ? "is-downloading" : ""}`}
                           title={rowDownload?.status === "downloaded" ? "Downloaded for offline" : rowDownload?.status === "downloading" ? `Downloading ${rowDownloadPercent}%` : "Download playlist"}
                           aria-label={rowDownload?.status === "downloaded" ? `${playlist.title} downloaded` : `Download ${playlist.title}`}
@@ -4215,6 +4247,35 @@ async function downloadOpenedPlaylist() {
                     <span className="hs-search-track__duration">
                       {generatedPlaylistBusy ? "Creating…" : "Open"}
                     </span>
+                    <button
+                      type="button"
+                      className="hs-search-playlist-library-button"
+                      aria-label={`Add ${normalizedQuery} playlist to Library`}
+                      title="Create and add playlist to Library"
+                      disabled={generatedPlaylistBusy || !isRegistered}
+                      onClick={(event) => { event.stopPropagation(); void addGeneratedPlaylistToLibrary(); }}
+                    >
+                      <Icon name="plus" size={15} />
+                    </button>
+                    <button
+                      type="button"
+                      className="hs-search-track__download hs-search-playlist-download-button"
+                      aria-label={`Download ${normalizedQuery} playlist`}
+                      title="Create playlist and download for offline"
+                      disabled={generatedPlaylistBusy || !isRegistered}
+                      onClick={async (event) => {
+                        event.stopPropagation();
+                        const playlist = await addGeneratedPlaylistToLibrary();
+                        if (!playlist?.id) return;
+                        try {
+                          await downloadPlaylistByIdForOffline(playlist.id, currentUser, { ensureSaved: true });
+                        } catch (requestError) {
+                          setPlaylistError(requestError instanceof Error ? requestError.message : "Unable to download playlist.");
+                        }
+                      }}
+                    >
+                      <Icon name="download" size={16} />
+                    </button>
                   </div>
                 ) : null}
 
