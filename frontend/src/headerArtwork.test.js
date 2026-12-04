@@ -50,14 +50,16 @@ test("Home cards stay eager while Search track artwork is lazy", () => {
   assert.equal(searchPage.includes('fetchPriority="auto"'), true);
 });
 
-test("playlist rows keep the text track total but remove the duplicate standalone number", () => {
+test("playlist rows keep duration and downloaded check while hiding duplicate owner and track-count metadata", () => {
   const searchPage = read("./components/pages/SearchPage.jsx");
   const libraryPage = read("./components/pages/LibraryPage.jsx");
 
   assert.doesNotMatch(searchPage, /hs-playlist-track-count">\{playlist\.track_count\}/);
   assert.doesNotMatch(libraryPage, /hs-playlist-track-count">\{playlist\.track_count\}/);
   assert.match(searchPage, /playlist\.track_count/);
-  assert.match(libraryPage, /playlist\.track_count/);
+  assert.doesNotMatch(libraryPage, /hs-search-track__copy-meta/);
+  assert.match(libraryPage, /hs-search-track__duration/);
+  assert.match(libraryPage, /hs-download-inline-check/);
 });
 
 test("Search Albums filter is slightly narrower", () => {
