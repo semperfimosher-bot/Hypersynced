@@ -42,7 +42,12 @@ function drainArtworkFetchQueue() {
     const url = artworkFetchQueue.shift();
     if (!url || pendingArtworkFetches.has(url)) continue;
     pendingArtworkFetches.add(url);
-    void refreshSearchArtwork(url).finally(() => {
+    void refreshSearchArtwork(url).then((blob) => {
+      if (!blob) {
+        warmedArtworkUrls.delete(url);
+        persistWarmedArtworkUrls();
+      }
+    }).finally(() => {
       pendingArtworkFetches.delete(url);
       drainArtworkFetchQueue();
     });
