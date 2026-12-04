@@ -89,6 +89,18 @@ const SEARCH_COMMANDS = [
   /^(?:new\s+releases?|new\s+music)$/i,
 ];
 
+export function isGenrePlaylistQuery(query) {
+  const normalized = String(query ?? "")
+    .trim()
+    .replace(/\\s+/g, " ")
+    .toLowerCase();
+  if (!normalized) return false;
+  const withoutSuffix = normalized
+    .replace(/\\s+(?:music|songs?|mix|playlist|vibes?)$/i, "")
+    .trim();
+  return GENRE_QUERIES.has(normalized) || GENRE_QUERIES.has(withoutSuffix);
+}
+
 export function looksLikeSmartPlaylistQuery(
   query,
 ) {
