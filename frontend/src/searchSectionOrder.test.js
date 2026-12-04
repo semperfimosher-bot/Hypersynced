@@ -184,12 +184,12 @@ test("search shortcut polish and instant social cache are present", () => {
 
 
 test("Library text suggestions replace search history and discovery shortcuts remain lightweight", () => {
-  assert.match(searchPageSource, /getCachedLibraryAsync\\(offlineOwnerKey\\)/);
+  assert.match(searchPageSource, /getCachedLibraryAsync\s*\(\s*offlineOwnerKey\s*\)/);
   assert.match(searchPageSource, /librarySuggestionItems/);
   assert.match(searchPageSource, /aria-label="Library suggestions"/);
   assert.match(searchPageSource, /hs-search-library-suggestion/);
-  assert.match(searchPageSource, /setSuggestionsDismissed\\(true\\)/);
-  assert.match(searchPageSource, /setSuggestionsDismissed\\(false\\)/);
+  assert.match(searchPageSource, /setSuggestionsDismissed\s*\(\s*true\s*\)/);
+  assert.match(searchPageSource, /setSuggestionsDismissed\s*\(\s*false\s*\)/);
   assert.doesNotMatch(searchPageSource, /readRecentSearches|saveRecentSearch|removeRecentSearch|Recent search suggestions/);
   const discoveryTiles = searchPageSource.slice(
     searchPageSource.indexOf('className="hs-search-discovery__tiles"'),
@@ -197,7 +197,7 @@ test("Library text suggestions replace search history and discovery shortcuts re
   );
   assert.doesNotMatch(discoveryTiles, /PlaylistArtwork|artworkUrls/);
   assert.match(discoveryTiles, /hs-search-discovery__tile-art/);
-  assert.match(discoveryTiles, /discoveryPeopleArtwork\\.map/);
+  assert.match(discoveryTiles, /discoveryPeopleArtwork\.map/);
   assert.match(discoveryTiles, /hs-search-discovery__tile-sparkles/);
   assert.match(searchStylesSource, /hs-search-history-suggestions/);
   assert.match(searchStylesSource, /hs-search-discovery__tile-sparkles/);
