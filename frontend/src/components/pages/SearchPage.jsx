@@ -3867,9 +3867,7 @@ async function downloadOpenedPlaylist() {
                         displayResults.tracks.length === 0
                       }
                       onClick={() => {
-                        playTrack(
-                          0,
-                        );
+                        playTrack(0, generatedPlaylistTracks);
                       }}
                     >
                       <Icon
@@ -3966,6 +3964,7 @@ async function downloadOpenedPlaylist() {
 
                               playTrack(
                                 trackIndex,
+                                generatedPlaylistTracks,
                               );
                             }
                           }}
