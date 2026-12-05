@@ -43,6 +43,11 @@ export default function MessageNotificationPanel({
   onOpenNotification,
   onDeleteNotification,
   onNavigate,
+  playlistUpdate,
+  onDownloadPlaylistUpdate,
+  onDismissPlaylistUpdate,
+  milestoneNotification,
+  onDismissMilestoneNotification,
   onEnablePush,
   pushBusy = false,
   pushEnabled = false,
@@ -72,6 +77,47 @@ export default function MessageNotificationPanel({
           {unreadCount + (playlistUpdate ? 1 : 0) + (milestoneNotification ? 1 : 0)}
         </strong>
       </div>
+
+      {playlistUpdate || milestoneNotification ? (
+        <div className="message-notification-list message-notification-list--local">
+          {milestoneNotification ? (
+            <article className="message-notification-row message-notification-row--milestone">
+              <div className="message-notification-row__open">
+                <span className="message-notification-local-icon"><Icon name="music" size={17} /></span>
+                <span>
+                  <strong>{milestoneNotification.title}</strong>
+                  <em>{milestoneNotification.body}</em>
+                  <small>Listening milestone</small>
+                </span>
+                <small>{notificationTime(milestoneNotification.created_at)}</small>
+              </div>
+              <button className="message-notification-row__delete" type="button" aria-label="Dismiss listening milestone" onClick={onDismissMilestoneNotification}>
+                <Icon name="close" size={13} />
+              </button>
+            </article>
+          ) : null}
+          {playlistUpdate ? (
+            <article className="message-notification-row message-notification-row--download-update">
+              <div className="message-notification-row__open">
+                <span className="message-notification-local-icon"><Icon name="download" size={17} /></span>
+                <span>
+                  <strong>{(playlistUpdate.missingTracks || []).length} new {(playlistUpdate.missingTracks || []).length === 1 ? "song" : "songs"}</strong>
+                  <em>Available in {playlistUpdate.playlist?.title || "your playlist"}</em>
+                  {playlistUpdate.status === "downloading" ? <small>Downloading · {Math.round(Number(playlistUpdate.progress || 0) * 100)}%</small> : <small>Ready to download</small>}
+                </span>
+              </div>
+              <div className="message-notification-local-actions">
+                <button type="button" disabled={playlistUpdate.status === "downloading"} onClick={onDownloadPlaylistUpdate}>
+                  {playlistUpdate.status === "downloading" ? "Downloading" : "Download"}
+                </button>
+                <button type="button" aria-label="Dismiss playlist update" disabled={playlistUpdate.status === "downloading"} onClick={onDismissPlaylistUpdate}>
+                  <Icon name="close" size={13} />
+                </button>
+              </div>
+            </article>
+          ) : null}
+        </div>
+      ) : null}
 
       {notifications.length > 0 || playlistUpdate || milestoneNotification ? (
         <div className="message-notification-list">
