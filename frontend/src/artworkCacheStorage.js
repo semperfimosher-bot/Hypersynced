@@ -8,6 +8,7 @@ const DEFAULT_ARTWORK_CACHE_BYTES = 32 * 1024 * 1024;
 const MAX_ARTWORK_ENTRY_BYTES = 12 * 1024 * 1024;
 const LAST_USED_HEADER = "X-Hypersynced-Last-Used";
 const CACHED_AT_HEADER = "X-Hypersynced-Cached-At";
+const CACHED_SIZE_HEADER = "X-Hypersynced-Size";
 
 function getCacheStorage() {
   return globalThis.caches && typeof globalThis.caches.open === "function"
@@ -33,9 +34,8 @@ async function getArtworkBudgetBytes() {
 }
 
 async function readResponseSize(response) {
-  const rawLength = response.headers.get("Content-Length");
-  const length = rawLength === null || rawLength.trim() === "" ? NaN : Number(rawLength);
-  if (Number.isFinite(length) && length >= 0) return length;
+  const knownSize = Number(response.headers.get(CACHED_SIZE_HEADER));
+  if (Number.isSafeInteger(knownSize) && knownSize >= 0) return knownSize;
   try {
     return (await readBoundedResponse(response.clone(), MAX_ARTWORK_ENTRY_BYTES)).byteLength;
   } catch {
@@ -116,7 +116,8 @@ export async function putArtworkCacheResponse(requestOrUrl, response, {
     const now = Date.now();
     if (!headers.has(CACHED_AT_HEADER)) headers.set(CACHED_AT_HEADER, String(now));
     headers.set(LAST_USED_HEADER, String(now));
-    if (!headers.has("Content-Length")) headers.set("Content-Length", String(bytes));
+    headers.set("Content-Length", String(bytes));
+    headers.set(CACHED_SIZE_HEADER, String(bytes));
 
     await cache.put(requestOrUrl, new Response(response.clone().body, {
       status: response.status,
