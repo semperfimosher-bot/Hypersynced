@@ -144,3 +144,27 @@ test("search artwork rejects oversized streaming bodies without Content-Length b
     else globalThis.fetch = originalFetch;
   }
 });
+
+
+test("artwork cache rejects bodies that exceed the hard limit despite a false small Content-Length", async () => {
+  const originalCaches = globalThis.caches;
+  const cache = createMemoryCache();
+  globalThis.caches = { open: async () => cache };
+  let chunksRead = 0;
+  const response = new Response(new ReadableStream({
+    pull(controller) {
+      if (chunksRead >= 14) { controller.close(); return; }
+      chunksRead += 1;
+      controller.enqueue(new Uint8Array(1024 * 1024));
+    },
+  }), { headers: { "Content-Type": "image/jpeg", "Content-Length": "1" } });
+  try {
+    const storage = await import(`./artworkCacheStorage.js?false-length=${Date.now()}`);
+    assert.equal(await storage.putArtworkCacheResponse("https://cdn.example.test/false-length.jpg", response), false);
+    assert.ok(chunksRead <= 13, "body reads must stop at the 12 MiB entry ceiling");
+    assert.equal(cache.entries.size, 0);
+  } finally {
+    if (originalCaches === undefined) delete globalThis.caches;
+    else globalThis.caches = originalCaches;
+  }
+});
