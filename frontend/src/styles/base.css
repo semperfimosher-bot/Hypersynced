@@ -9623,3 +9623,69 @@ body,
     padding-right: 2px;
   }
 }
+
+.message-notification-local-icon {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  flex: 0 0 34px;
+  border-radius: 9px;
+  color: #35c9f5;
+  background: rgba(16, 151, 204, .12);
+}
+.message-notification-local-actions {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-left: auto;
+}
+.message-notification-local-actions button {
+  min-height: 32px;
+  padding: 0 11px;
+  border: 1px solid rgba(51, 190, 232, .35);
+  border-radius: 7px;
+  color: #bcefff;
+  background: #062237;
+  font: inherit;
+  font-size: 11px;
+  cursor: pointer;
+}
+.message-notification-local-actions button:last-child {
+  width: 30px;
+  padding: 0;
+  border-color: transparent;
+  color: #829aa9;
+  background: transparent;
+}
+.message-notification-local-actions button:disabled {
+  opacity: .55;
+  cursor: default;
+}
+.message-notification-row--milestone .message-notification-row__open,
+.message-notification-row--download-update .message-notification-row__open {
+  cursor: default;
+}
+.message-notification-row--milestone .message-notification-row__open > span:nth-child(2),
+.message-notification-row--download-update .message-notification-row__open > span:nth-child(2) {
+  min-width: 0;
+}
+.message-notification-row--milestone .message-notification-row__open em,
+.message-notification-row--download-update .message-notification-row__open em {
+  display: block;
+  margin-top: 3px;
+  color: #91aabb;
+  font-style: normal;
+  font-size: 11px;
+}
+.message-notification-row--milestone .message-notification-row__open small,
+.message-notification-row--download-update .message-notification-row__open small {
+  display: block;
+  margin-top: 4px;
+  color: #5e879c;
+  font-size: 10px;
+}
+.message-notification-list--local {
+  margin-bottom: 8px;
+}
+
