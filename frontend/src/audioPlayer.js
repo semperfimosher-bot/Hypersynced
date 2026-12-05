@@ -625,6 +625,11 @@ function normalizeTrackMeta(
       meta.catalog_track_id ??
       null,
 
+    sourcePlaylistId:
+      meta.sourcePlaylistId ??
+      meta.source_playlist_id ??
+      null,
+
     title:
       meta.title ??
       "",
@@ -1362,6 +1367,10 @@ export function getState() {
 
     catalogTrackId:
       currentTrackMeta?.catalogTrackId ??
+      null,
+
+    sourcePlaylistId:
+      currentTrackMeta?.sourcePlaylistId ??
       null,
 
     queue:
