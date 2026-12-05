@@ -11,6 +11,8 @@ export default function SearchArtworkImage({
   fallback = <Icon name="disc" size={20} />,
   ...props
 }) {
+  if (!src) return <span className={className} aria-hidden="true">{fallback}</span>;
+
   async function handleImageError(event) {
     const image = event.currentTarget;
     if (image.dataset.cachedFallback === "true") {
