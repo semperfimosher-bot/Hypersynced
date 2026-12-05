@@ -34,7 +34,8 @@ async function getArtworkBudgetBytes() {
 }
 
 async function readResponseSize(response) {
-  const knownSize = Number(response.headers.get(CACHED_SIZE_HEADER));
+  const storedSize = response.headers.get(CACHED_SIZE_HEADER);
+  const knownSize = storedSize == null ? NaN : Number(storedSize);
   if (Number.isSafeInteger(knownSize) && knownSize >= 0) return knownSize;
   try {
     return (await readBoundedResponse(response.clone(), MAX_ARTWORK_ENTRY_BYTES)).byteLength;
