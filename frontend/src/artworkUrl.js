@@ -45,7 +45,7 @@ export function resolveArtworkUrl(
       if (controller && fresh && version) return stable + "&src=" + encodeURIComponent(source) + "&exp=" + Math.floor(expiry);
       if (fresh) return source;
       if (typeof image === "string" && /^https?:\/\//i.test(image) && !/signature=/i.test(image)) return image;
-      return controller ? stable : API_BASE.replace(/\\/+$/, "").replace(/\\/api$/, "") + "/api/catalog/tracks/" + id + "/artwork";
+      return controller ? stable : API_BASE.replace(/\/+$/, "").replace(/\/api$/, "") + "/api/catalog/tracks/" + id + "/artwork";
     }
     src = image;
   }
