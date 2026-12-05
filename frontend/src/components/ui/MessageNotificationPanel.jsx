@@ -41,6 +41,7 @@ export default function MessageNotificationPanel({
   data,
   onOpenNotification,
   onDeleteNotification,
+  onNavigate,
   onEnablePush,
   pushBusy = false,
   pushEnabled = false,
@@ -179,6 +180,18 @@ export default function MessageNotificationPanel({
           </span>
         </div>
       )}
+
+      {notifications.some((notification) => notification?.type === "admin_activity" || notification?.type === "admin_account_notification") && onNavigate ? (
+        <button
+          type="button"
+          className="message-push-enable"
+          onClick={() => onNavigate("admin")}
+        >
+          <Icon name="brain" size={14} />
+          Open AI Questions
+          <Icon name="chevron-right" size={13} />
+        </button>
+      ) : null}
 
       {onEnablePush ? (
         <>
