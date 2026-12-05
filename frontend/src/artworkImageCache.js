@@ -99,7 +99,7 @@ async function fetchArtwork(source, key) {
   return withArtworkFetchSlot(async () => {
     try {
       const parsed = new URL(source, globalThis.location?.href || "https://hypersynced.invalid/");
-      const isCatalogRoute = /\\/api\\/catalog\\/tracks\\/[^/]+\\/artwork$/.test(parsed.pathname);
+      const isCatalogRoute = /\/api\/catalog\/tracks\/[^/]+\/artwork$/.test(parsed.pathname);
       const sameOrigin = parsed.origin === globalThis.location?.origin;
       let response = null;
       for (let attempt = 0; attempt <= MAX_TRANSIENT_FETCH_RETRIES; attempt += 1) {
