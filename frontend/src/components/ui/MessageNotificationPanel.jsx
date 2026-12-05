@@ -68,11 +68,11 @@ export default function MessageNotificationPanel({
         </span>
 
         <strong>
-          {unreadCount}
+          {unreadCount + (playlistUpdate ? 1 : 0) + (milestoneNotification ? 1 : 0)}
         </strong>
       </div>
 
-      {notifications.length > 0 ? (
+      {notifications.length > 0 || playlistUpdate || milestoneNotification ? (
         <div className="message-notification-list">
           {notifications.map(
             (
