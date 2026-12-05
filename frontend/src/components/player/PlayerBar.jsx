@@ -21,8 +21,6 @@ import Icon from
 import MessageNotificationPanel from
   "../ui/MessageNotificationPanel.jsx";
 
-import PlaylistUpdateNotice from
-  "../ui/PlaylistUpdateNotice.jsx";
 
 import TrackArtwork from
   "../ui/TrackArtwork.jsx";
@@ -32,6 +30,8 @@ export default function PlayerBar({
   playlistUpdate,
   onDownloadPlaylistUpdate,
   onDismissPlaylistUpdate,
+  milestoneNotification,
+  onDismissMilestoneNotification,
   currentUser,
   onOpenAuth,
   messageNotifications,
@@ -698,17 +698,6 @@ export default function PlayerBar({
 
 
       <div className="player-bar__right">
-        <PlaylistUpdateNotice
-          update={playlistUpdate}
-          variant="desktop"
-          onDownload={
-            onDownloadPlaylistUpdate
-          }
-          onDismiss={
-            onDismissPlaylistUpdate
-          }
-        />
-
         <div className="desktop-player-volume-center">
           <button
             type="button"
@@ -786,7 +775,7 @@ export default function PlayerBar({
               size={18}
             />
 
-            {messageNotifications?.unread_count ? (
+            {(messageNotifications?.unread_count || playlistUpdate || milestoneNotification) ? (
               <span
                 className="icon-button__dot"
                 aria-hidden="true"
@@ -804,6 +793,11 @@ export default function PlayerBar({
                 data={
                   messageNotifications
                 }
+                playlistUpdate={playlistUpdate}
+                onDownloadPlaylistUpdate={onDownloadPlaylistUpdate}
+                onDismissPlaylistUpdate={onDismissPlaylistUpdate}
+                milestoneNotification={milestoneNotification}
+                onDismissMilestoneNotification={onDismissMilestoneNotification}
                 onOpenNotification={(
                   notification,
                 ) => {
