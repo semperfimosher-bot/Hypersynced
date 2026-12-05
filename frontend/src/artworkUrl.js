@@ -36,28 +36,26 @@ export function resolveArtworkUrl(
     );
     if (trackId && isTrackRecord && typeof src.title === "string") {
       const id = encodeURIComponent(String(trackId));
-      const version = src.artwork_version ?? src.artworkVersion ?? null;
+      const version = src.artwork_version ?? src.artworkVersion;
       const stableRoute = OFFLINE_ARTWORK_ROUTE_PREFIX + id + (version ? "?v=" + encodeURIComponent(String(version)) : "");
-      const deliveryUrl = typeof src.artwork_source_url === "string" ? src.artwork_source_url : "";
-      const expirySeconds = Number(src.artwork_source_expires_at);
-      const hasExpiry = Number.isFinite(expirySeconds) && expirySeconds > 0;
-      const sourceFresh = Boolean(deliveryUrl) && (!hasExpiry || expirySeconds * 1000 > Date.now() + 10_000);
-      const directImage = typeof image === "string" && /^https?:\/\//i.test(image);
-      const signedImage = directImage && /(?:x-amz-signature|awsaccesskeyid|signature=|key-pair-id=)/i.test(image);
+      const deliveryUrl = src.artwork_source_url;
+      const expiry = Number(src.artwork_source_expires_at);
+      const fresh = typeof deliveryUrl === "string" && (!expiry || expiry * 1000 > Date.now() + 10_000);
+      const external = typeof image === "string" && /^https?:\/\//i.test(image)
+        && !/(?:x-amz-signature|awsaccesskeyid|signature=|key-pair-id=)/i.test(image);
       const controller = globalThis.navigator?.serviceWorker?.controller;
       if (controller) {
-        if (sourceFresh && version && typeof controller.postMessage === "function") {
-          controller.postMessage({
-            type: "HYPERSYNC_ARTWORK_SOURCES",
-            sources: [{ trackId: String(trackId), artworkVersion: String(version), url: deliveryUrl, expiresAt: hasExpiry ? expirySeconds * 1000 : Date.now() + 60_000 }],
-          });
+        if (fresh && expiry && version && controller.postMessage) {
+          controller.postMessage({ type: "HYPERSYNC_ARTWORK_SOURCES", sources: [{
+            trackId: String(trackId), artworkVersion: String(version), url: deliveryUrl, expiresAt: expiry * 1000,
+          }] });
         }
-        if (directImage && !signedImage && !sourceFresh) return image;
+        if (external && !expiry) return image;
         return stableRoute;
       }
-      if (sourceFresh) return deliveryUrl;
-      if (directImage && !signedImage) return image;
-      return API_BASE.replace(/\/+$/, "").replace(/\/api$/, "") + "/api/catalog/tracks/" + id + "/artwork";
+      if (fresh) return deliveryUrl;
+      if (external) return image;
+      return API_BASE.replace(/\\/+$/, "").replace(/\\/api$/, "") + "/api/catalog/tracks/" + id + "/artwork";
     }
     src = image;
   }
