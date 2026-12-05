@@ -416,6 +416,13 @@ export async function warmTrackPlayback(
             );
           }
         }
+      } else {
+        // If an origin ignores Range, cancel its full-file response immediately.
+        try {
+          await response?.body?.cancel?.();
+        } catch {
+          // A cancellation failure must not affect normal playback.
+        }
       }
     } catch {
       /*

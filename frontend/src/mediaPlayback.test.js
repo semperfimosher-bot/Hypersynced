@@ -576,6 +576,7 @@ test("playback warmup never consumes a full-file 200 response for a byte-range r
   const mediaPlayback = await loadMediaPlaybackModule();
   const trackId = "range-warm-reject-200";
   let bodyConsumed = false;
+  let bodyCancelled = false;
   const result = await mediaPlayback.warmTrackPlayback(trackId, {
     mediaVersion: "range-warm-version",
     mimeType: "audio/mpeg",
@@ -586,9 +587,11 @@ test("playback warmup never consumes a full-file 200 response for a byte-range r
     fetchImpl: async () => ({
       ok: true,
       status: 200,
+      body: { async cancel() { bodyCancelled = true; } },
       async arrayBuffer() { bodyConsumed = true; return new ArrayBuffer(mediaStore.MEDIA_CHUNK_SIZE * 4); },
     }),
   });
   assert.equal(result.warmed, false);
   assert.equal(bodyConsumed, false, "a server ignoring Range must not cause a full track download during warmup");
+  assert.equal(bodyCancelled, true, "the ignored full-file response should be cancelled immediately");
 });
