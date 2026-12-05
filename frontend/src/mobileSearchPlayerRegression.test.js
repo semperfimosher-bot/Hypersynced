@@ -114,7 +114,7 @@ test("Library cached playlists hydrate before pending server membership reconcil
 
 test("mobile PWA playlist rows remove square controls but preserve downloaded checks and playing bars", () => {
   const library = readFileSync(new URL("./components/pages/LibraryPage.jsx", import.meta.url), "utf8");
-  assert.match(library, /playlistIsPlaying[\s\S]*?playlistTracks\.some/);
+  assert.match(library, /playlistIsPlaying[\s\S]*?player\.getState\(\)\?\.sourcePlaylistId/);
   assert.match(library, /playlistIsPlaying \? <span className="hs-library-playlist-playing-indicator"><PlayingIndicator \/><\/span> : null/);
   assert.match(sharedRows, /Mobile PWA rows: remove legacy control squares[\s\S]*?hs-library-playlist-download-control[\s\S]*?display:\s*none !important/);
   assert.match(sharedRows, /hs-library-page \.hs-library-playlist-row \.hs-search-track__play[\s\S]*?border:\s*0 !important[\s\S]*?background:\s*transparent !important/);
@@ -132,9 +132,9 @@ test("mobile Search playlist rows show duration and keep Library status beside t
 test("Search playlist rows show the playing bars from hydrated playlist tracks and align duration with track rows", () => {
   const search = readFileSync(new URL("./components/pages/SearchPage.jsx", import.meta.url), "utf8");
   assert.match(search, /playlistDetailsRevision/);
-  assert.match(search, /playlistTracks\.some\(\(track\) => String\(track\?\.id \?\? ""\) === currentTrackId\)/);
+  assert.match(search, /String\(player\.getState\(\)\?\.sourcePlaylistId \?\? ""\) === String\(playlist\.id\)/);
   assert.match(search, /playlistIsPlaying \? <span className="hs-search-playlist-playing-indicator"[^>]*><PlayingIndicator \/><\/span>/);
-  assert.match(sharedRows, /hs-library-playlist-playing-indicator[\s\S]*?translateX\(12px\)/);
+  assert.match(sharedRows, /hs-library-page \.hs-library-playlist-row \.hs-library-playlist-playing-indicator[\s\S]*?translateX\(24px\)/);
   assert.match(sharedRows, /hs-search-playlist-playing-indicator[\s\S]*?translateX\(12px\)/);
   assert.match(sharedRows, /hs-search-playlist-result-row > \.hs-search-track__duration[\s\S]*?translateX\(-12px\)/);
 });
