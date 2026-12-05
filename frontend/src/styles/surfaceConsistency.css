@@ -1715,3 +1715,64 @@
     transform: translateX(-12px) !important;
   }
 }
+
+/* Row controls stay functional without boxed square or circular status treatments. */
+.hs-search-track__play,
+.hs-search-track__download,
+.hs-search-playlist-library-button,
+.hs-search-playlist-download-button,
+.hs-library-playlist-download-control {
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+.hs-search-track__download.is-downloading,
+.hs-search-track__download.is-downloaded,
+.hs-library-playlist-download-control.is-downloading,
+.hs-library-playlist-download-control.is-downloaded {
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+.hs-search-track__download.is-downloading::before,
+.hs-search-track__download.is-downloading::after,
+.hs-library-playlist-download-control.is-downloading::before,
+.hs-library-playlist-download-control.is-downloading::after,
+.hs-search-track__download-progress {
+  display: none !important;
+}
+.hs-library-page .hs-library-playlist-row .hs-library-playlist-playing-indicator {
+  margin-left: 0 !important;
+  transform: translateX(24px) !important;
+  align-items: flex-end !important;
+}
+.hs-library-page .hs-library-playlist-row .hs-library-playlist-playing-indicator .hs-playing-indicator {
+  align-items: flex-end !important;
+  justify-content: center !important;
+  vertical-align: bottom !important;
+}
+.admin-ai-questions > p {
+  margin: 8px 0 12px;
+  color: #91a9b9;
+  font-size: 12px;
+  line-height: 1.5;
+}
+.admin-ai-questions__input {
+  display: block;
+  width: 100%;
+  min-height: 76px;
+  resize: vertical;
+  padding: 11px 12px;
+  border: 1px solid rgba(73, 173, 218, .2);
+  border-radius: 7px;
+  color: #eaf7ff;
+  background: #03121d;
+  font: inherit;
+}
+.admin-ai-questions__input:focus {
+  outline: 1px solid rgba(42, 195, 245, .6);
+  border-color: rgba(42, 195, 245, .6);
+}
+
