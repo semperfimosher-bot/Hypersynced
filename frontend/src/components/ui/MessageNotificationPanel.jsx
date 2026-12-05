@@ -88,7 +88,7 @@ export default function MessageNotificationPanel({
       {playlistUpdate ? (
         <div className="message-notification-local">
           <Icon name="download" size={17} />
-          <span><strong>{(playlistUpdate.missingTracks || []).length} new {(playlistUpdate.missingTracks || []).length === 1 ? "song" : "songs"}</strong><em>Available in {playlistUpdate.playlist?.title || "your playlist"}</em><small>{playlistUpdate.status === "downloading" ? "Downloading · " + Math.round(Number(playlistUpdate.progress || 0) * 100) + "%" : "Ready to download"}</small></span>
+          <span><strong>{(playlistUpdate.missingTracks || []).length} new {(playlistUpdate.missingTracks || []).length === 1 ? "song" : "songs"}</strong><em>Playlist: {playlistUpdate.playlist?.title || "your library"}</em><small>{playlistUpdate.status === "downloading" ? "Downloading · " + Math.round(Number(playlistUpdate.progress || 0) * 100) + "%" : "Ready"}</small></span>
           <button type="button" disabled={playlistUpdate.status === "downloading"} onClick={onDownloadPlaylistUpdate}>{playlistUpdate.status === "downloading" ? "..." : "Download"}</button>
           <button type="button" aria-label="Dismiss playlist update" disabled={playlistUpdate.status === "downloading"} onClick={onDismissPlaylistUpdate}><Icon name="close" size={13} /></button>
         </div>
