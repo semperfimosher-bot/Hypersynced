@@ -727,6 +727,7 @@ const [
 });
 
   const [persistedPlaylistDownloads, setPersistedPlaylistDownloads] = useState({});
+  const [playbackSourcePlaylistId, setPlaybackSourcePlaylistId] = useState(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -2868,6 +2869,7 @@ useEffect(() => {
     startIndex = 0,
     tracksOverride = null,
   ) {
+    setPlaybackSourcePlaylistId(selectedPlaylist?.id == null ? null : String(selectedPlaylist.id));
     const tracks =
       Array.isArray(
         tracksOverride,
@@ -2964,7 +2966,9 @@ useEffect(() => {
   function playLibraryTrackCollection(
     tracks,
     startIndex = 0,
+    sourcePlaylistId = null,
   ) {
+    setPlaybackSourcePlaylistId(sourcePlaylistId == null ? null : String(sourcePlaylistId));
     const onlineNow =
       typeof navigator === "undefined" ||
       navigator.onLine !== false;
@@ -4410,26 +4414,7 @@ useEffect(() => {
 
 
                       <span className="hs-search-track__play">
-                        {trackDownloading ? (
-                          <span
-                            className="hs-search-track__download is-downloading"
-                            style={{ "--download-progress": `${trackDownloadProgress}%` }}
-                            title={`Downloading ${trackDownloadProgress}%`}
-                            aria-label={`Downloading ${track.title}: ${trackDownloadProgress}%`}
-                          >
-                            {trackDownloadProgress > 0 ? (
-                              <span className="hs-search-track__download-progress">
-                                {trackDownloadProgress}
-                              </span>
-                            ) : (
-                              <Icon name="download" size={15} />
-                            )}
-                          </span>
-                        ) : isCurrentTrack && currentTrackIsPlaying ? (
-                          <PlayingIndicator />
-                        ) : (
-                          <Icon name="play" size={16} />
-                        )}
+                        {isCurrentTrack && currentTrackIsPlaying ? <PlayingIndicator /> : <Icon name="play" size={16} />}
                       </span>
 
 
@@ -5289,7 +5274,7 @@ useEffect(() => {
 
                 const cachedPlaylistDetails = getCachedPlaylist(libraryCacheKey, playlist.id);
                 const playlistTracks = Array.isArray(playlist.tracks) ? playlist.tracks : (cachedPlaylistDetails?.tracks ?? []);
-                const playlistIsPlaying = currentTrackIsPlaying && Boolean(currentTrackId) && playlistTracks.some((track) => String(track?.id ?? "") === currentTrackId);
+                const playlistIsPlaying = currentTrackIsPlaying && Boolean(currentTrackId) && String(playbackSourcePlaylistId ?? "") === String(playlist.id);
 
                 return (
                   <div
@@ -5347,6 +5332,7 @@ useEffect(() => {
                                 playLibraryTrackCollection(
                                   orderedTracks,
                                   0,
+                                  playlist.id,
                                 );
                               } catch (
                                 requestError
@@ -5561,8 +5547,7 @@ useEffect(() => {
                     <span className="hs-search-track__play">
                       <button
                         type="button"
-                        className={`hs-search-track__download hs-library-playlist-download-control ${rowDownload?.status === "downloading" ? "is-downloading" : ""} ${playlist.is_offline_download || rowDownload?.status === "downloaded" ? "is-downloaded" : ""}`}
-                        style={rowDownload?.status === "downloading" ? { "--download-progress": `${rowDownloadPercent}%` } : undefined}
+                        className={`hs-search-track__download hs-library-playlist-download-control ${playlist.is_offline_download || rowDownload?.status === "downloaded" ? "is-downloaded" : ""}`}
                         title={
                           rowDownload?.status === "downloading"
                             ? `Downloading ${playlist.title}: ${rowDownloadPercent}%`
