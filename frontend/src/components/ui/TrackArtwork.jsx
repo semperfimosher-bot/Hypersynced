@@ -1,4 +1,3 @@
-import { useState } from "react";
 import { useSharedArtworkImage } from "../../useSharedArtworkImage.js";
 import {
   resolveArtworkUrl,
@@ -99,11 +98,8 @@ function TrackArtwork({
     : src;
   const artworkUrl = resolveArtworkUrl(artworkSource);
   const shared = useSharedArtworkImage(artworkUrl);
-  const [directFallbackFor, setDirectFallbackFor] = useState("");
-  const forceDirect = directFallbackFor === artworkUrl;
-
   const imageSrc = shared.source === artworkUrl
-    ? (forceDirect || shared.direct ? artworkUrl : shared.url)
+    ? (shared.direct ? artworkUrl : shared.url)
     : "";
 
   if (!artworkUrl) {
@@ -120,10 +116,11 @@ function TrackArtwork({
         loading={priority ? "eager" : "lazy"}
         fetchPriority={priority ? "high" : "auto"}
         decoding="async"
-        onLoad={(event) => resetArtworkRetry(event.currentTarget)}
+        onLoad={(event) => { delete event.currentTarget.dataset.sharedFallback; resetArtworkRetry(event.currentTarget); }}
         onError={(event) => {
-          if (!forceDirect && !shared.direct) {
-            setDirectFallbackFor(artworkUrl);
+          if (!shared.direct && !event.currentTarget.dataset.sharedFallback) {
+            event.currentTarget.dataset.sharedFallback = "true";
+            event.currentTarget.src = artworkUrl;
             return;
           }
           if (retryTransientArtwork(event, artworkUrl)) return;
