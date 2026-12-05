@@ -43,7 +43,7 @@ export function resolveArtworkUrl(
         const version = artworkVersion ? "?v=" + encodeURIComponent(String(artworkVersion)) : "";
         return OFFLINE_ARTWORK_ROUTE_PREFIX + normalizedId + version;
       }
-      const apiRoot = API_BASE.replace(/\\/+$/, "");
+      const apiRoot = API_BASE.replace(/\/+$/, "");
       const apiPrefix = apiRoot.endsWith("/api") ? apiRoot : apiRoot + "/api";
       return apiPrefix + "/catalog/tracks/" + normalizedId + "/artwork";
     }
