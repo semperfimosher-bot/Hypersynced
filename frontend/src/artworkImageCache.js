@@ -25,8 +25,14 @@ async function withArtworkFetchSlot(operation) {
   try {
     return await operation();
   } finally {
-    activeArtworkFetches = Math.max(0, activeArtworkFetches - 1);
-    artworkFetchQueue.shift()?.();
+    const next = artworkFetchQueue.shift();
+    if (next) {
+      // Hand the occupied slot directly to the next waiter; do not briefly
+      // expose free capacity and allow a third request to race in.
+      next();
+    } else {
+      activeArtworkFetches = Math.max(0, activeArtworkFetches - 1);
+    }
   }
 }
 
