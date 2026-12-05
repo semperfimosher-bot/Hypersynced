@@ -43,6 +43,46 @@ const APP_SHELL_CACHE = BUILD_MANIFEST
 const MAX_CACHED_ARTWORK_BYTES =
   12 * 1024 * 1024;
 
+const MAX_ARTWORK_SOURCE_ENTRIES = 500;
+const artworkSources = new Map();
+
+function artworkSourceKey(trackId, artworkVersion) {
+  return String(trackId ?? "") + "|" + String(artworkVersion ?? "");
+}
+
+export function rememberArtworkSources(sources, now = Date.now()) {
+  let stored = 0;
+  for (const source of Array.isArray(sources) ? sources : []) {
+    const trackId = String(source?.trackId ?? "").trim();
+    const artworkVersion = String(source?.artworkVersion ?? "").trim();
+    const url = String(source?.url ?? "").trim();
+    const expiresAt = Number(source?.expiresAt);
+    if (!trackId || !artworkVersion || !/^https:\/\//i.test(url) || !Number.isFinite(expiresAt) || expiresAt <= now + 10_000) continue;
+    const key = artworkSourceKey(trackId, artworkVersion);
+    artworkSources.delete(key);
+    artworkSources.set(key, { url, expiresAt });
+    stored += 1;
+  }
+  while (artworkSources.size > MAX_ARTWORK_SOURCE_ENTRIES) {
+    artworkSources.delete(artworkSources.keys().next().value);
+  }
+  return stored;
+}
+
+function getArtworkSource(identity, now = Date.now()) {
+  if (!identity?.artworkVersion) return null;
+  const key = artworkSourceKey(identity.trackId, identity.artworkVersion);
+  const source = artworkSources.get(key);
+  if (!source) return null;
+  if (source.expiresAt <= now + 10_000) {
+    artworkSources.delete(key);
+    return null;
+  }
+  artworkSources.delete(key);
+  artworkSources.set(key, source);
+  return source;
+}
+
 const NAVIGATION_NETWORK_TIMEOUT_MS =
   3500;
 
@@ -562,42 +602,64 @@ export async function handleArtworkRequest(
       apiBaseUrl,
     );
 
+  const source = getArtworkSource(identity);
+  const fetchArtwork = async () => {
+    if (source && source.expiresAt > Date.now() + 10_000) {
+      try {
+        const direct = await networkFallback(new Request(source.url, { method: "GET", credentials: "omit", cache: "no-cache" }));
+        if (direct?.ok) return direct;
+      } catch {
+        // A storage CORS or transient failure falls back to the stable API route.
+      }
+    }
+    return networkFallback(networkRequest);
+  };
+
   const cachedResponse = await getArtworkCacheResponse(networkRequest);
-  if (cachedResponse) return cachedResponse;
+  if (cachedResponse) {
+    if (typeof scheduleBackgroundTask === "function" && shouldRefreshArtwork(request.url, cachedResponse)) {
+      scheduleBackgroundTask(runArtworkRefresh(async () => {
+        try {
+          const refreshed = await fetchArtwork();
+          if (!refreshed?.ok) {
+            deferArtworkRefreshRetry(request.url);
+            return null;
+          }
+          rememberArtworkRefresh(request.url);
+          return putArtworkCacheResponse(networkRequest, refreshed, { maxBytes: MAX_CACHED_ARTWORK_BYTES });
+        } catch {
+          deferArtworkRefreshRetry(request.url);
+          return null;
+        }
+      }));
+    }
+    return cachedResponse;
+  }
 
   // Older builds stored track artwork in IndexedDB. Keep it readable during
   // rollout, then migrate the image response into the dedicated CacheStorage cache.
   const legacy = await getArtwork(identity.trackId).catch(() => null);
-  const legacyVersionMatches = !identity.artworkVersion
-    || legacy?.artworkVersion === identity.artworkVersion;
+  const legacyVersionMatches = !identity.artworkVersion || legacy?.artworkVersion === identity.artworkVersion;
   if (legacyVersionMatches && legacy?.data instanceof ArrayBuffer && legacy.data.byteLength > 0) {
     const legacyResponse = new Response(legacy.data.slice(0), {
       status: 200,
       headers: {
         "Content-Type": legacy.mimeType || "image/jpeg",
         "Content-Length": String(legacy.data.byteLength),
-        "Cache-Control": identity.artworkVersion
-          ? "private, max-age=31536000, immutable"
-          : "private, no-store",
+        "Cache-Control": identity.artworkVersion ? "private, max-age=31536000, immutable" : "private, no-store",
       },
     });
-    const migrate = putArtworkCacheResponse(networkRequest, legacyResponse, {
-      maxBytes: MAX_CACHED_ARTWORK_BYTES,
-    });
+    const migrate = putArtworkCacheResponse(networkRequest, legacyResponse, { maxBytes: MAX_CACHED_ARTWORK_BYTES });
     if (typeof scheduleBackgroundTask === "function") scheduleBackgroundTask(migrate);
     else await migrate;
     return legacyResponse;
   }
 
-  const response = await networkFallback(networkRequest);
+  const response = await fetchArtwork();
   if (response.ok && typeof scheduleBackgroundTask === "function") {
-    scheduleBackgroundTask(putArtworkCacheResponse(networkRequest, response.clone(), {
-      maxBytes: MAX_CACHED_ARTWORK_BYTES,
-    }));
+    scheduleBackgroundTask(putArtworkCacheResponse(networkRequest, response.clone(), { maxBytes: MAX_CACHED_ARTWORK_BYTES }));
   } else if (response.ok) {
-    await putArtworkCacheResponse(networkRequest, response.clone(), {
-      maxBytes: MAX_CACHED_ARTWORK_BYTES,
-    });
+    await putArtworkCacheResponse(networkRequest, response.clone(), { maxBytes: MAX_CACHED_ARTWORK_BYTES });
   }
   return response;
 }
@@ -1499,6 +1561,15 @@ globalThis.self?.addEventListener?.(
   },
 );
 
+
+globalThis.self?.addEventListener?.(
+  "message",
+  (event) => {
+    if (event.data?.type === "HYPERSYNC_ARTWORK_SOURCES") {
+      rememberArtworkSources(event.data.sources);
+    }
+  },
+);
 
 if (
   typeof globalThis.self !==

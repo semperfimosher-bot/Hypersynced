@@ -1344,3 +1344,36 @@ test("service worker artwork cache avoids repeated revalidation storms", async (
     else globalThis.caches = originalCaches;
   }
 });;
+
+
+test("service worker uses short-lived batch artwork sources and caches by stable track/version route", async () => {
+  const serviceWorker = await loadServiceWorkerModule();
+  const originalCaches = globalThis.caches;
+  const entries = new Map();
+  const cache = {
+    match: async (request) => entries.get(request.url)?.clone() ?? null,
+    put: async (request, response) => entries.set(request.url, response.clone()),
+    keys: async () => [...entries.keys()].map((url) => new Request(url)),
+    delete: async (request) => entries.delete(request.url),
+  };
+  globalThis.caches = { open: async () => cache };
+  try {
+    const expiresAt = Date.now() + 5 * 60 * 1000;
+    assert.equal(serviceWorker.rememberArtworkSources([{ trackId: "batch-track", artworkVersion: "cover-1", url: "https://storage.example/cover.jpg?sig=short", expiresAt }]), 1);
+    let requested = "";
+    const route = new Request("https://app.example/__hypersync/artwork/batch-track?v=cover-1");
+    const response = await serviceWorker.handleArtworkRequest(route, async (request) => {
+      requested = request.url;
+      return new Response(new Uint8Array([1, 2, 3]), { headers: { "Content-Type": "image/jpeg" } });
+    });
+    assert.equal(response.status, 200);
+    assert.equal(requested, "https://storage.example/cover.jpg?sig=short");
+    const stableCacheKey = "https://app.example/api/catalog/tracks/batch-track/artwork?v=cover-1";
+    assert.ok(entries.has(stableCacheKey), "image bytes should be stored under the stable API identity");
+    const cached = await serviceWorker.handleArtworkRequest(route, async () => { throw new Error("fresh stable cache should avoid network"); });
+    assert.equal(cached.status, 200);
+  } finally {
+    if (originalCaches === undefined) delete globalThis.caches;
+    else globalThis.caches = originalCaches;
+  }
+});
