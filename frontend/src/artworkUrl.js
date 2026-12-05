@@ -28,16 +28,16 @@ export function resolveArtworkUrl(
       || src.audio_url !== undefined
       || src.artwork_version !== undefined;
     if (trackId && isTrackRecord && typeof src.title === "string") {
-      const id = encodeURIComponent(String(trackId));
+      const id = String(trackId);
       const version = src.artwork_version ?? src.artworkVersion;
-      const stable = OFFLINE_ARTWORK_ROUTE_PREFIX + id + (version ? "?v=" + encodeURIComponent(String(version)) : "");
+      const stable = OFFLINE_ARTWORK_ROUTE_PREFIX + id + (version ? "?v=" + version : "");
       const source = src.artwork_source_url;
       const expiry = Number(src.artwork_source_expires_at);
-      const fresh = typeof source === "string" && expiry > Date.now() / 1000 + 10;
+      const fresh = source && expiry > Date.now() / 1000 + 10;
       const controller = globalThis.navigator?.serviceWorker?.controller;
       if (controller && fresh && version) return stable + "&src=" + encodeURIComponent(source) + "&exp=" + Math.floor(expiry);
       if (fresh) return source;
-      return controller ? stable : API_BASE.replace(/\/+$/, "").replace(/\/api$/, "") + "/api/catalog/tracks/" + id + "/artwork";
+      return controller ? stable : API_BASE.replace(/\\/api\\/?$/, "") + "/api/catalog/tracks/" + id + "/artwork";
     }
     src = image;
   }

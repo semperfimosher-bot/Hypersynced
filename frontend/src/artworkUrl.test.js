@@ -77,6 +77,6 @@ test("fresh artwork delivery URLs travel through stable service-worker routes", 
   }
 });
 
-test("track records with permanent external artwork URLs bypass the catalog redirect route", () => {
-  assert.equal(resolveArtworkUrl({ id: "track-external", title: "Song", duration_seconds: 180, artwork_url: "https://images.example/permanent.jpg" }), "https://images.example/permanent.jpg");
+test("track records with permanent external artwork URLs keep the stable track route", () => {
+  assert.equal(resolveArtworkUrl({ id: "track-external", title: "Song", duration_seconds: 180, artwork_url: "https://images.example/permanent.jpg" }), "/api/catalog/tracks/track-external/artwork");
 });
