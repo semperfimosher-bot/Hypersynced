@@ -1,7 +1,6 @@
 import { useEffect, useState } from "react";
 import Icon from "../ui/Icon.jsx";
 import { resetArtworkRetry, retryTransientArtwork } from "../../artworkRetry.js";
-import { getSearchArtwork } from "../../searchArtworkCache.js";
 
 export default function SearchArtworkImage({
   src,
@@ -53,6 +52,7 @@ export default function SearchArtworkImage({
     event.currentTarget.style.visibility = "hidden";
     setCachedFallback({ source: src, url: "", failed: false, loading: true });
     try {
+      const { getSearchArtwork } = await import("../../searchArtworkCache.js");
       const cached = await getSearchArtwork(src);
       if (cached?.blob?.size) {
         const objectUrl = URL.createObjectURL(cached.blob);
