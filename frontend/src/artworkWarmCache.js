@@ -10,7 +10,9 @@ const MAX_PREFETCH_PER_BATCH = 8;
 const warmedArtworkUrls = new Map();
 const warmedArtworkOrigins = new Set();
 const pendingArtworkFetches = new Set();
+const priorityArtworkFetchQueue = [];
 const artworkFetchQueue = [];
+const queuedArtworkUrls = new Set();
 
 function readPersistedArtworkUrls() {
   try {
@@ -47,8 +49,10 @@ function primeArtworkOrigin(rawUrl) {
 }
 function drainArtworkFetchQueue() {
   while (pendingArtworkFetches.size < MAX_PREFETCH_CONCURRENCY && artworkFetchQueue.length) {
-    const url = artworkFetchQueue.shift();
-    if (!url || pendingArtworkFetches.has(url)) continue;
+    const url = priorityArtworkFetchQueue.shift() ?? artworkFetchQueue.shift();
+    if (!url) continue;
+    queuedArtworkUrls.delete(url);
+    if (pendingArtworkFetches.has(url)) continue;
     pendingArtworkFetches.add(url);
     void refreshSearchArtwork(url).then((blob) => {
       if (!blob) {
@@ -61,15 +65,30 @@ function drainArtworkFetchQueue() {
     });
   }
 }
-export function warmArtworkUrls(rawUrls, limit = 8, _priority = false) {
+export function warmArtworkUrls(rawUrls, limit = 8, priority = false) {
   if (!Array.isArray(rawUrls) || !globalThis.document?.head) return 0;
   const batchLimit = Math.min(MAX_PREFETCH_PER_BATCH, Math.max(0, Number(limit) || 0));
   let prepared = 0;
   for (const raw of rawUrls) {
     if (prepared >= batchLimit) break;
     const url = resolveArtworkUrl(raw);
-    if (!url || warmedArtworkUrls.has(url)) continue;
-    warmedArtworkUrls.set(url, Date.now()); primeArtworkOrigin(url); artworkFetchQueue.push(url);
+    if (!url) continue;
+    if (warmedArtworkUrls.has(url)) {
+      // Promote queued work when a newly visible item was previously queued
+      // as background warming. Never restart an active or completed fetch.
+      if (priority && queuedArtworkUrls.has(url)) {
+        const queuedIndex = artworkFetchQueue.indexOf(url);
+        if (queuedIndex >= 0) {
+          artworkFetchQueue.splice(queuedIndex, 1);
+          priorityArtworkFetchQueue.unshift(url);
+        }
+      }
+      continue;
+    }
+    warmedArtworkUrls.set(url, Date.now());
+    primeArtworkOrigin(url);
+    (priority ? priorityArtworkFetchQueue : artworkFetchQueue).push(url);
+    queuedArtworkUrls.add(url);
     while (warmedArtworkUrls.size > MAX_WARMED_ARTWORK_URLS) warmedArtworkUrls.delete(warmedArtworkUrls.keys().next().value);
     prepared += 1;
   }

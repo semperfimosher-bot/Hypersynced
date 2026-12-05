@@ -37,12 +37,13 @@ test("Home cards stay eager while Search track artwork is lazy", () => {
   assert.match(warmCache, /dns-prefetch/);
   assert.match(warmCache, /preconnect/);
   assert.equal(warmCache.includes("new Image("), false);
-  assert.match(searchArtwork, /useSharedArtworkImage\(src\)/);
+  assert.match(searchArtwork, /const imageSrc = src \|\| ""/);
+  assert.doesNotMatch(searchArtwork, /useSharedArtworkImage/);
   assert.equal(searchArtwork.includes("refreshSearchArtwork"), false);
   const trackArtwork = read("./components/ui/TrackArtwork.jsx");
   assert.doesNotMatch(trackArtwork, /refreshSearchArtwork/);
-  assert.match(trackArtwork, /useSharedArtworkImage\(artworkUrl\)/);
-  assert.match(trackArtwork, /shared\.direct/);
+  assert.match(trackArtwork, /const imageSrc = artworkUrl/);
+  assert.doesNotMatch(trackArtwork, /useSharedArtworkImage|shared\.direct/);
 
   assert.match(homeCards, /loading="eager" decoding="async" fetchPriority="high"/);
   assert.match(searchArtwork, /loading = ["']lazy["']/);

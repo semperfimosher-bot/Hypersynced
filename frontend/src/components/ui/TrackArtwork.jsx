@@ -1,4 +1,3 @@
-import { useSharedArtworkImage } from "../../useSharedArtworkImage.js";
 import {
   resolveArtworkUrl,
 } from "../../artworkUrl.js";
@@ -97,10 +96,11 @@ function TrackArtwork({
     ? { id: trackId, title: alt || "Track", duration_seconds: 1, artwork_url: src, artwork_version: artworkVersion }
     : src;
   const artworkUrl = resolveArtworkUrl(artworkSource);
-  const shared = useSharedArtworkImage(artworkUrl);
-  const imageSrc = shared.source === artworkUrl
-    ? (shared.direct ? artworkUrl : shared.url)
-    : "";
+  // Let the browser request artwork immediately. A JavaScript fetch/cache
+  // round-trip here delays every image and can fail where native <img> works
+  // (notably cross-origin object storage). The service worker owns offline
+  // caching for stable track-ID routes.
+  const imageSrc = artworkUrl;
 
   if (!artworkUrl) {
     return <CoverPlaceholder variant={variant} label={alt || "No track artwork"} />;
@@ -116,13 +116,8 @@ function TrackArtwork({
         loading={priority ? "eager" : "lazy"}
         fetchPriority={priority ? "high" : "auto"}
         decoding="async"
-        onLoad={(event) => { delete event.currentTarget.dataset.sharedFallback; resetArtworkRetry(event.currentTarget); }}
+        onLoad={(event) => { resetArtworkRetry(event.currentTarget); }}
         onError={(event) => {
-          if (!shared.direct && !event.currentTarget.dataset.sharedFallback) {
-            event.currentTarget.dataset.sharedFallback = "true";
-            event.currentTarget.src = artworkUrl;
-            return;
-          }
           if (retryTransientArtwork(event, artworkUrl)) return;
           event.currentTarget.style.display = "none";
           const fallback = event.currentTarget.nextElementSibling;

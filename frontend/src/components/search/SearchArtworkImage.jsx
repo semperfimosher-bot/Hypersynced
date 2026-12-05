@@ -1,5 +1,4 @@
 import Icon from "../ui/Icon.jsx";
-import { useSharedArtworkImage } from "../../useSharedArtworkImage.js";
 import { resetArtworkRetry, retryTransientArtwork } from "../../artworkRetry.js";
 
 export default function SearchArtworkImage({
@@ -12,11 +11,10 @@ export default function SearchArtworkImage({
   fallback = <Icon name="disc" size={20} />,
   ...props
 }) {
-  const shared = useSharedArtworkImage(src);
-  const imageSrc = shared.source === (src || "")
-    ? (shared.direct ? src : shared.url)
-    : "";
-  if (!src || !imageSrc) return <span className={className} aria-hidden="true">{fallback}</span>;
+  // Native image loading starts immediately and does not require CORS-readable
+  // bytes. The service worker handles stable same-origin artwork caching.
+  const imageSrc = src || "";
+  if (!imageSrc) return <span className={className} aria-hidden="true">{fallback}</span>;
   return (
     <>
       <img
@@ -26,13 +24,8 @@ export default function SearchArtworkImage({
         loading={loading}
         decoding={decoding}
         fetchPriority={fetchPriority}
-        onLoad={(event) => { delete event.currentTarget.dataset.sharedFallback; resetArtworkRetry(event.currentTarget); }}
+        onLoad={(event) => { resetArtworkRetry(event.currentTarget); }}
         onError={(event) => {
-          if (!shared.direct && !event.currentTarget.dataset.sharedFallback) {
-            event.currentTarget.dataset.sharedFallback = "true";
-            event.currentTarget.src = src;
-            return;
-          }
           if (retryTransientArtwork(event, src)) return;
           event.currentTarget.style.display = "none";
           if (event.currentTarget.nextElementSibling) event.currentTarget.nextElementSibling.style.display = "inline-flex";
