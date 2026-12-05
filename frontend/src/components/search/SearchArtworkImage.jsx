@@ -28,8 +28,6 @@ export default function SearchArtworkImage({
           delete image.dataset.cachedFallback;
           delete image.dataset.cachedFallbackUrl;
           image.style.visibility = "visible";
-          image.style.display = "";
-          if (image.nextElementSibling) image.nextElementSibling.style.display = "none";
           resetArtworkRetry(image);
         }}
         onError={(event) => {
