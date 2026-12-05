@@ -175,7 +175,10 @@ def _track_artwork_source(
     try:
         url = create_presigned_download_url(object_key, ttl_seconds=ttl)
     except Exception:
-        logger.exception("Unable to create short-lived artwork delivery URL for track %s.", track.id)
+        logger.exception(
+            "Unable to create short-lived artwork delivery URL for track %s.",
+            track.id,
+        )
         return None, None
     return url, int(time.time()) + ttl
 
