@@ -581,7 +581,15 @@ export async function handleArtworkRequest(
         // A storage CORS or transient failure falls back to the stable API route.
       }
     }
-    return networkFallback(networkRequest);
+    try {
+      const fallback = await networkFallback(networkRequest);
+      if (fallback?.ok || !source) return fallback;
+    } catch {
+      if (!source) throw;
+    }
+    // Native <img> can display cross-origin storage without CORS even when
+    // the worker cannot read/cache those bytes. Keep a direct display fallback.
+    return Response.redirect(source.url, 302);
   };
 
   const cachedResponse = await getArtworkCacheResponse(networkRequest);

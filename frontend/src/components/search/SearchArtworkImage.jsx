@@ -15,7 +15,7 @@ export default function SearchArtworkImage({
 
   async function handleImageError(event) {
     const image = event.currentTarget;
-    if (image.dataset.cachedFallback === "true") {
+    if (image.dataset.cachedFallback === src) {
       image.style.display = "none";
       if (image.nextElementSibling) image.nextElementSibling.style.display = "inline-flex";
       return;
@@ -29,7 +29,7 @@ export default function SearchArtworkImage({
       const { getSearchArtwork } = await import("../../searchArtworkCache.js");
       const cached = await getSearchArtwork(src);
       if (cached?.blob?.size) {
-        image.dataset.cachedFallback = "true";
+        image.dataset.cachedFallback = src;
         image.src = URL.createObjectURL(cached.blob);
         return;
       }
@@ -52,11 +52,11 @@ export default function SearchArtworkImage({
         fetchPriority={fetchPriority}
         onLoad={(event) => {
           const image = event.currentTarget;
-          if (image.dataset.cachedFallback === "true") {
-            URL.revokeObjectURL(image.src);
-            delete image.dataset.cachedFallback;
-          }
+          if (image.src.startsWith("blob:")) URL.revokeObjectURL(image.src);
+          delete image.dataset.cachedFallback;
           image.style.visibility = "visible";
+          image.style.display = "";
+          if (image.nextElementSibling) image.nextElementSibling.style.display = "none";
           resetArtworkRetry(image);
         }}
         onError={handleImageError}

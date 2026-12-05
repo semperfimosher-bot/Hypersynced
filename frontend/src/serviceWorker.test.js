@@ -1377,3 +1377,21 @@ test("service worker uses short-lived batch artwork sources and caches by stable
     else globalThis.caches = originalCaches;
   }
 });
+
+
+test("artwork remains displayable when storage CORS blocks service-worker caching", async () => {
+  const serviceWorker = await loadServiceWorkerModule();
+  const originalCaches = globalThis.caches;
+  const cache = { match: async () => null, put: async () => {}, keys: async () => [], delete: async () => true };
+  globalThis.caches = { open: async () => cache };
+  try {
+    const sourceUrl = "https://storage.example/cover.jpg?sig=cors-fallback";
+    const route = new Request("https://app.example/__hypersync/artwork/cors-track?v=cover-2&src=" + encodeURIComponent(sourceUrl) + "&exp=" + Math.floor((Date.now() + 300000) / 1000));
+    const response = await serviceWorker.handleArtworkRequest(route, async () => { throw new TypeError("CORS blocked"); });
+    assert.equal(response.status, 302);
+    assert.equal(response.headers.get("Location"), sourceUrl);
+  } finally {
+    if (originalCaches === undefined) delete globalThis.caches;
+    else globalThis.caches = originalCaches;
+  }
+});
