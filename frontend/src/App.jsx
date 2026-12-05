@@ -38,7 +38,6 @@ import {
 import HexBackdrop from "./components/HexBackdrop.jsx";
 
 import Icon from "./components/ui/Icon.jsx";
-import PlaylistUpdateNotice from "./components/ui/PlaylistUpdateNotice.jsx";
 
 import {
   ADMIN_NAV_ITEMS,
@@ -860,6 +859,8 @@ export default function App() {
   const [statusMessage, setStatusMessage] =
     useState("");
 
+  const [milestoneNotification, setMilestoneNotification] = useState(null);
+
   // Status messages are rendered globally so milestones are visible on every page,
   // including Home and mobile, rather than being tied to a page that may not render.
   useEffect(() => {
@@ -909,7 +910,7 @@ export default function App() {
         try {
           localStorage.setItem(storageKey, JSON.stringify(snapshot));
         } catch {}
-        setStatusMessage(`🎉 ${milestone} songs streamed! Thanks for supporting HyperSynced and being part of our music community! 💙🎶`);
+        setMilestoneNotification({ id: `listening-${milestone}`, count: milestone, title: `${milestone.toLocaleString()} songs listened to`, body: "Thank you for being part of HyperSynced. Keep enjoying the music! 💙", created_at: new Date().toISOString() });
       }
     });
     return unsubscribe;
@@ -2523,6 +2524,11 @@ const clearPlaylistToOpen =
         messageNotifications={
           messageNotifications
         }
+        playlistUpdate={activePlaylistUpdate}
+        onDownloadPlaylistUpdate={() => { void downloadActivePlaylistUpdate(); }}
+        onDismissPlaylistUpdate={dismissPlaylistUpdate}
+        milestoneNotification={milestoneNotification}
+        onDismissMilestoneNotification={() => setMilestoneNotification(null)}
         onOpenMessage={
           openMessageUser
         }
@@ -2567,17 +2573,6 @@ const clearPlaylistToOpen =
             }}
           />
         </Suspense>
-      ) : null}
-
-      {activePlaylistUpdate ? (
-        <PlaylistUpdateNotice
-          update={activePlaylistUpdate}
-          variant="toast"
-          onDownload={() => {
-            void downloadActivePlaylistUpdate();
-          }}
-          onDismiss={dismissPlaylistUpdate}
-        />
       ) : null}
 
       {statusMessage && (!isAdminUser(currentUser) || !isAutomatedStatusMessage(statusMessage)) ? (
