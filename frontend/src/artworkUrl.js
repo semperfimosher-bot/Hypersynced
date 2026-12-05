@@ -24,10 +24,7 @@ export function resolveArtworkUrl(
 
     // Cached history can outlive an old signed B2 URL. A track ID lets us
     // rebuild the stable API route even before the next profile refresh.
-    const isTrackRecord = src.duration_seconds !== undefined
-      || src.audio_url !== undefined
-      || src.artwork_version !== undefined;
-    if (trackId && isTrackRecord) {
+    if (trackId && (src.duration_seconds !== undefined || src.artwork_version !== undefined)) {
       const id = trackId;
       const version = src.artwork_version ?? src.artworkVersion;
       const stable = OFFLINE_ARTWORK_ROUTE_PREFIX + id + (version ? "?v=" + version : "");
