@@ -1,7 +1,7 @@
 import { useState } from "react";
 import Icon from "../ui/Icon.jsx";
 import { useSharedArtworkImage } from "../../useSharedArtworkImage.js";
-import { resetArtworkRetry, retryTransientArtwork } from "../../artworkRetry.js";
+import { retryTransientArtwork } from "../../artworkRetry.js";
 
 export default function SearchArtworkImage({
   src,
@@ -11,7 +11,6 @@ export default function SearchArtworkImage({
   decoding = "async",
   fetchPriority = "auto",
   fallback = <Icon name="disc" size={20} />,
-  onError,
   ...props
 }) {
   const shared = useSharedArtworkImage(src);
@@ -23,7 +22,6 @@ export default function SearchArtworkImage({
   const imageSrc = sharedReady ? (forceDirect || shared.direct ? src : shared.url) : "";
 
   const handleImageError = (event) => {
-    onError?.(event);
     if (!forceDirect && !shared.direct) {
       setFallbackState({ source: src, direct: true, failed: false });
       return;
@@ -43,7 +41,6 @@ export default function SearchArtworkImage({
       loading={loading}
       decoding={decoding}
       fetchPriority={fetchPriority}
-      onLoad={(event) => resetArtworkRetry(event.currentTarget)}
       onError={handleImageError}
       {...props}
     />
