@@ -5258,7 +5258,6 @@ useEffect(() => {
                       100,
                   );
 
-                const cachedPlaylistDetails = getCachedPlaylist(libraryCacheKey, playlist.id);
                 const playlistIsPlaying = currentTrackIsPlaying && Boolean(currentTrackId) && String(player.getState()?.sourcePlaylistId ?? "") === String(playlist.id);
 
                 return (
