@@ -2237,6 +2237,8 @@ function playOpenedPlaylist(
         id:
           track.id,
 
+        sourcePlaylistId: openedPlaylist?.id == null ? null : String(openedPlaylist.id),
+
         audioUrl:
           track.audio_url,
 
@@ -3902,7 +3904,7 @@ async function downloadOpenedPlaylist() {
                       ? playlist.tracks
                       : (cachedPlaylistDetails?.tracks ?? []);
                     const playlistIsPlaying = currentTrackIsPlaying && Boolean(currentTrackId) &&
-                      playlistTracks.some((track) => String(track?.id ?? "") === currentTrackId);
+                      String(player.getState()?.sourcePlaylistId ?? "") === String(playlist.id);
 
                     const rowDownload =
                       optimisticPlaylistRowDownloads[String(playlist.id)] ??
