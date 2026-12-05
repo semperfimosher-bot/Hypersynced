@@ -37,7 +37,7 @@ export function resolveArtworkUrl(
       const controller = globalThis.navigator?.serviceWorker?.controller;
       if (controller && fresh && version) return stable + "&src=" + encodeURIComponent(source) + "&exp=" + Math.floor(expiry);
       if (fresh) return source;
-      return controller ? stable : API_BASE.replace(/\\/api\\/?$/, "") + "/api/catalog/tracks/" + id + "/artwork";
+      return controller ? stable : API_BASE.replace(/\/api\/?$/, "") + "/api/catalog/tracks/" + id + "/artwork";
     }
     src = image;
   }
