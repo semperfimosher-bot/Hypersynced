@@ -48,7 +48,7 @@ function primeArtworkOrigin(rawUrl) {
   return true;
 }
 function drainArtworkFetchQueue() {
-  while (pendingArtworkFetches.size < MAX_PREFETCH_CONCURRENCY && artworkFetchQueue.length) {
+  while (pendingArtworkFetches.size < MAX_PREFETCH_CONCURRENCY && (priorityArtworkFetchQueue.length || artworkFetchQueue.length)) {
     const url = priorityArtworkFetchQueue.shift() ?? artworkFetchQueue.shift();
     if (!url) continue;
     queuedArtworkUrls.delete(url);
