@@ -40,6 +40,7 @@ from ..dependencies import (
     OptionalCurrentUser,
 )
 from .catalog import (
+    _track_artwork_source_fields,
     _track_artwork_url,
     _track_artwork_version,
     _track_audio_url,
@@ -66,6 +67,8 @@ class ArtistTrackResponse(BaseModel):
     file_size: int | None = None
     media_version: str | None = None
     artwork_version: str | None = None
+    artwork_source_url: str | None = None
+    artwork_source_expires_at: int | None = None
     global_play_count: int = 0
     released_at: datetime
 
@@ -220,6 +223,7 @@ def _track_response(
                 track,
             )
         ),
+        **_track_artwork_source_fields(track),
         global_play_count=max(
             int(
                 play_count,

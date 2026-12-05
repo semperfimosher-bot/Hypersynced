@@ -58,6 +58,7 @@ from ..dependencies import (
 )
 from .audio import stream_b2_file
 from .catalog import (
+    _track_artwork_source_fields,
     _track_artwork_version,
     _track_media_version,
 )
@@ -179,6 +180,8 @@ class TrackSummary(BaseModel):
     file_size: int | None = None
     media_version: str | None = None
     artwork_version: str | None = None
+    artwork_source_url: str | None = None
+    artwork_source_expires_at: int | None = None
 
     play_count: int
     last_played_at: datetime
@@ -564,6 +567,7 @@ async def build_dashboard(
                     track,
                 )
             ),
+            **_track_artwork_source_fields(track),
             play_count=play_count,
             last_played_at=last_played_at,
         )
@@ -726,6 +730,7 @@ async def get_my_recently_played(
             file_size=track.file_size,
             media_version=_track_media_version(track),
             artwork_version=_track_artwork_version(track),
+            **_track_artwork_source_fields(track),
             play_count=play_count,
             last_played_at=last_played_at,
         )
@@ -1391,6 +1396,8 @@ class PlaybackTrackSummary(BaseModel):
     duration_seconds: int | None = None
     media_version: str | None = None
     artwork_version: str | None = None
+    artwork_source_url: str | None = None
+    artwork_source_expires_at: int | None = None
 
 
 class PlaybackStateResponse(BaseModel):
@@ -1445,6 +1452,7 @@ async def get_my_playback_state(
             duration_seconds=track.duration_seconds,
             media_version=_track_media_version(track),
             artwork_version=_track_artwork_version(track),
+            **_track_artwork_source_fields(track),
         ),
         position_seconds=state.playback_position_seconds,
         paused=state.playback_paused,
