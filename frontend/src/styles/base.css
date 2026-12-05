@@ -9688,4 +9688,33 @@ body,
 .message-notification-list--local {
   margin-bottom: 8px;
 }
+.message-notification-local {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px;
+  border-bottom: 1px solid rgba(66, 155, 192, .08);
+  color: #35c9f5;
+}
+.message-notification-local > span {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+  gap: 3px;
+}
+.message-notification-local em,
+.message-notification-local small {
+  color: #91aabb;
+  font-size: 11px;
+  font-style: normal;
+}
+.message-notification-local button {
+  border: 0;
+  border-radius: 6px;
+  padding: 6px 9px;
+  color: #bcefff;
+  background: #062237;
+  cursor: pointer;
+}
+.message-notification-local button:disabled { opacity: .5; cursor: default; }
 
