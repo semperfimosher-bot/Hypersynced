@@ -910,7 +910,7 @@ export default function App() {
         try {
           localStorage.setItem(storageKey, JSON.stringify(snapshot));
         } catch {}
-        setMilestoneNotification({ id: `listening-${milestone}`, count: milestone, title: `${milestone.toLocaleString()} songs listened to`, body: "Thank you for being part of HyperSynced. Keep enjoying the music! 💙", created_at: new Date().toISOString() });
+        setMilestoneNotification({ id: `listening-${milestone}`, count: milestone, title: `${milestone} songs listened to`, body: "Thanks for listening with HyperSynced!", created_at: new Date().toISOString() });
       }
     });
     return unsubscribe;
