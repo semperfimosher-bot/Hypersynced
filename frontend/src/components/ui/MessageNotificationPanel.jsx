@@ -39,6 +39,7 @@ function notificationTime(
 
 export default function MessageNotificationPanel({
   data,
+  isAdmin = false,
   onOpenNotification,
   onDeleteNotification,
   onNavigate,
@@ -181,7 +182,7 @@ export default function MessageNotificationPanel({
         </div>
       )}
 
-      {notifications.some((notification) => notification?.type === "admin_activity" || notification?.type === "admin_account_notification") && onNavigate ? (
+      {isAdmin && onNavigate ? (
         <button
           type="button"
           className="message-push-enable"
