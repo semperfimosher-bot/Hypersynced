@@ -14,8 +14,12 @@ function normalizeTrack(track) {
     artwork_url: track.artworkUrl ?? track.artwork_url ?? null, mime_type: track.mimeType ?? track.mime_type ?? null,
     file_size: track.fileSize ?? track.file_size ?? null, media_version: track.mediaVersion ?? track.media_version ?? null,
     artwork_version: track.artworkVersion ?? track.artwork_version ?? null,
-    artwork_source_url: track.artworkSourceUrl ?? track.artwork_source_url ?? null,
-    artwork_source_expires_at: track.artworkSourceExpiresAt ?? track.artwork_source_expires_at ?? null,
+    ...(track.artworkSourceUrl != null || track.artwork_source_url != null
+      ? { artwork_source_url: track.artworkSourceUrl ?? track.artwork_source_url }
+      : {}),
+    ...(track.artworkSourceExpiresAt != null || track.artwork_source_expires_at != null
+      ? { artwork_source_expires_at: track.artworkSourceExpiresAt ?? track.artwork_source_expires_at }
+      : {}),
     duration_seconds: track.durationSeconds ?? track.duration_seconds ?? null,
     catalog_track_id: track.catalogTrackId ?? track.catalog_track_id ?? null,
   };
