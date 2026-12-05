@@ -567,6 +567,8 @@ export default function PlayerBar({
           src={displayArtworkUrl}
           trackId={currentQueueTrack?.id}
           artworkVersion={currentQueueTrack?.meta?.artworkVersion}
+          artworkSourceUrl={currentQueueTrack?.meta?.artworkSourceUrl}
+          artworkSourceExpiresAt={currentQueueTrack?.meta?.artworkSourceExpiresAt}
           alt={titleText}
           variant={1}
           priority

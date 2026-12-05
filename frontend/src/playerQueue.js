@@ -142,6 +142,16 @@ export function buildTrackQueue(
           track.artwork_version ??
           null,
 
+        artworkSourceUrl:
+          track.artworkSourceUrl ??
+          track.artwork_source_url ??
+          null,
+
+        artworkSourceExpiresAt:
+          track.artworkSourceExpiresAt ??
+          track.artwork_source_expires_at ??
+          null,
+
         durationSeconds:
           track.durationSeconds ??
           track.duration_seconds ??

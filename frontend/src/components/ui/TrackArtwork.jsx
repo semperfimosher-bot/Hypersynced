@@ -91,9 +91,19 @@ function TrackArtwork({
   priority = false,
   trackId = null,
   artworkVersion = null,
+  artworkSourceUrl = null,
+  artworkSourceExpiresAt = null,
 }) {
   const artworkSource = trackId
-    ? { id: trackId, title: alt || "Track", duration_seconds: 1, artwork_url: src, artwork_version: artworkVersion }
+    ? {
+        id: trackId,
+        title: alt || "Track",
+        duration_seconds: 1,
+        artwork_url: src,
+        artwork_version: artworkVersion,
+        artwork_source_url: artworkSourceUrl,
+        artwork_source_expires_at: artworkSourceExpiresAt,
+      }
     : src;
   const artworkUrl = resolveArtworkUrl(artworkSource);
   // Let the browser request artwork immediately. A JavaScript fetch/cache
