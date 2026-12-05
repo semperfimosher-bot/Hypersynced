@@ -1359,9 +1359,9 @@ test("service worker uses short-lived batch artwork sources and caches by stable
   globalThis.caches = { open: async () => cache };
   try {
     const expiresAt = Date.now() + 5 * 60 * 1000;
-    assert.equal(serviceWorker.rememberArtworkSources([{ trackId: "batch-track", artworkVersion: "cover-1", url: "https://storage.example/cover.jpg?sig=short", expiresAt }]), 1);
     let requested = "";
-    const route = new Request("https://app.example/__hypersync/artwork/batch-track?v=cover-1");
+    const sourceUrl = "https://storage.example/cover.jpg?sig=short";
+    const route = new Request("https://app.example/__hypersync/artwork/batch-track?v=cover-1&src=" + encodeURIComponent(sourceUrl) + "&exp=" + Math.floor(expiresAt / 1000));
     const response = await serviceWorker.handleArtworkRequest(route, async (request) => {
       requested = request.url;
       return new Response(new Uint8Array([1, 2, 3]), { headers: { "Content-Type": "image/jpeg" } });

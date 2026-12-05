@@ -60,8 +60,7 @@ test("controlled pages resolve track artwork through the offline-first service-w
 
 test("fresh artwork delivery URLs are registered with the service worker while retaining stable cache routes", () => {
   const originalNavigator = Object.getOwnPropertyDescriptor(globalThis, "navigator");
-  const messages = [];
-  Object.defineProperty(globalThis, "navigator", { configurable: true, value: { serviceWorker: { controller: { postMessage: (message) => messages.push(message) } } } });
+  Object.defineProperty(globalThis, "navigator", { configurable: true, value: { serviceWorker: { controller: {} } } });
   try {
     const result = resolveArtworkUrl({
       id: "track-batch", title: "Song", artist: "Artist", duration_seconds: 180,
@@ -69,10 +68,9 @@ test("fresh artwork delivery URLs are registered with the service worker while r
       artwork_source_url: "https://storage.example/art.jpg?X-Amz-Signature=fresh",
       artwork_source_expires_at: Math.floor(Date.now() / 1000) + 600,
     });
-    assert.equal(result, "/__hypersync/artwork/track-batch?v=cover-v3");
-    assert.equal(messages.length, 1);
-    assert.equal(messages[0].type, "HYPERSYNC_ARTWORK_SOURCES");
-    assert.equal(messages[0].sources[0].trackId, "track-batch");
+    assert.ok(result.startsWith("/__hypersync/artwork/track-batch?v=cover-v3&src="));
+    assert.ok(result.includes("&exp="));
+    assert.ok(decodeURIComponent(result).includes("https://storage.example/art.jpg"));
   } finally {
     if (originalNavigator) Object.defineProperty(globalThis, "navigator", originalNavigator);
     else delete globalThis.navigator;

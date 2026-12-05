@@ -45,10 +45,8 @@ export function resolveArtworkUrl(
         && !/(?:x-amz-signature|awsaccesskeyid|signature=|key-pair-id=)/i.test(image);
       const controller = globalThis.navigator?.serviceWorker?.controller;
       if (controller) {
-        if (fresh && expiry && version && controller.postMessage) {
-          controller.postMessage({ type: "HYPERSYNC_ARTWORK_SOURCES", sources: [{
-            trackId: String(trackId), artworkVersion: String(version), url: deliveryUrl, expiresAt: expiry * 1000,
-          }] });
+        if (fresh && expiry && version) {
+          return stableRoute + "&src=" + encodeURIComponent(deliveryUrl) + "&exp=" + Math.floor(expiry);
         }
         if (external && !expiry) return image;
         return stableRoute;

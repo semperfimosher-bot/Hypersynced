@@ -43,44 +43,11 @@ const APP_SHELL_CACHE = BUILD_MANIFEST
 const MAX_CACHED_ARTWORK_BYTES =
   12 * 1024 * 1024;
 
-const MAX_ARTWORK_SOURCE_ENTRIES = 500;
-const artworkSources = new Map();
-
-function artworkSourceKey(trackId, artworkVersion) {
-  return String(trackId ?? "") + "|" + String(artworkVersion ?? "");
-}
-
-export function rememberArtworkSources(sources, now = Date.now()) {
-  let stored = 0;
-  for (const source of Array.isArray(sources) ? sources : []) {
-    const trackId = String(source?.trackId ?? "").trim();
-    const artworkVersion = String(source?.artworkVersion ?? "").trim();
-    const url = String(source?.url ?? "").trim();
-    const expiresAt = Number(source?.expiresAt);
-    if (!trackId || !artworkVersion || !/^https:\/\//i.test(url) || !Number.isFinite(expiresAt) || expiresAt <= now + 10_000) continue;
-    const key = artworkSourceKey(trackId, artworkVersion);
-    artworkSources.delete(key);
-    artworkSources.set(key, { url, expiresAt });
-    stored += 1;
-  }
-  while (artworkSources.size > MAX_ARTWORK_SOURCE_ENTRIES) {
-    artworkSources.delete(artworkSources.keys().next().value);
-  }
-  return stored;
-}
-
 function getArtworkSource(identity, now = Date.now()) {
-  if (!identity?.artworkVersion) return null;
-  const key = artworkSourceKey(identity.trackId, identity.artworkVersion);
-  const source = artworkSources.get(key);
-  if (!source) return null;
-  if (source.expiresAt <= now + 10_000) {
-    artworkSources.delete(key);
-    return null;
-  }
-  artworkSources.delete(key);
-  artworkSources.set(key, source);
-  return source;
+  const url = String(identity?.sourceUrl ?? "");
+  const expiresAt = Number(identity?.sourceExpiresAt) * 1000;
+  if (!identity?.artworkVersion || !/^https:\/\//i.test(url) || !Number.isFinite(expiresAt) || expiresAt <= now + 10_000) return null;
+  return { url, expiresAt };
 }
 
 const NAVIGATION_NETWORK_TIMEOUT_MS =
@@ -530,6 +497,8 @@ function parseArtworkRoute(
       url.searchParams.get(
         "v",
       ),
+    sourceUrl: url.searchParams.get("src"),
+    sourceExpiresAt: Number(url.searchParams.get("exp")),
   };
 }
 
@@ -1561,15 +1530,6 @@ globalThis.self?.addEventListener?.(
   },
 );
 
-
-globalThis.self?.addEventListener?.(
-  "message",
-  (event) => {
-    if (event.data?.type === "HYPERSYNC_ARTWORK_SOURCES") {
-      rememberArtworkSources(event.data.sources);
-    }
-  },
-);
 
 if (
   typeof globalThis.self !==
