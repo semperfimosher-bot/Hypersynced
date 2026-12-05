@@ -142,15 +142,13 @@ export function buildTrackQueue(
           track.artwork_version ??
           null,
 
-        artworkSourceUrl:
-          track.artworkSourceUrl ??
-          track.artwork_source_url ??
-          null,
+        ...(track.artworkSourceUrl != null || track.artwork_source_url != null
+          ? { artworkSourceUrl: track.artworkSourceUrl ?? track.artwork_source_url }
+          : {}),
 
-        artworkSourceExpiresAt:
-          track.artworkSourceExpiresAt ??
-          track.artwork_source_expires_at ??
-          null,
+        ...(track.artworkSourceExpiresAt != null || track.artwork_source_expires_at != null
+          ? { artworkSourceExpiresAt: track.artworkSourceExpiresAt ?? track.artwork_source_expires_at }
+          : {}),
 
         durationSeconds:
           track.durationSeconds ??
