@@ -1,5 +1,4 @@
 import { useEffect, useState } from "react";
-import { acquireArtworkImage } from "./artworkImageCache.js";
 
 export function useSharedArtworkImage(source) {
   const [state, setState] = useState({ source: "", url: "", direct: false });
@@ -10,16 +9,19 @@ export function useSharedArtworkImage(source) {
     setState({ source: source || "", url: "", direct: false });
     if (!source) return () => { active = false; };
 
-    acquireArtworkImage(source).then((result) => {
-      if (!active) {
-        result.release();
-        return;
-      }
-      lease = result;
-      setState({ source, url: result.url, direct: result.direct });
-    }).catch(() => {
-      if (active) setState({ source, url: source, direct: true });
-    });
+    import("./artworkImageCache.js")
+      .then(({ acquireArtworkImage }) => acquireArtworkImage(source))
+      .then((result) => {
+        if (!active) {
+          result.release();
+          return;
+        }
+        lease = result;
+        setState({ source, url: result.url, direct: result.direct });
+      })
+      .catch(() => {
+        if (active) setState({ source, url: source, direct: true });
+      });
 
     return () => {
       active = false;
