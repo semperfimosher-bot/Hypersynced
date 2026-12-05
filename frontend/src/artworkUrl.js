@@ -37,23 +37,15 @@ export function resolveArtworkUrl(
     if (trackId && isTrackRecord && typeof src.title === "string") {
       const id = encodeURIComponent(String(trackId));
       const version = src.artwork_version ?? src.artworkVersion;
-      const stableRoute = OFFLINE_ARTWORK_ROUTE_PREFIX + id + (version ? "?v=" + encodeURIComponent(String(version)) : "");
-      const deliveryUrl = src.artwork_source_url;
+      const stable = OFFLINE_ARTWORK_ROUTE_PREFIX + id + (version ? "?v=" + encodeURIComponent(String(version)) : "");
+      const source = src.artwork_source_url;
       const expiry = Number(src.artwork_source_expires_at);
-      const fresh = typeof deliveryUrl === "string" && (!expiry || expiry * 1000 > Date.now() + 10_000);
-      const external = typeof image === "string" && /^https?:\/\//i.test(image)
-        && !/(?:x-amz-signature|awsaccesskeyid|signature=|key-pair-id=)/i.test(image);
+      const fresh = typeof source === "string" && expiry > Date.now() / 1000 + 10;
       const controller = globalThis.navigator?.serviceWorker?.controller;
-      if (controller) {
-        if (fresh && expiry && version) {
-          return stableRoute + "&src=" + encodeURIComponent(deliveryUrl) + "&exp=" + Math.floor(expiry);
-        }
-        if (external && !expiry) return image;
-        return stableRoute;
-      }
-      if (fresh) return deliveryUrl;
-      if (external) return image;
-      return API_BASE.replace(/\/+$/, "").replace(/\/api$/, "") + "/api/catalog/tracks/" + id + "/artwork";
+      if (controller && fresh && version) return stable + "&src=" + encodeURIComponent(source) + "&exp=" + Math.floor(expiry);
+      if (fresh) return source;
+      if (typeof image === "string" && /^https?:\/\//i.test(image) && !/signature=/i.test(image)) return image;
+      return controller ? stable : API_BASE.replace(/\\/+$/, "").replace(/\\/api$/, "") + "/api/catalog/tracks/" + id + "/artwork";
     }
     src = image;
   }

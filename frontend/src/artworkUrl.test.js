@@ -58,7 +58,7 @@ test("controlled pages resolve track artwork through the offline-first service-w
 });
 
 
-test("fresh artwork delivery URLs are registered with the service worker while retaining stable cache routes", () => {
+test("fresh artwork delivery URLs travel through stable service-worker routes", () => {
   const originalNavigator = Object.getOwnPropertyDescriptor(globalThis, "navigator");
   Object.defineProperty(globalThis, "navigator", { configurable: true, value: { serviceWorker: { controller: {} } } });
   try {
