@@ -558,7 +558,7 @@ export default function AdminCatalogPage() {
         }}
       >
         <TrackArtwork
-          src={track.artwork_url}
+          src={track}
           alt={track.title}
           variant={1}
         />

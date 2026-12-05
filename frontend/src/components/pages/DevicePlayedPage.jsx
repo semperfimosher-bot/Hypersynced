@@ -80,7 +80,7 @@ export default function DevicePlayedPage({ currentUser }) {
                   {...trackActionMenu.getTriggerProps(track)} onClick={() => play(track)}>
                   <span className="hs-search-track__rank">{String(index + 1).padStart(2, "0")}</span>
                   <span className="hs-search-track__art">
-                    <TrackArtwork src={track.artwork_url} alt={track.title} variant={1} />
+                    <TrackArtwork src={track} alt={track.title} variant={1} />
                     <i aria-hidden="true"><Icon name="play" size={15} /></i>
                   </span>
                   <span className="hs-search-track__copy">

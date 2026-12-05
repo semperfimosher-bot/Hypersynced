@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { useSharedArtworkImage } from "../../useSharedArtworkImage.js";
 import {
   resolveArtworkUrl,
 } from "../../artworkUrl.js";
@@ -90,115 +91,53 @@ function TrackArtwork({
   alt,
   variant = 1,
   priority = false,
+  trackId = null,
+  artworkVersion = null,
 }) {
-  const artworkUrl = resolveArtworkUrl(src);
-  const [refreshKey, setRefreshKey] = useState(0);
-  const [cachedSrc, setCachedSrc] = useState("");
-  const [directSrc, setDirectSrc] = useState(false);
+  const artworkSource = trackId
+    ? { id: trackId, title: alt || "Track", duration_seconds: 1, artwork_url: src, artwork_version: artworkVersion }
+    : src;
+  const artworkUrl = resolveArtworkUrl(artworkSource);
+  const shared = useSharedArtworkImage(artworkUrl);
+  const [forceDirect, setForceDirect] = useState(false);
+  const [retryKey, setRetryKey] = useState(0);
 
   useEffect(() => {
-    if (!artworkUrl) {
-      setCachedSrc("");
-      setDirectSrc(false);
-      return undefined;
-    }
-    let active = true;
-    let objectUrl = "";
-    setCachedSrc("");
-    setDirectSrc(false);
-    const show = (blob) => {
-      if (!active || !blob) return;
-      const next = URL.createObjectURL(blob);
-      if (objectUrl) URL.revokeObjectURL(objectUrl);
-      objectUrl = next;
-      setCachedSrc(next);
-    };
-    const useDirectFallback = () => {
-      if (active) setDirectSrc(true);
-    };
-    void import("../../searchArtworkCache.js").then(({ getSearchArtwork }) => {
-      if (!active) return;
-      return getSearchArtwork(artworkUrl).then((cached) => {
-        if (!active) return;
-        if (cached?.blob) {
-          show(cached.blob);
-          return;
-        }
-        useDirectFallback();
-      });
-    }).catch(useDirectFallback);
-    return () => {
-      active = false;
-      if (objectUrl) URL.revokeObjectURL(objectUrl);
-    };
+    setForceDirect(false);
+    setRetryKey(0);
   }, [artworkUrl]);
 
-  useEffect(() => {
-    if (!artworkUrl || typeof navigator === "undefined" || !navigator.serviceWorker) return undefined;
-    const onMessage = (event) => {
-      if (event.data?.type !== "HYPERSYNC_ARTWORK_REFRESHED" || !event.data.url) return;
-      try {
-        if (new URL(event.data.url, window.location.href).href === new URL(artworkUrl, window.location.href).href) {
-          setRefreshKey((current) => current + 1);
-        }
-      } catch {}
-    };
-    navigator.serviceWorker.addEventListener("message", onMessage);
-    return () => navigator.serviceWorker.removeEventListener("message", onMessage);
-  }, [artworkUrl]);
+  const imageSrc = shared.source === artworkUrl
+    ? (forceDirect || shared.direct ? artworkUrl : shared.url)
+    : "";
 
   if (!artworkUrl) {
-    return (
-      <CoverPlaceholder
-        variant={variant}
-        label={alt || "No track artwork"}
-      />
-    );
+    return <CoverPlaceholder variant={variant} label={alt || "No track artwork"} />;
   }
 
   return (
     <div className="track-artwork-shell">
-      {(cachedSrc || directSrc) ? <img
-        key={refreshKey}
+      {imageSrc ? <img
+        key={`${artworkUrl}:${retryKey}:${imageSrc}`}
         className="track-artwork"
-        src={cachedSrc || (directSrc ? artworkUrl : undefined)}
+        src={imageSrc}
         alt={alt || "Track artwork"}
         loading={priority ? "eager" : "lazy"}
         fetchPriority={priority ? "high" : "auto"}
         decoding="async"
-        onLoad={(event) => {
-          resetArtworkRetry(event.currentTarget);
-        }}
+        onLoad={(event) => resetArtworkRetry(event.currentTarget)}
         onError={(event) => {
-          if (cachedSrc) {
-            setCachedSrc("");
-            setDirectSrc(true);
+          if (!forceDirect && !shared.direct) {
+            setForceDirect(true);
             return;
           }
-          if (
-            retryTransientArtwork(
-              event,
-              artworkUrl,
-            )
-          ) {
-            return;
-          }
-
+          if (retryTransientArtwork(event, artworkUrl)) return;
           event.currentTarget.style.display = "none";
-
-          const fallback =
-            event.currentTarget.nextElementSibling;
-
-          if (fallback) {
-            fallback.style.display = "grid";
-          }
+          const fallback = event.currentTarget.nextElementSibling;
+          if (fallback) fallback.style.display = "grid";
         }}
       /> : null}
-
-      <CoverPlaceholder
-        variant={variant}
-        label={alt || "No track artwork"}
-      />
+      <CoverPlaceholder variant={variant} label={alt || "No track artwork"} />
     </div>
   );
 }

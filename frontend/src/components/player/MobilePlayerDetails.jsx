@@ -220,12 +220,10 @@ function MobilePlayerDetails({
 
       <div className="mobile-player-details__track">
         <TrackArtwork
-          src={
-            artworkUrl
-          }
-          alt={
-            title
-          }
+          src={artworkUrl}
+          trackId={currentQueueTrack?.id ?? playerState.trackId}
+          artworkVersion={currentQueueTrack?.meta?.artworkVersion ?? playerState.artworkVersion}
+          alt={title}
           variant={2}
         />
 

@@ -35,3 +35,24 @@ test("track artwork resolves by track ID even when a cached history entry omitte
     "https://images.example/cover.jpg",
   );
 });
+
+
+test("controlled pages resolve track artwork through the offline-first service-worker route", () => {
+  const originalNavigator = Object.getOwnPropertyDescriptor(globalThis, "navigator");
+  Object.defineProperty(globalThis, "navigator", { configurable: true, value: { serviceWorker: { controller: {} } } });
+  try {
+    assert.equal(
+      resolveArtworkUrl({
+        id: "track-offline",
+        title: "Song",
+        duration_seconds: 180,
+        artwork_version: "cover-v2",
+        artwork_url: "https://storage.example/art.jpg?X-Amz-Signature=expired",
+      }),
+      "/__hypersync/artwork/track-offline?v=cover-v2",
+    );
+  } finally {
+    if (originalNavigator) Object.defineProperty(globalThis, "navigator", originalNavigator);
+    else delete globalThis.navigator;
+  }
+});

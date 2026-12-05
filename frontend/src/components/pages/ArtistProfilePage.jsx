@@ -608,7 +608,7 @@ export default function ArtistProfilePage({
                       >
                         <span className="hs-search-track__rank">{String(index + 1).padStart(2, "0")}</span>
                         <span className="hs-search-track__art">
-                          <TrackArtwork src={track.artwork_url} alt="" variant={1} />
+                          <TrackArtwork src={track} alt="" variant={1} />
                           <i aria-hidden="true"><Icon name="play" size={15} /></i>
                         </span>
                         <span className="hs-search-track__copy">
@@ -774,9 +774,7 @@ export default function ArtistProfilePage({
                   </span>
 
                   <TrackArtwork
-                    src={
-                      track.artwork_url
-                    }
+                    src={track}
                     alt={
                       track.title
                     }
@@ -1041,9 +1039,7 @@ export default function ArtistProfilePage({
                 >
                   <div className="hs-recent-card__art">
                     <TrackArtwork
-                      src={
-                        track.artwork_url
-                      }
+                      src={track}
                       alt={
                         track.title
                       }
