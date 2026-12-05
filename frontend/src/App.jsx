@@ -38,6 +38,7 @@ import {
 import HexBackdrop from "./components/HexBackdrop.jsx";
 
 import Icon from "./components/ui/Icon.jsx";
+import PlaylistUpdateNotice from "./components/ui/PlaylistUpdateNotice.jsx";
 
 import {
   ADMIN_NAV_ITEMS,
@@ -1188,7 +1189,7 @@ export default function App() {
         typeof window.matchMedia ===
           "function" &&
         window.matchMedia(
-          "(max-width: 979px) and (pointer: coarse)",
+          "(pointer: coarse)",
         ).matches
       );
 
@@ -2379,15 +2380,6 @@ const clearPlaylistToOpen =
     currentUser={currentUser}
     onNavigate={navigate}
     onOpenAuth={openAuth}
-    playlistUpdate={
-      activePlaylistUpdate
-    }
-    onDownloadPlaylistUpdate={() => {
-      void downloadActivePlaylistUpdate();
-    }}
-    onDismissPlaylistUpdate={
-      dismissPlaylistUpdate
-    }
     messageNotifications={
       messageNotifications
     }
@@ -2522,15 +2514,6 @@ const clearPlaylistToOpen =
 
       />
       {<PlayerBar
-        playlistUpdate={
-          activePlaylistUpdate
-        }
-        onDownloadPlaylistUpdate={() => {
-          void downloadActivePlaylistUpdate();
-        }}
-        onDismissPlaylistUpdate={
-          dismissPlaylistUpdate
-        }
         currentUser={
           currentUser
         }
@@ -2583,6 +2566,17 @@ const clearPlaylistToOpen =
             }}
           />
         </Suspense>
+      ) : null}
+
+      {activePlaylistUpdate ? (
+        <PlaylistUpdateNotice
+          update={activePlaylistUpdate}
+          variant="toast"
+          onDownload={() => {
+            void downloadActivePlaylistUpdate();
+          }}
+          onDismiss={dismissPlaylistUpdate}
+        />
       ) : null}
 
       {statusMessage && (!isAdminUser(currentUser) || !isAutomatedStatusMessage(statusMessage)) ? (

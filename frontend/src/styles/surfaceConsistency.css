@@ -58,7 +58,7 @@
   border-radius: 8px;
 }
 
-@media (min-width: 980px) {
+@media (min-width: 768px) {
 /* Desktop page-console groups keep headings and controls connected. */
 .hs-search-console__surface-group,
 .hs-library-console__surface-group,
@@ -186,7 +186,7 @@
   margin-bottom: 8px;
 }
 
-@media (min-width: 980px) {
+@media (min-width: 768px) {
 .hs-total-played-list {
   display: grid;
   gap: 0;
@@ -480,7 +480,7 @@
 
 
 /* Responsive page fit and slightly reduced mobile typography. */
-@media (max-width: 979px) {
+@media (max-width: 767px) {
   :root {
     --hs-mobile-text-scale: 0.96;
   }
@@ -549,7 +549,7 @@
 
 
 /* Mobile width containment and responsive form sizing. */
-@media (max-width: 979px) {
+@media (max-width: 767px) {
   html, body, #root, .app-shell, .main-workspace, .main-content, .page-stack,
   .page-content, .hs-search-page, .hs-library-page, .hs-messages-page,
   .hs-total-played-route, .admin-dashboard-page, .admin-bot-page {
@@ -670,7 +670,7 @@
 
 
 /* Samsung A-series and other narrow mobile viewports: contain page width and controls. */
-@media (max-width: 979px) {
+@media (max-width: 767px) {
   html, body, #root { width: 100%; max-width: 100%; overflow-x: clip; }
   .app-shell, .main-workspace, .main-content, .page-stack, .page-content,
   .hs-search-page, .hs-library-page, .hs-search-console, .hs-library-console,
@@ -811,7 +811,7 @@
   min-width:0; max-width:100%;
 }
 .hs-search-page { grid-template-columns:minmax(0,1fr); }
-@media(max-width:979px) {
+@media(max-width: 767px) {
   .main-content, .page-stack, .hs-search-page, .hs-library-page { width:100%; min-width:0; max-width:100%; }
   .hs-search-console__heading { grid-template-columns:minmax(0,1fr); gap:10px; }
   .hs-search-console__actions { flex-wrap:wrap; justify-content:flex-start; min-width:0; }
@@ -975,7 +975,7 @@
 /* MOBILE NORMAL ROW SYSTEM — ONE AUTHORITATIVE MOBILE ROW RULE
    Desktop styles remain untouched. Mobile Search and Library rows use the
    desktop playlist-row geometry, surfaces, copy typography, artwork and play control. */
-@media (max-width: 979px) {
+@media (max-width: 767px) {
   .hs-search-page .hs-search-track-list,
   .hs-search-page .hs-search-entity-grid,
   .hs-search-page .hs-search-discovery-grid,
@@ -1277,7 +1277,7 @@
 
 /* Mobile artist rows: extend copy, shrink the thin arrow, and nudge control right.
    Desktop and tracks unaffected. */
-@media (max-width: 979px) {
+@media (max-width: 767px) {
   .hs-search-page .hs-search-entity-card .hs-search-track__copy,
   .hs-search-page .hs-search-entity-row .hs-search-track__copy,
   .hs-library-page .hs-library-entity-row .hs-search-track__copy,
@@ -1321,7 +1321,7 @@
 
 
 /* Search mobile action-square positioning refinements. */
-@media (max-width: 979px) {
+@media (max-width: 767px) {
   /* Nudge the general Search playlist and track squares slightly back. */
   .hs-search-page .hs-search-track--playlist-download .hs-search-track__play,
   .hs-search-page .hs-library-playlist-row .hs-search-track__play,
@@ -1355,7 +1355,7 @@
 }
 
 /* Match mobile entity-row triangles (artists, albums, collaborations) to the playlist-row play glyph. */
-@media (max-width: 979px) {
+@media (max-width: 767px) {
   .hs-search-page .hs-search-entity-card > svg:last-child,
   .hs-search-page .hs-search-entity-row > svg:last-child,
   .hs-search-page .hs-collaboration-song-row > svg:last-child,
@@ -1367,14 +1367,14 @@
 }
 
 /* Separate the Artists, Albums, and Collaborations result panels on mobile. */
-@media (max-width: 979px) {
+@media (max-width: 767px) {
   .hs-search-page .hs-search-discovery-grid {
     gap: 10px !important;
   }
 }
 
 /* Actually reduce the triangle glyph inside the entity-row square, not the square itself. */
-@media (max-width: 979px) {
+@media (max-width: 767px) {
   .hs-search-page .hs-search-entity-card > svg:last-child path,
   .hs-search-page .hs-search-entity-row > svg:last-child path,
   .hs-search-page .hs-collaboration-song-row > svg:last-child path,
@@ -1386,7 +1386,7 @@
 }
 
 /* Desktop Library tracks: same compact six-column row geometry as Search tracks. */
-@media (min-width: 980px) {
+@media (min-width: 768px) {
   .hs-library-page .hs-search-track-list > .hs-search-track.hs-library-track-row,
   .hs-library-page .hs-search-track-list > .hs-search-track {
     display: grid !important;
@@ -1708,7 +1708,7 @@
   transform: translateX(-12px) !important;
   font-variant-numeric: tabular-nums !important;
 }
-@media (max-width: 979px) {
+@media (max-width: 767px) {
   .hs-search-page .hs-search-playlist-result-row > .hs-search-track__duration {
     justify-self: start !important;
     text-align: left !important;

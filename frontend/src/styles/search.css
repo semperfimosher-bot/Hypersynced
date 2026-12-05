@@ -2053,7 +2053,7 @@ button.is-active strong {
    ============================================================ */
 
 
-@media (max-width: 980px) {
+@media (max-width: 767px) {
 
   .hs-search-track {
     grid-template-columns:
@@ -5706,7 +5706,7 @@ button:disabled {
    TABLET
    ========================================================= */
 
-@media (max-width: 980px) {
+@media (max-width: 767px) {
 
   .hs-library-track-row.is-owner {
     grid-template-columns:
@@ -6222,7 +6222,7 @@ button:disabled {
     rgba(0, 0, 0, 0.22);
 }
 
-@media (max-width: 980px) {
+@media (max-width: 767px) {
   .admin-stat-grid--revamped {
     grid-template-columns:
       repeat(3, minmax(0, 1fr));
@@ -8421,7 +8421,7 @@ button:disabled {
   45% { transform: scaleY(1); }
   70% { transform: scaleY(.52); }
 }
-@media (max-width: 979px) and (pointer: coarse) {
+@media (max-width: 767px) and (pointer: coarse) {
   .hs-search-track.is-playing-track .hs-search-track__play > svg,
   .hs-total-played-track.is-playing-track .hs-search-track__play > svg {
     display: none;
@@ -9014,7 +9014,7 @@ button:disabled {
 .hs-search-discovery__tile-sparkles i{position:absolute;color:#d8f8ff;font-style:normal;line-height:1;text-shadow:0 0 9px rgba(85,220,255,.95),0 0 16px rgba(48,161,255,.55);}
 .hs-search-discovery__tile-sparkles i:nth-child(1){right:-3px;top:-3px;font-size:15px}.hs-search-discovery__tile-sparkles i:nth-child(2){left:-4px;bottom:1px;font-size:11px}.hs-search-discovery__tile-sparkles i:nth-child(3){right:1px;bottom:-4px;font-size:8px}
 .hs-search-discovery__tile:hover .hs-search-discovery__tile-sparkles,.hs-search-discovery__tile:focus-visible .hs-search-discovery__tile-sparkles{opacity:1;transform:scale(1) rotate(0)}
-@media(min-width:980px){.hs-search-console{padding:22px 24px;border-radius:14px}.hs-search-console__heading{gap:34px;margin-bottom:4px}.hs-search-console__intro h2{font-size:clamp(24px,2.2vw,30px);letter-spacing:-.045em}.hs-search-console__intro p{max-width:680px;font-size:11px}.hs-search-discovery__tiles{gap:12px}.hs-search-discovery__tile{min-height:100px;padding:17px 18px;border-radius:14px}}
+@media(min-width: 768px){.hs-search-console{padding:22px 24px;border-radius:14px}.hs-search-console__heading{gap:34px;margin-bottom:4px}.hs-search-console__intro h2{font-size:clamp(24px,2.2vw,30px);letter-spacing:-.045em}.hs-search-console__intro p{max-width:680px;font-size:11px}.hs-search-discovery__tiles{gap:12px}.hs-search-discovery__tile{min-height:100px;padding:17px 18px;border-radius:14px}}
 @media(max-width:760px){.hs-search-discovery__tile-art{width:52%;opacity:.66}.hs-search-discovery__tile-art-cover{width:75%;height:75%}.hs-search-discovery__tile-icon{right:9px;bottom:9px;width:25px;height:25px}.hs-search-discovery__tile-sparkles{inset:-5px}}
 @media(prefers-reduced-motion:reduce){.hs-search-discovery__tile-sparkles,.hs-search-discovery__tile-art-cover{transition:none}}
 
@@ -9081,14 +9081,14 @@ button:disabled {
 
 
 /* Mobile filter visibility only; row geometry is centralized in surfaceConsistency.css. */
-@media (max-width: 979px) {
+@media (max-width: 767px) {
   .hs-search-filterbar button[data-filter="albums"],
   .hs-search-filterbar button[data-filter="collaborations"],
   .hs-search-filterbar button[data-filter="tracks"] { display: none !important; }
   .player-bar { touch-action: pan-y; }
 }
 
-@media (max-width: 979px) {
+@media (max-width: 767px) {
   .hs-search-filterbar button[data-filter="all"] { order: 1; }
   .hs-search-filterbar button[data-filter="playlists"] { order: 2; }
   .hs-search-filterbar button[data-filter="artists"] { order: 3; }
@@ -9374,7 +9374,7 @@ button:disabled {
 
 
 /* Desktop Search: discovery panels stack as full-width row sections; nudge Albums label 1/8 inch right. */
-@media (min-width: 980px) {
+@media (min-width: 768px) {
   .hs-search-discovery-grid {
     grid-template-columns: minmax(0, 1fr) !important;
   }
@@ -9406,7 +9406,7 @@ button:disabled {
 }
 
 /* Search row alignment polish: centered Albums filter label and shared artwork/text rhythm. */
-@media (min-width: 980px) {
+@media (min-width: 768px) {
   .hs-search-filterbar button[data-filter="albums"] {
     position: relative;
     min-width: 114px;
@@ -9446,7 +9446,7 @@ button:disabled {
 }
 
 /* Desktop Search: unify Tracks/Playlists and entity rows to the compact size. */
-@media (min-width: 980px) {
+@media (min-width: 768px) {
   .hs-search-page .hs-search-track-list > .hs-search-track,
   .hs-search-page .hs-search-track-list > .hs-library-playlist-row,
   .hs-search-page .hs-search-discovery-grid .hs-search-entity-card.hs-library-entity-row,
@@ -9487,7 +9487,7 @@ button:disabled {
 }
 
 /* Desktop compact rows: preserve all six JSX columns, including right-side duration and play/chevron. */
-@media (min-width: 980px) {
+@media (min-width: 768px) {
   .hs-search-page .hs-search-track-list > .hs-search-track,
   .hs-search-page .hs-search-track-list > .hs-library-playlist-row {
     grid-template-columns: 24px 40px minmax(0, 1fr) minmax(96px, auto) 40px 28px !important;
@@ -9511,7 +9511,7 @@ button:disabled {
 }
 
 /* Desktop Search: keep all six row columns in one natural-height row, without forcing the right controls down. */
-@media (min-width: 980px) {
+@media (min-width: 768px) {
   .hs-search-page .hs-search-track-list > .hs-search-track,
   .hs-search-page .hs-search-track-list > .hs-library-playlist-row {
     grid-template-columns: 24px 40px minmax(0, 1fr) minmax(72px, max-content) 34px 26px !important;
@@ -9532,7 +9532,7 @@ button:disabled {
 }
 
 /* Desktop Albums filter: compact button width with a true centered label. */
-@media (min-width: 980px) {
+@media (min-width: 768px) {
   .hs-search-filterbar button[data-filter="albums"] {
     width: 104px !important;
     min-width: 104px !important;
@@ -9561,7 +9561,7 @@ button:disabled {
 
 
 /* Desktop album-filter rows: reserve a real text gutter after the thumbnail. */
-@media (min-width: 980px) {
+@media (min-width: 768px) {
   .hs-search-page .hs-search-entity-grid > .hs-search-entity-card.hs-library-entity-row {
     grid-template-columns: 24px 40px minmax(0, 1fr) 14px !important;
     column-gap: 12px !important;
@@ -9583,7 +9583,7 @@ button:disabled {
 
 
 /* Final desktop sizing: narrow Albums filter and compact Library rows without wrapping controls. */
-@media (min-width: 980px) {
+@media (min-width: 768px) {
   .hs-search-filterbar button[data-filter="albums"] {
     width: 80px !important;
     min-width: 80px !important;
@@ -9660,12 +9660,12 @@ button:disabled {
   width: 40px !important;
   height: 40px !important;
 }
-@media (min-width: 980px) {
+@media (min-width: 768px) {
   .hs-search-page .hs-search-entity-grid > .hs-search-entity-card.hs-library-entity-row {
     grid-template-columns: 24px 40px minmax(0, 1fr) 14px !important;
   }
 }
-@media (max-width: 979px) {
+@media (max-width: 767px) {
   .hs-search-page .hs-search-entity-grid > .hs-search-entity-card.hs-library-entity-row {
     grid-template-columns: 24px 40px minmax(0, 1fr) 14px !important;
     column-gap: 10px !important;
@@ -9674,7 +9674,7 @@ button:disabled {
 
 /* Playlist detail rows have seven real children: rank, art, copy,
    signals, duration, download, and play. Keep all controls on one row. */
-@media (min-width: 980px) {
+@media (min-width: 768px) {
   .hs-search-page .hs-search-track-list > .hs-search-track--playlist-download {
     grid-template-columns:
       24px 40px minmax(0, 1fr) minmax(72px, 112px) 34px 28px 26px !important;
@@ -9713,7 +9713,7 @@ button:disabled {
 
 /* Library playlist detail: compact rows without the redundant right-side
    album/playlist metadata column. Duration sits immediately before controls. */
-@media (min-width: 980px) {
+@media (min-width: 768px) {
   .hs-library-page .hs-search-track--playlist-download.hs-library-track-row {
     grid-template-columns: 20px 40px minmax(0, 1fr) minmax(48px, max-content) 26px 26px !important;
     height: 58px !important;
@@ -9867,7 +9867,7 @@ button:disabled {
 
 /* Playlist detail rows: duration sits directly before the download square,
    followed by the play square. Keep the metadata column out of this layout. */
-@media (min-width: 980px) {
+@media (min-width: 768px) {
   .hs-search-page .hs-search-track--playlist-download,
   .hs-library-page .hs-search-track--playlist-download {
     grid-template-columns:

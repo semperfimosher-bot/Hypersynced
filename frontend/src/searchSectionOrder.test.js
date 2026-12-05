@@ -269,7 +269,7 @@ test("Quick Picks mobile hides its persistent circular play overlay", () => {
     new URL("./styles/homeFeed.css", import.meta.url),
     "utf8",
   );
-  assert.match(homeFeedStylesSource, /@media\s*\(max-width:\s*979px\)[\s\S]*?\.home-quick-picks\s+\.home-track-tile__play[\s\S]*?display:\s*none/);
+  assert.match(homeFeedStylesSource, /@media\s*\(max-width:\s*767px\)[\s\S]*?\.home-quick-picks\s+\.home-track-tile__play[\s\S]*?display:\s*none/);
 });
 
 

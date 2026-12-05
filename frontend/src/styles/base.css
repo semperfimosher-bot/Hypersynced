@@ -8042,7 +8042,7 @@ button.hs-shared-music-card:active {
   }
 }
 
-@media (min-width: 980px) {
+@media (min-width: 768px) {
   .hs-message-thread__back--desktop {
     display: inline-flex !important;
   }
@@ -8466,7 +8466,7 @@ button.hs-shared-music-card:active {
   font-weight: 850;
 }
 
-@media (min-width: 980px) {
+@media (min-width: 768px) {
   .desktop-player-install-button {
     display: grid;
 

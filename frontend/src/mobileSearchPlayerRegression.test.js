@@ -7,7 +7,7 @@ const sharedRows = readFileSync(new URL("./styles/surfaceConsistency.css", impor
 const player = readFileSync(new URL("./components/player/PlayerBar.jsx", import.meta.url), "utf8");
 
 test("mobile search filters are restricted to All, Playlists, Artists, People", () => {
-  assert.match(css, /@media\s*\(max-width:\s*979px\)[\s\S]*?button\[data-filter="albums"\][\s\S]*?button\[data-filter="collaborations"\][\s\S]*?button\[data-filter="tracks"\][\s\S]*?display:\s*none\s*!important/);
+  assert.match(css, /@media\s*\(max-width:\s*767px\)[\s\S]*?button\[data-filter="albums"\][\s\S]*?button\[data-filter="collaborations"\][\s\S]*?button\[data-filter="tracks"\][\s\S]*?display:\s*none\s*!important/);
 });
 
 test("mobile Search and Library rows use one desktop-matched horizontal row system", () => {

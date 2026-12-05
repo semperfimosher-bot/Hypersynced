@@ -1,4 +1,4 @@
-@media (max-width: 979px) {
+@media (max-width: 767px) {
   .home-signal {
     --home-height: 450px;
 
@@ -737,7 +737,7 @@
    Desktop layout is untouched.
    ========================================================= */
 
-@media (max-width: 979px) {
+@media (max-width: 767px) {
 
   /* =========================
      HOME — TRACKS
@@ -1177,7 +1177,7 @@
    Matches the People result-row layout
    ========================================================= */
 
-@media (max-width: 979px) {
+@media (max-width: 767px) {
 
   .search-music-results {
     display: flex;
@@ -1744,7 +1744,7 @@
    MOBILE
    ========================= */
 
-@media (max-width: 979px) {
+@media (max-width: 767px) {
 
   .user-search-results {
     gap: 5px;
@@ -1822,7 +1822,7 @@
    Keep this at the VERY BOTTOM of mobile.css
    ========================================================= */
 
-@media (max-width: 979px) {
+@media (max-width: 767px) {
 
   .home-track-grid {
     display: grid !important;
@@ -2033,7 +2033,7 @@
   line-height: 1.5;
 }
 
-@media (max-width: 979px) {
+@media (max-width: 767px) {
   .admin-danger-zone__form {
     grid-template-columns: 1fr;
   }
@@ -2047,7 +2047,7 @@
    MOBILE PLAYER DETAILS
    ========================================================= */
 
-@media (max-width: 979px) {
+@media (max-width: 767px) {
   .player-bar {
     -webkit-touch-callout: none;
     user-select: none;
@@ -2581,7 +2581,7 @@
   }
 }
 
-@media (min-width: 980px) {
+@media (min-width: 768px) {
   .mobile-player-details {
     display: none;
   }
@@ -2661,7 +2661,7 @@
 
 
 /* Mobile readability baseline: keep small labels legible without scaling the layout. */
-@media (max-width: 979px) {
+@media (max-width: 767px) {
   .mobile-bottom-nav button {
     font-size: 11px;
   }
@@ -2737,7 +2737,7 @@
 .admin-device-context-menu { position: fixed; z-index: 260; display: grid; gap: 8px; width: 210px; padding: 10px; border: 1px solid rgba(48,176,232,.3); border-radius: 12px; background: var(--hs-surface);; box-shadow: 0 16px 40px rgba(0,0,0,.55); }
 .admin-device-context-menu strong { font-size: 10px; color: #a9dff2; }
 .admin-device-context-menu button { width: 100%; justify-content: center; }
-@media (max-width: 979px) { .admin-dashboard-grid--devices { grid-template-columns: 1fr; } .admin-device-modal-backdrop { padding: 10px; } .admin-device-modal { max-height: 92vh; } .admin-device-row__details { grid-template-columns: repeat(2,minmax(0,1fr)); } }
+@media (max-width: 767px) { .admin-dashboard-grid--devices { grid-template-columns: 1fr; } .admin-device-modal-backdrop { padding: 10px; } .admin-device-modal { max-height: 92vh; } .admin-device-row__details { grid-template-columns: repeat(2,minmax(0,1fr)); } }
 
 
 /* HyperSynced visitor registry — polished responsive admin theme */
@@ -3061,7 +3061,7 @@
   font-size: 10px;
   line-height: 1.5;
 }
-@media (max-width: 979px) {
+@media (max-width: 767px) {
   .admin-dashboard-grid--revamped.admin-dashboard-grid--devices {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -3324,7 +3324,7 @@ input, select, textarea { min-width:0; max-width:100%; }
 .hs-search-filterbar { min-width:0; max-width:100%; overflow-x:auto; overscroll-behavior-x:contain; touch-action:pan-x; scrollbar-width:none; }
 .hs-search-filterbar::-webkit-scrollbar { display:none; }
 .hs-search-track, .hs-library-track-row, .hs-search-entity-row { min-width:0; }
-@media (max-width:979px) {
+@media (max-width:767px) {
   html, body, #root { overflow-x:clip; }
   .main-content { width:100%; min-width:0; max-width:100%; }
   .page-stack { width:100%; min-width:0; max-width:100%; }
@@ -3349,26 +3349,26 @@ input, select, textarea { min-width:0; max-width:100%; }
 .hs-library-filter-row { display:flex; align-items:center; gap:10px; min-width:0; width:100%; }
 .hs-library-filter-row .hs-search-filterbar { flex:1 1 auto; min-width:0; }
 .hs-library-new-playlist { flex:0 0 auto; white-space:nowrap; }
-@media(max-width:979px) {
+@media(max-width:767px) {
   .hs-library-filter-row { gap:8px; }
   .hs-library-new-playlist { min-height:34px; padding:0 9px; font-size:9px; }
 }
 
 /* Home rails: child tiles must not block horizontal touch scrolling. */
-@media(max-width:979px){.home-horizontal-scroll,.home-artist-scroll{touch-action:auto!important;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch}.home-track-tile-wrap,.home-track-tile-wrap .home-track-tile{touch-action:auto!important}}
+@media(max-width:767px){.home-horizontal-scroll,.home-artist-scroll{touch-action:auto!important;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch}.home-track-tile-wrap,.home-track-tile-wrap .home-track-tile{touch-action:auto!important}}
 
 /* Global status toast, including stream-count thank-you milestones. */
 .hs-global-status-toast{position:fixed;z-index:10050;left:50%;bottom:calc(92px + env(safe-area-inset-bottom));transform:translateX(-50%);width:min(560px,calc(100vw - 28px));max-width:calc(100vw - 28px);box-sizing:border-box;padding:12px 16px;border:1px solid rgba(65,183,255,.42);border-radius:12px;background:rgba(3,18,30,.96);color:#e8f7ff;box-shadow:0 12px 36px rgba(0,0,0,.45);font-size:13px;line-height:1.4;text-align:center;overflow-wrap:anywhere;backdrop-filter:blur(14px)}
-@media(min-width:980px){.hs-global-status-toast{bottom:28px}}
+@media(min-width:768px){.hs-global-status-toast{bottom:28px}}
 
 /* Keep page recovery actions visible and easy to tap on small screens. */
-@media(max-width:979px){.page-stack .admin-page__denied{width:100%;min-width:0;box-sizing:border-box;padding:20px 14px;display:grid;justify-items:center;gap:12px;overflow:visible}.page-stack .admin-page__denied h2,.page-stack .admin-page__denied p{max-width:100%;overflow-wrap:anywhere;text-align:center}.page-stack .admin-page__denied .hs-search-primary-action{display:flex!important;visibility:visible!important;opacity:1!important;position:relative!important;z-index:3;width:min(100%,360px);min-height:48px;justify-content:center;align-items:center;margin:8px auto;padding:12px 18px;box-sizing:border-box;color:#f0faff;background:linear-gradient(135deg,#087bce,#00a8ed);border:1px solid rgba(105,220,255,.5);border-radius:10px;box-shadow:0 0 18px rgba(0,151,255,.24);font-weight:700;cursor:pointer;touch-action:manipulation}}
-@media(max-width:979px){.hs-library-console__heading{display:flex;align-items:center;justify-content:space-between;gap:10px;min-width:0}.hs-library-console__heading>div{min-width:0;flex:1 1 auto}.hs-library-console__heading h2{font-size:clamp(16px,4.7vw,21px);line-height:1.15;overflow-wrap:anywhere}.hs-library-new-playlist--mobile{display:flex!important;flex:0 0 auto;min-height:40px;align-items:center;justify-content:center;gap:5px;padding:0 10px;font-size:9px;white-space:nowrap}.hs-library-new-playlist--desktop{display:none!important}}
-@media(min-width:980px){.hs-library-new-playlist--mobile{display:none!important}.hs-library-new-playlist--desktop{display:flex!important}}
+@media(max-width:767px){.page-stack .admin-page__denied{width:100%;min-width:0;box-sizing:border-box;padding:20px 14px;display:grid;justify-items:center;gap:12px;overflow:visible}.page-stack .admin-page__denied h2,.page-stack .admin-page__denied p{max-width:100%;overflow-wrap:anywhere;text-align:center}.page-stack .admin-page__denied .hs-search-primary-action{display:flex!important;visibility:visible!important;opacity:1!important;position:relative!important;z-index:3;width:min(100%,360px);min-height:48px;justify-content:center;align-items:center;margin:8px auto;padding:12px 18px;box-sizing:border-box;color:#f0faff;background:linear-gradient(135deg,#087bce,#00a8ed);border:1px solid rgba(105,220,255,.5);border-radius:10px;box-shadow:0 0 18px rgba(0,151,255,.24);font-weight:700;cursor:pointer;touch-action:manipulation}}
+@media(max-width:767px){.hs-library-console__heading{display:flex;align-items:center;justify-content:space-between;gap:10px;min-width:0}.hs-library-console__heading>div{min-width:0;flex:1 1 auto}.hs-library-console__heading h2{font-size:clamp(16px,4.7vw,21px);line-height:1.15;overflow-wrap:anywhere}.hs-library-new-playlist--mobile{display:flex!important;flex:0 0 auto;min-height:40px;align-items:center;justify-content:center;gap:5px;padding:0 10px;font-size:9px;white-space:nowrap}.hs-library-new-playlist--desktop{display:none!important}}
+@media(min-width:768px){.hs-library-new-playlist--mobile{display:none!important}.hs-library-new-playlist--desktop{display:flex!important}}
 
 
 /* Mobile search shows the four primary result filters only. */
-@media (max-width: 979px) {
+@media (max-width: 767px) {
   .hs-search-filterbar button[data-filter="albums"],
   .hs-search-filterbar button[data-filter="collaborations"],
   .hs-search-filterbar button[data-filter="tracks"] {
@@ -3377,3 +3377,21 @@ input, select, textarea { min-width:0; max-width:100%; }
 }
 
 /* Mobile row geometry is centralized in surfaceConsistency.css. */
+
+
+/* Newly available playlist tracks use the app's normal toast notification. */
+.playlist-update-notice--toast {
+  position: fixed; z-index: 10050; left: 50%; bottom: calc(92px + env(safe-area-inset-bottom));
+  display: grid; width: min(560px, calc(100vw - 28px)); max-width: calc(100vw - 28px);
+  grid-template-columns: auto minmax(0, 1fr) auto auto; align-items: center; gap: 10px;
+  padding: 12px 14px; border: 1px solid rgba(65,183,255,.42); border-radius: 12px;
+  color: #e8f7ff; background: rgba(3,18,30,.96); box-shadow: 0 12px 36px rgba(0,0,0,.45);
+  transform: translateX(-50%); backdrop-filter: blur(14px);
+}
+.playlist-update-notice--toast .playlist-update-notice__copy strong { font-size: 12px; }
+.playlist-update-notice--toast .playlist-update-notice__song { max-width:100%; overflow:hidden; padding:0; color:#91b5c8; background:transparent; font-size:9px; text-align:left; text-overflow:ellipsis; white-space:nowrap; }
+.playlist-update-notice--toast .playlist-update-notice__download { min-height:32px; padding-inline:11px; font-size:9px; }
+.playlist-update-notice--toast .playlist-update-notice__dismiss { width:28px; height:28px; }
+.playlist-update-notice--toast .playlist-update-notice__track-detail { grid-column:1 / -1; }
+@media (min-width:768px) and (max-width:979px) { .playlist-update-notice--toast { bottom:calc(var(--desktop-player,82px) + 14px); } }
+@media (min-width:980px) { .playlist-update-notice--toast { bottom:28px; } }
