@@ -35,17 +35,12 @@ export function resolveArtworkUrl(
       src.last_played_at !== undefined
     );
     if (trackId && isTrackRecord && typeof src.title === "string") {
-      const normalizedId = encodeURIComponent(String(trackId));
-      const artworkVersion = src.artwork_version ?? src.artworkVersion ?? null;
-      // Once this page is controlled by the service worker, use its offline-first
-      // artwork route. It checks the downloaded IndexedDB copy before the API.
+      const id = encodeURIComponent(String(trackId));
+      const version = src.artwork_version ?? src.artworkVersion;
       if (globalThis.navigator?.serviceWorker?.controller) {
-        const version = artworkVersion ? "?v=" + encodeURIComponent(String(artworkVersion)) : "";
-        return OFFLINE_ARTWORK_ROUTE_PREFIX + normalizedId + version;
+        return OFFLINE_ARTWORK_ROUTE_PREFIX + id + (version ? "?v=" + encodeURIComponent(String(version)) : "");
       }
-      const apiRoot = API_BASE.replace(/\/+$/, "");
-      const apiPrefix = apiRoot.endsWith("/api") ? apiRoot : apiRoot + "/api";
-      return apiPrefix + "/catalog/tracks/" + normalizedId + "/artwork";
+      return API_BASE.replace(/\/+$/, "").replace(/\/api$/, "") + "/api/catalog/tracks/" + id + "/artwork";
     }
     src = image;
   }

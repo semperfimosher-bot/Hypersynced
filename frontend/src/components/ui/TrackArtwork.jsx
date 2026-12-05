@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useSharedArtworkImage } from "../../useSharedArtworkImage.js";
 import {
   resolveArtworkUrl,
@@ -99,13 +99,8 @@ function TrackArtwork({
     : src;
   const artworkUrl = resolveArtworkUrl(artworkSource);
   const shared = useSharedArtworkImage(artworkUrl);
-  const [forceDirect, setForceDirect] = useState(false);
-  const [retryKey, setRetryKey] = useState(0);
-
-  useEffect(() => {
-    setForceDirect(false);
-    setRetryKey(0);
-  }, [artworkUrl]);
+  const [directFallbackFor, setDirectFallbackFor] = useState("");
+  const forceDirect = directFallbackFor === artworkUrl;
 
   const imageSrc = shared.source === artworkUrl
     ? (forceDirect || shared.direct ? artworkUrl : shared.url)
@@ -118,7 +113,7 @@ function TrackArtwork({
   return (
     <div className="track-artwork-shell">
       {imageSrc ? <img
-        key={`${artworkUrl}:${retryKey}:${imageSrc}`}
+        key={imageSrc}
         className="track-artwork"
         src={imageSrc}
         alt={alt || "Track artwork"}
@@ -128,7 +123,7 @@ function TrackArtwork({
         onLoad={(event) => resetArtworkRetry(event.currentTarget)}
         onError={(event) => {
           if (!forceDirect && !shared.direct) {
-            setForceDirect(true);
+            setDirectFallbackFor(artworkUrl);
             return;
           }
           if (retryTransientArtwork(event, artworkUrl)) return;

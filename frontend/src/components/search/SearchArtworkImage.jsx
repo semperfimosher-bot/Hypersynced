@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import Icon from "../ui/Icon.jsx";
 import { useSharedArtworkImage } from "../../useSharedArtworkImage.js";
 import { resetArtworkRetry, retryTransientArtwork } from "../../artworkRetry.js";
@@ -15,29 +15,22 @@ export default function SearchArtworkImage({
   ...props
 }) {
   const shared = useSharedArtworkImage(src);
-  const [forceDirect, setForceDirect] = useState(false);
-  const [failed, setFailed] = useState(false);
-
-  useEffect(() => {
-    setForceDirect(false);
-    setFailed(false);
-  }, [src]);
-
+  const [fallbackState, setFallbackState] = useState({ source: "", direct: false, failed: false });
+  const current = fallbackState.source === (src || "");
+  const forceDirect = current && fallbackState.direct;
+  const failed = current && fallbackState.failed;
   const sharedReady = shared.source === (src || "");
-  const imageSrc = sharedReady
-    ? (forceDirect || shared.direct ? src : shared.url)
-    : "";
+  const imageSrc = sharedReady ? (forceDirect || shared.direct ? src : shared.url) : "";
 
   const handleImageError = (event) => {
     onError?.(event);
     if (!forceDirect && !shared.direct) {
-      setForceDirect(true);
+      setFallbackState({ source: src, direct: true, failed: false });
       return;
     }
     if (retryTransientArtwork(event, src)) return;
-    setFailed(true);
+    setFallbackState({ source: src, direct: true, failed: true });
   };
-
   if (!src || failed || !imageSrc) {
     return <span className={className} aria-hidden="true">{fallback}</span>;
   }
