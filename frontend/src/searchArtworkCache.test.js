@@ -151,17 +151,21 @@ test("artwork cache rejects bodies that exceed the hard limit despite a false sm
   const cache = createMemoryCache();
   globalThis.caches = { open: async () => cache };
   let chunksRead = 0;
+  let cancelled = false;
   const response = new Response(new ReadableStream({
     pull(controller) {
       if (chunksRead >= 14) { controller.close(); return; }
       chunksRead += 1;
       controller.enqueue(new Uint8Array(1024 * 1024));
     },
+    cancel() { cancelled = true; },
   }, { highWaterMark: 0 }), { headers: { "Content-Type": "image/jpeg", "Content-Length": "1" } });
   try {
     const storage = await import(`./artworkCacheStorage.js?false-length=${Date.now()}`);
     assert.equal(await storage.putArtworkCacheResponse("https://cdn.example.test/false-length.jpg", response), false);
-    assert.ok(chunksRead <= 13, "body reads must stop at the 12 MiB entry ceiling");
+    await new Promise((resolve) => setImmediate(resolve));
+    assert.equal(cancelled, true, "the oversized response stream must be cancelled at the entry ceiling");
+    assert.ok(chunksRead < 14, "the reader must stop before consuming the entire oversized body");
     assert.equal(cache.entries.size, 0);
   } finally {
     if (originalCaches === undefined) delete globalThis.caches;
