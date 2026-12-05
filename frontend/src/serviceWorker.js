@@ -584,8 +584,8 @@ export async function handleArtworkRequest(
     try {
       const fallback = await networkFallback(networkRequest);
       if (fallback?.ok || !source) return fallback;
-    } catch {
-      if (!source) throw;
+    } catch (error) {
+      if (!source) throw error;
     }
     // Native <img> can display cross-origin storage without CORS even when
     // the worker cannot read/cache those bytes. Keep a direct display fallback.
