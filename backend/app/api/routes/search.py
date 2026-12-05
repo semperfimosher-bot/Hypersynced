@@ -79,6 +79,7 @@ from ..dependencies import (
     OptionalCurrentUser,
 )
 from .catalog import (
+    _track_artwork_source_fields,
     _track_artwork_url,
     _track_artwork_version,
     _track_audio_url,
@@ -288,6 +289,8 @@ class SearchTrackResult(
     file_size: int | None = None
     media_version: str | None = None
     artwork_version: str | None = None
+    artwork_source_url: str | None = None
+    artwork_source_expires_at: int | None = None
 
     match_label: str
     matched_field: str
@@ -1903,6 +1906,7 @@ def _serialize_tracks(
                     row["track"],
                 )
             ),
+            **_track_artwork_source_fields(row["track"]),
             match_label=(row["match_label"]),
             matched_field=(row["matched_field"]),
             user_play_count=(row["user_play_count"]),

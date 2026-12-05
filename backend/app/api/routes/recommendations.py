@@ -18,6 +18,7 @@ from ..dependencies import (
     OptionalCurrentUser,
 )
 from .catalog import (
+    _track_artwork_source_fields,
     _track_artwork_url,
     _track_artwork_version,
     _track_audio_url,
@@ -185,6 +186,8 @@ class AutoplayTrackResponse(
 
     media_version: str | None
     artwork_version: str | None
+    artwork_source_url: str | None = None
+    artwork_source_expires_at: int | None = None
 
 
 @router.post(
@@ -313,6 +316,7 @@ async def autoplay(
                     track,
                 )
             ),
+            **_track_artwork_source_fields(track),
         )
         for track in tracks
     ]

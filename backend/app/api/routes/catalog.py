@@ -180,6 +180,14 @@ def _track_artwork_source(
     return url, int(time.time()) + ttl
 
 
+def _track_artwork_source_fields(track: Track) -> dict[str, str | int | None]:
+    url, expires_at = _track_artwork_source(track)
+    return {
+        "artwork_source_url": url,
+        "artwork_source_expires_at": expires_at,
+    }
+
+
 def _catalog_track_response(track: Track) -> TrackResponse:
     artwork_source_url, artwork_source_expires_at = _track_artwork_source(track)
     return TrackResponse(
