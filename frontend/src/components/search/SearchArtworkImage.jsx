@@ -1,4 +1,3 @@
-import { useEffect, useState } from "react";
 import Icon from "../ui/Icon.jsx";
 import { resetArtworkRetry, retryTransientArtwork } from "../../artworkRetry.js";
 
@@ -12,81 +11,56 @@ export default function SearchArtworkImage({
   fallback = <Icon name="disc" size={20} />,
   ...props
 }) {
-  // Keep the native request as the first path: it works for cross-origin
-  // images even when storage does not grant JavaScript CORS access. If it
-  // fails, fall back to the bytes already warmed into CacheStorage.
-  const [cachedFallback, setCachedFallback] = useState({
-    source: "",
-    url: "",
-    failed: false,
-    loading: false,
-  });
-
-  useEffect(() => {
-    return () => {
-      if (cachedFallback.url && cachedFallback.url.startsWith("blob:")) {
-        URL.revokeObjectURL(cachedFallback.url);
-      }
-    };
-  }, [cachedFallback.url]);
-
-  useEffect(() => {
-    setCachedFallback((current) => (
-      current.source === src
-        ? current
-        : { source: "", url: "", failed: false, loading: false }
-    ));
-  }, [src]);
-
-  if (!src) return <span className={className} aria-hidden="true">{fallback}</span>;
-
-  const isFallbackSource = cachedFallback.source === src;
-  const imageSrc = isFallbackSource && cachedFallback.url
-    ? cachedFallback.url
-    : src;
-  const showFallback = isFallbackSource && cachedFallback.failed;
-  const hideWhileCheckingCache = isFallbackSource && cachedFallback.loading && !cachedFallback.url;
-
   async function handleImageError(event) {
-    if (!isFallbackSource && retryTransientArtwork(event, src)) return;
-    event.currentTarget.style.visibility = "hidden";
-    setCachedFallback({ source: src, url: "", failed: false, loading: true });
+    const image = event.currentTarget;
+    if (image.dataset.cachedFallback === "true") {
+      image.style.display = "none";
+      if (image.nextElementSibling) image.nextElementSibling.style.display = "inline-flex";
+      return;
+    }
+    if (retryTransientArtwork(event, src)) return;
+
+    image.style.visibility = "hidden";
     try {
+      // Load the CacheStorage reader only after the native request fails, so
+      // the normal Search/Home startup bundle stays small.
       const { getSearchArtwork } = await import("../../searchArtworkCache.js");
       const cached = await getSearchArtwork(src);
       if (cached?.blob?.size) {
-        const objectUrl = URL.createObjectURL(cached.blob);
-        setCachedFallback({ source: src, url: objectUrl, failed: false, loading: false });
+        image.dataset.cachedFallback = "true";
+        image.src = URL.createObjectURL(cached.blob);
         return;
       }
     } catch {
-      // CacheStorage is an enhancement; a missing cache must show the normal fallback.
+      // CacheStorage is optional; a missing entry must not break the page.
     }
-    setCachedFallback({ source: src, url: "", failed: true, loading: false });
+
+    image.style.display = "none";
+    if (image.nextElementSibling) image.nextElementSibling.style.display = "inline-flex";
   }
 
   return (
     <>
       <img
-        src={imageSrc}
+        src={src || undefined}
         alt={alt}
         className={className}
         loading={loading}
         decoding={decoding}
         fetchPriority={fetchPriority}
-        style={hideWhileCheckingCache || showFallback ? { visibility: "hidden" } : undefined}
         onLoad={(event) => {
-          event.currentTarget.style.visibility = "visible";
-          resetArtworkRetry(event.currentTarget);
+          const image = event.currentTarget;
+          if (image.dataset.cachedFallback === "true") {
+            URL.revokeObjectURL(image.src);
+            delete image.dataset.cachedFallback;
+          }
+          image.style.visibility = "visible";
+          resetArtworkRetry(image);
         }}
         onError={handleImageError}
         {...props}
       />
-      <span
-        className={className}
-        aria-hidden="true"
-        style={{ display: showFallback ? "inline-flex" : "none" }}
-      >
+      <span className={className} aria-hidden="true" style={{ display: "none" }}>
         {fallback}
       </span>
     </>
