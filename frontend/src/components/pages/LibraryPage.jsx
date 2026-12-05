@@ -727,7 +727,6 @@ const [
 });
 
   const [persistedPlaylistDownloads, setPersistedPlaylistDownloads] = useState({});
-  const [playbackSourcePlaylistId, setPlaybackSourcePlaylistId] = useState(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -2869,7 +2868,6 @@ useEffect(() => {
     startIndex = 0,
     tracksOverride = null,
   ) {
-    setPlaybackSourcePlaylistId(selectedPlaylist?.id == null ? null : String(selectedPlaylist.id));
     const tracks =
       Array.isArray(
         tracksOverride,
@@ -2917,6 +2915,8 @@ useEffect(() => {
         (track) => ({
           id:
             track.id,
+
+          sourcePlaylistId: selectedPlaylist?.id == null ? null : String(selectedPlaylist.id),
 
           audioUrl:
             track.audio_url,
@@ -2968,7 +2968,6 @@ useEffect(() => {
     startIndex = 0,
     sourcePlaylistId = null,
   ) {
-    setPlaybackSourcePlaylistId(sourcePlaylistId == null ? null : String(sourcePlaylistId));
     const onlineNow =
       typeof navigator === "undefined" ||
       navigator.onLine !== false;
@@ -3001,6 +3000,8 @@ useEffect(() => {
         (track) => ({
           id:
             track.id,
+
+          sourcePlaylistId: sourcePlaylistId == null ? null : String(sourcePlaylistId),
 
           audioUrl:
             track.audio_url ??
@@ -5258,7 +5259,7 @@ useEffect(() => {
                   );
 
                 const cachedPlaylistDetails = getCachedPlaylist(libraryCacheKey, playlist.id);
-                const playlistIsPlaying = currentTrackIsPlaying && Boolean(currentTrackId) && String(playbackSourcePlaylistId ?? "") === String(playlist.id);
+                const playlistIsPlaying = currentTrackIsPlaying && Boolean(currentTrackId) && String(player.getState()?.sourcePlaylistId ?? "") === String(playlist.id);
 
                 return (
                   <div
