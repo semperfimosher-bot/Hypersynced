@@ -4240,24 +4240,9 @@ useEffect(() => {
                       currentTrackId;
                   const trackDownloadState =
                     playlistDownload.trackProgress?.[String(track.id)] ?? null;
-                  const trackDownloadProgress = Math.round(
-                    (trackDownloadState?.progress ??
-                      (playlistDownload.status === "downloaded" ? 1 : 0)) * 100,
-                  );
                   const trackDownloaded =
                     trackDownloadState?.status === "downloaded" ||
                     playlistDownload.status === "downloaded";
-                  const trackDownloading =
-                    !trackDownloaded &&
-                    (
-                      ["queued", "preparing", "downloading"].includes(playlistDownload.status) ||
-                      (
-                        trackDownloadState &&
-                        !["downloaded", "error", "failed", "paused"].includes(trackDownloadState.status)
-                      ) ||
-                      trackDownloadProgress > 0
-                    );
-
                   return (
                     <div
                       key={
@@ -5273,7 +5258,6 @@ useEffect(() => {
                   );
 
                 const cachedPlaylistDetails = getCachedPlaylist(libraryCacheKey, playlist.id);
-                const playlistTracks = Array.isArray(playlist.tracks) ? playlist.tracks : (cachedPlaylistDetails?.tracks ?? []);
                 const playlistIsPlaying = currentTrackIsPlaying && Boolean(currentTrackId) && String(playbackSourcePlaylistId ?? "") === String(playlist.id);
 
                 return (
