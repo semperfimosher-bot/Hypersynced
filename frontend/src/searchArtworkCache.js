@@ -7,6 +7,7 @@ import {
 
 const REVALIDATE_MS = 12 * 60 * 60 * 1000;
 const MAX_SEARCH_ARTWORK_BYTES = 2 * 1024 * 1024;
+const MAX_CACHED_ARTWORK_BYTES = 12 * 1024 * 1024;
 const inflight = new Map();
 
 async function getLegacyArtwork(url) {
@@ -79,7 +80,7 @@ export async function getSearchArtwork(url) {
   const response = await getArtworkCacheResponse(url);
   if (response) {
     try {
-      const bytes = await readBoundedResponse(response, MAX_SEARCH_ARTWORK_BYTES);
+      const bytes = await readBoundedResponse(response, MAX_CACHED_ARTWORK_BYTES);
       if (!bytes.byteLength) return null;
       const blob = new Blob([bytes], { type: response.headers.get("Content-Type") || "image/jpeg" });
       const saved = Number(response.headers.get("X-Hypersynced-Cached-At")) || Date.now();
