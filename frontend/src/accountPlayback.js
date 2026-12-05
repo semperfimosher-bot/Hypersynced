@@ -14,6 +14,8 @@ function normalizeTrack(track) {
     artwork_url: track.artworkUrl ?? track.artwork_url ?? null, mime_type: track.mimeType ?? track.mime_type ?? null,
     file_size: track.fileSize ?? track.file_size ?? null, media_version: track.mediaVersion ?? track.media_version ?? null,
     artwork_version: track.artworkVersion ?? track.artwork_version ?? null,
+    artwork_source_url: track.artworkSourceUrl ?? track.artwork_source_url ?? null,
+    artwork_source_expires_at: track.artworkSourceExpiresAt ?? track.artwork_source_expires_at ?? null,
     duration_seconds: track.durationSeconds ?? track.duration_seconds ?? null,
     catalog_track_id: track.catalogTrackId ?? track.catalog_track_id ?? null,
   };
@@ -35,6 +37,7 @@ function writeDevicePlayback(ownerId, state) {
     id: state.trackId, title: state.title, artist: state.artist, album: state.album,
     artworkUrl: state.artworkUrl, mimeType: state.mimeType, fileSize: state.fileSize,
     mediaVersion: state.mediaVersion, artworkVersion: state.artworkVersion,
+    artworkSourceUrl: state.artworkSourceUrl, artworkSourceExpiresAt: state.artworkSourceExpiresAt,
     durationSeconds: state.durationSeconds, catalogTrackId: state.catalogTrackId,
   });
   if (!track) return false;
