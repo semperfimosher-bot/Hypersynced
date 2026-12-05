@@ -2535,6 +2535,7 @@ const clearPlaylistToOpen =
         onRefreshNotifications={
           refreshMessageNotifications
         }
+        onNavigate={navigate}
         onEnablePush={() => {
           void handleEnablePush();
         }}
