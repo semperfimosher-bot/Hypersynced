@@ -39,6 +39,7 @@ export default function PlayerBar({
   onOpenNotification,
   onDeleteNotification,
   onRefreshNotifications,
+  onNavigate,
   onEnablePush,
   pushBusy,
   pushEnabled,
@@ -817,6 +818,7 @@ export default function PlayerBar({
                 onDeleteNotification={
                   onDeleteNotification
                 }
+                onNavigate={onNavigate}
                 onEnablePush={
                   onEnablePush
                 }
