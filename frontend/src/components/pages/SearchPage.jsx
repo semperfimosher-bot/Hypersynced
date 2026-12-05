@@ -2878,7 +2878,7 @@ async function downloadOpenedPlaylist() {
           >
             <span className="hs-search-track__rank">{collaborationIndex + 1}</span>
             <span className="hs-search-track__art hs-search-entity-card__art">
-              {artwork ? <SearchArtworkImage src={artwork} alt="" loading="eager" fetchPriority="high" decoding="async" /> : <Icon name="music" size={22} />}
+              {artwork ? <SearchArtworkImage src={resolveArtworkUrl(track)} alt="" loading="eager" fetchPriority="high" decoding="async" /> : <Icon name="music" size={22} />}
             </span>
             <span className="hs-search-track__copy">
               <strong>{track.title}</strong>
