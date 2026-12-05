@@ -1,5 +1,6 @@
 import { readBoundedResponse } from "./boundedResponse.js";
 import {
+  deleteArtworkCacheResponse,
   getArtworkCacheResponse,
   putArtworkCacheResponse,
 } from "./artworkCacheStorage.js";
@@ -78,11 +79,13 @@ export async function getSearchArtwork(url) {
   const response = await getArtworkCacheResponse(url);
   if (response) {
     try {
-      const blob = await response.blob();
-      if (!blob.size) return null;
+      const bytes = await readBoundedResponse(response, MAX_SEARCH_ARTWORK_BYTES);
+      if (!bytes.byteLength) return null;
+      const blob = new Blob([bytes], { type: response.headers.get("Content-Type") || "image/jpeg" });
       const saved = Number(response.headers.get("X-Hypersynced-Cached-At")) || Date.now();
       return { blob, stale: Date.now() - saved > REVALIDATE_MS };
     } catch {
+      await deleteArtworkCacheResponse(url);
       return null;
     }
   }

@@ -53,6 +53,10 @@ async function trimArtworkCache(cache, budgetBytes, keepUrl = null) {
     const response = await cache.match(request);
     if (!response) continue;
     const bytes = await readResponseSize(response);
+    if (bytes > MAX_ARTWORK_ENTRY_BYTES) {
+      await cache.delete(request);
+      continue;
+    }
     const lastUsed = Number(response.headers.get(LAST_USED_HEADER))
       || Number(response.headers.get(CACHED_AT_HEADER))
       || 0;
@@ -78,6 +82,10 @@ export async function getArtworkCacheResponse(requestOrUrl) {
     const cache = await storage.open(ARTWORK_CACHE_NAME);
     const cached = await cache.match(requestOrUrl);
     if (!cached) return null;
+    if (await readResponseSize(cached) > MAX_ARTWORK_ENTRY_BYTES) {
+      await cache.delete(requestOrUrl);
+      return null;
+    }
 
     const now = Date.now();
     const lastUsed = Number(cached.headers.get(LAST_USED_HEADER)) || 0;
