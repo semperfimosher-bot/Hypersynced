@@ -27,7 +27,7 @@ export function resolveArtworkUrl(
     const isTrackRecord = src.duration_seconds !== undefined
       || src.audio_url !== undefined
       || src.artwork_version !== undefined;
-    if (trackId && isTrackRecord && typeof src.title === "string") {
+    if (trackId && isTrackRecord) {
       const id = String(trackId);
       const version = src.artwork_version ?? src.artworkVersion;
       const stable = OFFLINE_ARTWORK_ROUTE_PREFIX + id + (version ? "?v=" + version : "");
