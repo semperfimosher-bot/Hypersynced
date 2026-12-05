@@ -793,6 +793,7 @@ export default function PlayerBar({
                 data={
                   messageNotifications
                 }
+                isAdmin={isAdminUser(currentUser)}
                 playlistUpdate={playlistUpdate}
                 onDownloadPlaylistUpdate={onDownloadPlaylistUpdate}
                 onDismissPlaylistUpdate={onDismissPlaylistUpdate}
