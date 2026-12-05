@@ -10,7 +10,33 @@ const REVALIDATE_AFTER_MS = 12 * 60 * 60 * 1000;
 const CACHE_KEY_ORIGIN = "https://artwork-cache.hypersynced.invalid/";
 const memory = new Map();
 const inflight = new Map();
+// Keep artwork bursts below the API's deliberately small request/DB budget.
+const MAX_CONCURRENT_ARTWORK_FETCHES = 2;
+const MAX_TRANSIENT_FETCH_RETRIES = 2;
+let activeArtworkFetches = 0;
+const artworkFetchQueue = [];
 let memoryBytes = 0;
+
+async function withArtworkFetchSlot(operation) {
+  if (activeArtworkFetches >= MAX_CONCURRENT_ARTWORK_FETCHES) {
+    await new Promise((resolve) => artworkFetchQueue.push(resolve));
+  }
+  activeArtworkFetches += 1;
+  try {
+    return await operation();
+  } finally {
+    activeArtworkFetches = Math.max(0, activeArtworkFetches - 1);
+    artworkFetchQueue.shift()?.();
+  }
+}
+
+function retryDelay(response, attempt) {
+  const retryAfter = Number(response?.headers?.get?.("Retry-After"));
+  if (Number.isFinite(retryAfter) && retryAfter > 0) {
+    return Math.min(2_000, Math.max(250, retryAfter * 1_000));
+  }
+  return 300 * (attempt + 1);
+}
 
 function normalizeArtworkUrl(source) {
   if (typeof source !== "string" || !source.trim()) return null;
@@ -64,31 +90,41 @@ function responseBlob(response) {
 }
 
 async function fetchArtwork(source, key) {
-  try {
-    const parsed = new URL(source, globalThis.location?.href || "https://hypersynced.invalid/");
-    const isCatalogRoute = /\/api\/catalog\/tracks\/[^/]+\/artwork$/.test(parsed.pathname);
-    const sameOrigin = parsed.origin === globalThis.location?.origin;
-    const response = await fetch(source, {
-      cache: "default",
-      credentials: isCatalogRoute ? "include" : sameOrigin ? "same-origin" : "omit",
-    });
-    const blob = await responseBlob(response);
-    if (!blob) return null;
-    const cachedResponse = new Response(blob, {
-      headers: {
-        "Content-Type": blob.type || response.headers.get("Content-Type") || "image/jpeg",
-        "Content-Length": String(blob.size),
-        ...(response.headers.get("ETag") ? { ETag: response.headers.get("ETag") } : {}),
-        "X-Hypersynced-Cached-At": String(Date.now()),
-      },
-    });
-    await putArtworkCacheResponse(key, cachedResponse, { maxBytes: MAX_IMAGE_BYTES });
-    return blob;
-  } catch {
-    // Some signed object-storage hosts permit <img> but not CORS fetch.
-    // The caller then falls back to the browser's native image loader.
-    return null;
-  }
+  return withArtworkFetchSlot(async () => {
+    try {
+      const parsed = new URL(source, globalThis.location?.href || "https://hypersynced.invalid/");
+      const isCatalogRoute = /\\/api\\/catalog\\/tracks\\/[^/]+\\/artwork$/.test(parsed.pathname);
+      const sameOrigin = parsed.origin === globalThis.location?.origin;
+      let response = null;
+      for (let attempt = 0; attempt <= MAX_TRANSIENT_FETCH_RETRIES; attempt += 1) {
+        response = await fetch(source, {
+          cache: "default",
+          credentials: isCatalogRoute ? "include" : sameOrigin ? "same-origin" : "omit",
+        });
+        if (response.ok) break;
+        if (![429, 502, 503, 504].includes(response.status) || attempt === MAX_TRANSIENT_FETCH_RETRIES) {
+          return null;
+        }
+        await new Promise((resolve) => setTimeout(resolve, retryDelay(response, attempt)));
+      }
+      const blob = await responseBlob(response);
+      if (!blob) return null;
+      const cachedResponse = new Response(blob, {
+        headers: {
+          "Content-Type": blob.type || response.headers.get("Content-Type") || "image/jpeg",
+          "Content-Length": String(blob.size),
+          ...(response.headers.get("ETag") ? { ETag: response.headers.get("ETag") } : {}),
+          "X-Hypersynced-Cached-At": String(Date.now()),
+        },
+      });
+      await putArtworkCacheResponse(key, cachedResponse, { maxBytes: MAX_IMAGE_BYTES });
+      return blob;
+    } catch {
+      // Some signed object-storage hosts permit <img> but not CORS fetch.
+      // The caller then falls back to the browser's native image loader.
+      return null;
+    }
+  });
 }
 
 async function loadArtworkBlob(source, key) {

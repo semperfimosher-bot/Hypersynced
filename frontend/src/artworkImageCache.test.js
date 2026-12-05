@@ -72,3 +72,50 @@ test("artwork falls back to native image loading when CORS fetch fails", async (
     if (oldFetch === undefined) delete globalThis.fetch; else globalThis.fetch = oldFetch;
   }
 });
+
+
+test("artwork fetches are concurrency-limited and retry transient API overload", async () => {
+  const oldCaches = globalThis.caches;
+  const oldFetch = globalThis.fetch;
+  const oldLocation = globalThis.location;
+  const oldSetTimeout = globalThis.setTimeout;
+  const cache = createCache();
+  let active = 0;
+  let maximumActive = 0;
+  const attempts = new Map();
+  globalThis.caches = { open: async () => cache };
+  globalThis.location = { href: "https://app.example/", origin: "https://app.example" };
+  globalThis.setTimeout = (callback) => oldSetTimeout(callback, 0);
+  globalThis.fetch = async (url) => {
+    active += 1;
+    maximumActive = Math.max(maximumActive, active);
+    const count = (attempts.get(url) || 0) + 1;
+    attempts.set(url, count);
+    await new Promise((resolve) => oldSetTimeout(resolve, 3));
+    active -= 1;
+    if (url.endsWith("/track-0/artwork") && count === 1) {
+      return new Response("busy", { status: 503, headers: { "Retry-After": "1" } });
+    }
+    return new Response(new Uint8Array([1, 2, 3]), {
+      headers: { "Content-Type": "image/webp" },
+    });
+  };
+  try {
+    const module = await import(`./artworkImageCache.js?overload=${Date.now()}`);
+    const results = await Promise.all(
+      Array.from({ length: 7 }, (_, index) =>
+        module.acquireArtworkImage(`https://app.example/api/catalog/tracks/track-${index}/artwork`)
+      )
+    );
+    assert.ok(maximumActive <= 2, `expected at most 2 active fetches, got ${maximumActive}`);
+    assert.equal(attempts.get("https://app.example/api/catalog/tracks/track-0/artwork"), 2);
+    assert.ok(results.every((result) => result.direct === false));
+    results.forEach((result) => result.release());
+    module.clearArtworkImageMemory();
+  } finally {
+    if (oldCaches === undefined) delete globalThis.caches; else globalThis.caches = oldCaches;
+    if (oldFetch === undefined) delete globalThis.fetch; else globalThis.fetch = oldFetch;
+    if (oldLocation === undefined) delete globalThis.location; else globalThis.location = oldLocation;
+    if (oldSetTimeout === undefined) delete globalThis.setTimeout; else globalThis.setTimeout = oldSetTimeout;
+  }
+});
