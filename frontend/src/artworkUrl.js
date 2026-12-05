@@ -57,7 +57,7 @@ export function resolveArtworkUrl(
       }
       if (sourceFresh) return deliveryUrl;
       if (directImage && !signedImage) return image;
-      return API_BASE.replace(/\\/+$/, "").replace(/\\/api$/, "") + "/api/catalog/tracks/" + id + "/artwork";
+      return API_BASE.replace(/\/+$/, "").replace(/\/api$/, "") + "/api/catalog/tracks/" + id + "/artwork";
     }
     src = image;
   }
