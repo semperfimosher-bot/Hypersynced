@@ -223,6 +223,8 @@ function MobilePlayerDetails({
           src={artworkUrl}
           trackId={currentQueueTrack?.id ?? playerState.trackId}
           artworkVersion={currentQueueTrack?.meta?.artworkVersion ?? playerState.artworkVersion}
+          artworkSourceUrl={currentQueueTrack?.meta?.artworkSourceUrl}
+          artworkSourceExpiresAt={currentQueueTrack?.meta?.artworkSourceExpiresAt}
           alt={title}
           variant={2}
         />

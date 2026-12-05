@@ -7,7 +7,7 @@ function cleanTrack(track) {
   if (!track?.id) return null;
   return { id: track.id, title: track.title ?? "", artist: track.artist ?? "", album: track.album ?? null, genre: track.genre ?? null,
     release_year: track.release_year ?? null, artwork_url: track.artwork_url ?? null, mime_type: track.mime_type ?? null,
-    file_size: track.file_size ?? null, media_version: track.media_version ?? null, artwork_version: track.artwork_version ?? null };
+    file_size: track.file_size ?? null, media_version: track.media_version ?? null, artwork_version: track.artwork_version ?? null, artwork_source_url: track.artwork_source_url ?? null, artwork_source_expires_at: track.artwork_source_expires_at ?? null };
 }
 function dedupeTracks(tracks) {
   const seen = new Set(), result = [];
