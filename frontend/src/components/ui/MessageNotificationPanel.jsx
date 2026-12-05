@@ -186,7 +186,12 @@ export default function MessageNotificationPanel({
         <button
           type="button"
           className="message-push-enable"
-          onClick={() => onNavigate("admin")}
+          onClick={() => {
+            onNavigate("admin");
+            window.setTimeout(() => {
+              document.getElementById("admin-ai-questions")?.scrollIntoView({ behavior: "smooth", block: "center" });
+            }, 250);
+          }}
         >
           <Icon name="brain" size={14} />
           Open AI Questions
