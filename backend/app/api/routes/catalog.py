@@ -183,7 +183,12 @@ def _track_artwork_source(
     return url, int(time.time()) + ttl
 
 
-def _track_artwork_source_fields(track: Track) -> dict[str, str | int | None]:
+class TrackArtworkSourceFields(TypedDict):
+    artwork_source_url: str | None
+    artwork_source_expires_at: int | None
+
+
+def _track_artwork_source_fields(track: Track) -> TrackArtworkSourceFields:
     url, expires_at = _track_artwork_source(track)
     return {
         "artwork_source_url": url,
