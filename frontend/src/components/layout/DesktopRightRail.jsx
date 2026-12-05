@@ -187,8 +187,8 @@ function DesktopRightRail({
           src={state.artworkUrl}
           trackId={state.trackId}
           artworkVersion={state.artworkVersion}
-          artworkSourceUrl={state.artworkSourceUrl}
-          artworkSourceExpiresAt={state.artworkSourceExpiresAt}
+          artworkSourceUrl={state.artworkSourceUrl ?? state.queue?.[state.queueIndex]?.meta?.artworkSourceUrl}
+          artworkSourceExpiresAt={state.artworkSourceExpiresAt ?? state.queue?.[state.queueIndex]?.meta?.artworkSourceExpiresAt}
           alt={
             state.title
             || "No track artwork"
