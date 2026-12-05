@@ -35,11 +35,24 @@ import {
 import { getMediaRecord } from "./mediaStore.js";
 import { canPlayCachedMediaOffline } from "./offlinePlayability.js";
 
-import {
-  prepareTrackAudioSource,
-  recordTrackPlayback,
-  warmTrackPlayback,
-} from "./mediaPlayback.js";
+let mediaPlaybackModulePromise = null;
+
+function loadMediaPlaybackModule() {
+  if (!mediaPlaybackModulePromise) {
+    mediaPlaybackModulePromise = import("./mediaPlayback.js").catch((error) => {
+      mediaPlaybackModulePromise = null;
+      throw error;
+    });
+  }
+  return mediaPlaybackModulePromise;
+}
+
+const prepareTrackAudioSource = (...args) =>
+  loadMediaPlaybackModule().then((module) => module.prepareTrackAudioSource(...args));
+const recordTrackPlayback = (...args) =>
+  loadMediaPlaybackModule().then((module) => module.recordTrackPlayback(...args));
+const warmTrackPlayback = (...args) =>
+  loadMediaPlaybackModule().then((module) => module.warmTrackPlayback(...args));
 
 import {
   beginPlaybackSession,
