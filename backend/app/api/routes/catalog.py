@@ -162,7 +162,7 @@ def _track_media_version(
 def _track_artwork_source(
     track: Track,
 ) -> tuple[str | None, int | None]:
-    object_key = track.artwork_object_key
+    object_key = getattr(track, "artwork_object_key", None)
     if not object_key:
         return None, None
     if object_key.startswith(("http://", "https://")):

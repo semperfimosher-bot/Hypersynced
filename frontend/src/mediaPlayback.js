@@ -377,11 +377,7 @@ export async function warmTrackPlayback(
           },
         );
 
-      if (
-        response?.ok ||
-        response?.status ===
-          206
-      ) {
+      if (response?.status === 206) {
         /*
          * Fully consume the response so
          * the service worker can finish
