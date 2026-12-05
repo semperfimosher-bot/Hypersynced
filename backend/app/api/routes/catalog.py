@@ -12,7 +12,7 @@ from datetime import (
     datetime,
     timedelta,
 )
-from typing import Literal
+from typing import Literal, TypedDict
 from uuid import UUID
 
 from fastapi import (
