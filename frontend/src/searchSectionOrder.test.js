@@ -256,12 +256,14 @@ test("collaboration search rows use collaborative songs and preserve queue track
 });
 
 
-test("100-song listening milestone uses playback progress and displays a thank-you toast", () => {
+test("100-song listening milestone uses playback progress and enters the bell notification center", () => {
   assert.match(appSource, /hypersynced\.stream-milestones\.v1/);
   assert.match(appSource, /currentTime < threshold/);
   assert.match(appSource, /snapshot\.count % 100 === 0/);
-  assert.match(appSource, /Thanks for supporting HyperSynced/);
-  assert.match(appSource, /setStatusMessage\(/);
+  assert.match(appSource, /setMilestoneNotification\(/);
+  assert.match(appSource, /milestoneNotification=\{milestoneNotification\}/);
+  const notificationPanel = readFileSync(new URL("./components/ui/MessageNotificationPanel.jsx", import.meta.url), "utf8");
+  assert.match(notificationPanel, /milestoneNotification\.title/);
 });
 
 test("Quick Picks mobile hides its persistent circular play overlay", () => {
