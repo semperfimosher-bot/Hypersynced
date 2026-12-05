@@ -1,3 +1,4 @@
+import { readBoundedResponse } from "./boundedResponse.js";
 import {
   getArtworkCacheResponse,
   putArtworkCacheResponse,
@@ -104,8 +105,9 @@ export async function refreshSearchArtwork(url) {
     try {
       const response = await fetch(url, { cache: "default", credentials: "omit" });
       if (!response.ok || !response.headers.get("content-type")?.toLowerCase().startsWith("image/")) return null;
-      const blob = await response.blob();
-      if (!blob.size || blob.size > MAX_SEARCH_ARTWORK_BYTES) return null;
+      const bytes = await readBoundedResponse(response, MAX_SEARCH_ARTWORK_BYTES);
+      if (!bytes.byteLength) return null;
+      const blob = new Blob([bytes], { type: response.headers.get("Content-Type") || "image/jpeg" });
       await putArtworkCacheResponse(url, new Response(blob, {
         headers: {
           "Content-Type": blob.type || response.headers.get("Content-Type") || "image/jpeg",

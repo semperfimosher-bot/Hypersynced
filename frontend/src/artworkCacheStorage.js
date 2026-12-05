@@ -1,3 +1,5 @@
+import { readBoundedResponse } from "./boundedResponse.js";
+
 export const ARTWORK_CACHE_NAME = "hypersynced-http-artwork-v1";
 
 const MAX_ARTWORK_CACHE_ENTRIES = 320;
@@ -35,9 +37,9 @@ async function readResponseSize(response) {
   const length = rawLength === null || rawLength.trim() === "" ? NaN : Number(rawLength);
   if (Number.isFinite(length) && length >= 0) return length;
   try {
-    return (await response.clone().blob()).size;
+    return (await readBoundedResponse(response.clone(), MAX_ARTWORK_ENTRY_BYTES)).byteLength;
   } catch {
-    return 0;
+    return MAX_ARTWORK_ENTRY_BYTES + 1;
   }
 }
 
