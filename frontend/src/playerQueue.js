@@ -147,10 +147,9 @@ export function buildTrackQueue(
           track.duration_seconds ??
           null,
 
-        sourcePlaylistId:
-          track.sourcePlaylistId ??
-          track.source_playlist_id ??
-          null,
+        ...(track.sourcePlaylistId != null || track.source_playlist_id != null
+          ? { sourcePlaylistId: track.sourcePlaylistId ?? track.source_playlist_id }
+          : {}),
 
         title:
           track.title ??
