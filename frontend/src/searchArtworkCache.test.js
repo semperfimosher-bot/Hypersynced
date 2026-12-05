@@ -157,7 +157,7 @@ test("artwork cache rejects bodies that exceed the hard limit despite a false sm
       chunksRead += 1;
       controller.enqueue(new Uint8Array(1024 * 1024));
     },
-  }), { headers: { "Content-Type": "image/jpeg", "Content-Length": "1" } });
+  }, { highWaterMark: 0 }), { headers: { "Content-Type": "image/jpeg", "Content-Length": "1" } });
   try {
     const storage = await import(`./artworkCacheStorage.js?false-length=${Date.now()}`);
     assert.equal(await storage.putArtworkCacheResponse("https://cdn.example.test/false-length.jpg", response), false);
