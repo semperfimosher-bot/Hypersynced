@@ -34,6 +34,7 @@ import {
 
 import { getMediaRecord } from "./mediaStore.js";
 import { canPlayCachedMediaOffline } from "./offlinePlayability.js";
+import { enqueueResourceWarmTask } from "./resourceWarmScheduler.js";
 
 let mediaPlaybackModulePromise = null;
 
@@ -253,9 +254,6 @@ const MAX_STALLED_PLAYBACK_RECOVERIES = 2;
 const MAX_UNEXPECTED_PAUSE_RECOVERIES = 2;
 
 
-const queuedAudioWarmups =
-  new Map();
-
 let nextTrackFirstChunkWarmKey = null;
 
 
@@ -316,7 +314,7 @@ function warmNextTrackFirstChunk() {
   nextTrackFirstChunkWarmKey = key;
 
   void Promise.resolve(
-    warmQueuedAudioEntry(entry, { warmBytes: 256 * 1024 }),
+    warmQueuedAudioEntry(entry, { warmBytes: 256 * 1024, priority: 100 }),
   ).then((result) => {
     // Retry on later timeupdate events if this opportunistic warm failed.
     if (!result?.warmed && nextTrackFirstChunkWarmKey === key) {
@@ -336,91 +334,40 @@ export function warmTrackForPlayback(
   meta = {},
   options = {},
 ) {
-  const mediaVersion =
-    meta.mediaVersion ??
-    meta.media_version ??
-    null;
+  const mediaVersion = meta.mediaVersion ?? meta.media_version ?? null;
+  const fileSize = Number(meta.fileSize ?? meta.file_size ?? null);
 
-  const fileSize =
-    Number(
-      meta.fileSize ??
-      meta.file_size ??
-      null,
-    );
-
-  if (
-    !trackId ||
-    !mediaVersion ||
-    !Number.isSafeInteger(
-      fileSize,
-    ) ||
-    fileSize <= 0
-  ) {
+  if (!trackId || !mediaVersion || !Number.isSafeInteger(fileSize) || fileSize <= 0) {
     return null;
   }
 
-  const key = [
-    String(trackId),
-    String(mediaVersion),
-  ].join("|");
+  const key = `audio:${String(trackId)}|${String(mediaVersion)}`;
+  const priority = Number.isFinite(Number(options.priority))
+    ? Number(options.priority)
+    : 45;
 
-  const existing =
-    queuedAudioWarmups.get(
-      key,
-    );
+  const task = enqueueResourceWarmTask(key, {
+    owner: "player-audio",
+    priority,
+    run: async () => {
+      const controllerReady = await waitForServiceWorkerController();
+      if (!controllerReady) return false;
 
-  if (existing) {
-    return existing;
-  }
+      try {
+        return await warmTrackPlayback(trackId, meta, {
+          positionSeconds: 0,
+          durationSeconds: meta.durationSeconds ?? meta.duration_seconds ?? null,
+          useStableMediaRoute: true,
+          warmBytes: options.warmBytes,
+          warmRetentionMs: options.warmRetentionMs,
+        });
+      } catch {
+        return false;
+      }
+    },
+  });
 
-  const task =
-    waitForServiceWorkerController()
-      .then((controllerReady) => {
-        if (!controllerReady) {
-          return false;
-        }
-
-        return warmTrackPlayback(
-          trackId,
-          meta,
-          {
-            positionSeconds:
-              0,
-            durationSeconds:
-              meta.durationSeconds ??
-              meta.duration_seconds ??
-              null,
-            useStableMediaRoute:
-              true,
-            warmBytes:
-              options.warmBytes,
-            warmRetentionMs:
-              options.warmRetentionMs,
-          },
-        );
-      })
-      .catch(
-        () => false,
-      )
-      .finally(
-        () => {
-          if (
-            queuedAudioWarmups.get(key) ===
-              task
-          ) {
-            queuedAudioWarmups.delete(
-              key,
-            );
-          }
-        },
-      );
-
-  queuedAudioWarmups.set(
-    key,
-    task,
-  );
-
-  return task;
+  return task.accepted ? task.promise : Promise.resolve(false);
 }
 
 
