@@ -1372,6 +1372,8 @@ test("service worker uses short-lived batch artwork sources and caches by stable
     assert.ok(entries.has(stableCacheKey), "image bytes should be stored under the stable API identity");
     const cached = await serviceWorker.handleArtworkRequest(route, async () => { throw new Error("fresh stable cache should avoid network"); });
     assert.equal(cached.status, 200);
+    assert.equal(cached.body.locked, false, "cached artwork response body must remain unlocked for FetchEvent.respondWith");
+    assert.deepEqual(Array.from(new Uint8Array(await cached.arrayBuffer())), [1, 2, 3]);
   } finally {
     if (originalCaches === undefined) delete globalThis.caches;
     else globalThis.caches = originalCaches;

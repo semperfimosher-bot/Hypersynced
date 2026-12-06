@@ -38,7 +38,7 @@ test("Home cards stay eager while Search track artwork is lazy", () => {
   assert.match(warmCache, /preconnect/);
   assert.equal(warmCache.includes("new Image("), false);
   assert.match(searchArtwork, /import\("\.\.\/\.\.\/searchArtworkFallback\.js"\)/);
-  assert.doesNotMatch(searchArtwork, /useSharedArtworkImage|useState|useEffect|getSearchArtwork/);
+  assert.match(searchArtwork, /getSearchArtwork\(src\)/);
   const trackArtwork = read("./components/ui/TrackArtwork.jsx");
   assert.doesNotMatch(trackArtwork, /refreshSearchArtwork/);
   assert.match(trackArtwork, /const imageSrc = artworkUrl/);

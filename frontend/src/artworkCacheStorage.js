@@ -80,53 +80,45 @@ export async function getArtworkCacheResponse(requestOrUrl) {
     const cached = await cache.match(requestOrUrl);
     if (!cached) return null;
 
-    let response = cached;
-    const storedSize = cached.headers.get(CACHED_SIZE_HEADER);
+    // Never return a CacheStorage response whose stream has also been handed
+    // to cache.put(). Materialize one bounded byte buffer, then create two
+    // independent Response bodies: one for the browser and one for CacheStorage.
+    const bytes = await readBoundedResponse(cached.clone(), MAX_ARTWORK_ENTRY_BYTES);
+    if (!bytes.byteLength) {
+      await cache.delete(requestOrUrl);
+      return null;
+    }
+
+    const headers = new Headers(cached.headers);
+    const storedSize = headers.get(CACHED_SIZE_HEADER);
     if (storedSize == null) {
-      // Upgrade older entries using a bounded read of the actual body. Do not
-      // clone a stream here: tee() can buffer the unconsumed branch in memory.
-      let bytes;
-      try {
-        bytes = await readBoundedResponse(cached, MAX_ARTWORK_ENTRY_BYTES);
-      } catch {
-        await cache.delete(requestOrUrl);
-        return null;
-      }
-      if (!bytes.byteLength) {
-        await cache.delete(requestOrUrl);
-        return null;
-      }
-      const headers = new Headers(cached.headers);
       headers.set("Content-Length", String(bytes.byteLength));
       headers.set(CACHED_SIZE_HEADER, String(bytes.byteLength));
-      response = new Response(bytes, {
-        status: cached.status,
-        statusText: cached.statusText,
-        headers,
-      });
-      await cache.put(requestOrUrl, response.clone()).catch(() => {});
     } else {
       const size = Number(storedSize);
-      if (!Number.isSafeInteger(size) || size <= 0 || size > MAX_ARTWORK_ENTRY_BYTES) {
+      if (!Number.isSafeInteger(size) || size !== bytes.byteLength || size > MAX_ARTWORK_ENTRY_BYTES) {
         await cache.delete(requestOrUrl);
         return null;
       }
     }
 
     const now = Date.now();
-    const lastUsed = Number(response.headers.get(LAST_USED_HEADER)) || 0;
+    const lastUsed = Number(headers.get(LAST_USED_HEADER)) || 0;
     if (now - lastUsed >= 60 * 1000) {
-      const headers = new Headers(response.headers);
       headers.set(LAST_USED_HEADER, String(now));
-      const refreshed = new Response(response.clone().body, {
-        status: response.status,
-        statusText: response.statusText,
+      const storedResponse = new Response(bytes.slice(0), {
+        status: cached.status,
+        statusText: cached.statusText,
         headers,
       });
-      await cache.put(requestOrUrl, refreshed.clone()).catch(() => {});
-      response = refreshed;
+      await cache.put(requestOrUrl, storedResponse);
     }
-    return response;
+
+    return new Response(bytes, {
+      status: cached.status,
+      statusText: cached.statusText,
+      headers,
+    });
   } catch {
     return null;
   }
