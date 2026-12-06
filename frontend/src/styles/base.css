@@ -641,6 +641,40 @@ svg {
     radial-gradient(ellipse at 50% 48%, rgba(8, 123, 255, .34), rgba(6, 58, 157, .12) 42%, transparent 72%),
     linear-gradient(145deg, #061b4b, #03123a 52%, #02091e);
 }
+
+.cover-placeholder__loading {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(5px, 1.8vw, 9px);
+  filter: drop-shadow(0 0 8px rgba(0, 174, 255, .55));
+  pointer-events: none;
+}
+.cover-placeholder__loading span {
+  width: clamp(6px, 13%, 11px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #62dfff;
+  box-shadow: 0 0 7px rgba(0, 190, 255, .8), 0 0 16px rgba(0, 112, 255, .45);
+  opacity: .42;
+  transform: scale(.78);
+  animation: cover-dot-pulse 1.12s ease-in-out infinite;
+}
+.cover-placeholder__loading span:nth-child(2) {
+  animation-delay: .16s;
+  background: #36c9ff;
+}
+.cover-placeholder__loading span:nth-child(3) {
+  animation-delay: .32s;
+  background: #a4edff;
+}
+@keyframes cover-dot-pulse {
+  0%, 100% { opacity: .42; transform: scale(.78); }
+  36% { opacity: 1; transform: scale(1.28); }
+  62% { opacity: .58; transform: scale(.92); }
+}
 .cover-placeholder::before {
   position: absolute;
   inset: -8%;
@@ -656,6 +690,7 @@ svg {
 }
 @media (prefers-reduced-motion: reduce) {
   .cover-placeholder::before { animation: none; }
+  .cover-placeholder__loading span { animation: none; opacity: .8; transform: none; }
 }
 
 .track-artwork-shell {

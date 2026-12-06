@@ -20,7 +20,11 @@ function CoverPlaceholder({
       role="img"
       aria-label={label}
     >
-
+      <span className="cover-placeholder__loading" aria-hidden="true">
+        <span />
+        <span />
+        <span />
+      </span>
     </div>
   );
 }
