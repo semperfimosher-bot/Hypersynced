@@ -1,9 +1,14 @@
 const MAX_CONCURRENT_WARM_TASKS = 3;
+// Keep one slot available for the imminent next-track first-chunk request.
+// Artwork and library prewarming can occupy at most two slots together.
+const MAX_BACKGROUND_WARM_TASKS = 2;
+const RESERVED_PRIORITY = 90;
 const MAX_QUEUED_WARM_TASKS = 240;
 
 const tasks = new Map();
 let queue = [];
 let activeCount = 0;
+let activeBackgroundCount = 0;
 let nextSequence = 0;
 
 function sortQueue() {
@@ -20,10 +25,17 @@ function settleSkipped(task, reason) {
 function pump() {
   sortQueue();
   while (activeCount < MAX_CONCURRENT_WARM_TASKS && queue.length) {
-    const task = queue.shift();
+    const nextIndex = queue.findIndex((candidate) =>
+      candidate.priority >= RESERVED_PRIORITY ||
+      activeBackgroundCount < MAX_BACKGROUND_WARM_TASKS
+    );
+    if (nextIndex < 0) break;
+    const [task] = queue.splice(nextIndex, 1);
     if (tasks.get(task.key) !== task) continue;
     task.state = "active";
+    task.background = task.priority < RESERVED_PRIORITY;
     activeCount += 1;
+    if (task.background) activeBackgroundCount += 1;
 
     Promise.resolve()
       .then(() => task.run())
@@ -31,6 +43,7 @@ function pump() {
       .finally(() => {
         if (tasks.get(task.key) === task) tasks.delete(task.key);
         activeCount = Math.max(0, activeCount - 1);
+        if (task.background) activeBackgroundCount = Math.max(0, activeBackgroundCount - 1);
         pump();
       });
   }
@@ -110,7 +123,9 @@ export function cancelQueuedResourceWarmTasks(owner) {
 export function getResourceWarmSchedulerState() {
   return {
     active: activeCount,
+    activeBackground: activeBackgroundCount,
     queued: queue.length,
     maxConcurrent: MAX_CONCURRENT_WARM_TASKS,
+    maxBackground: MAX_BACKGROUND_WARM_TASKS,
   };
 }
