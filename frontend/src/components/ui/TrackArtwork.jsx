@@ -23,62 +23,42 @@ function CoverPlaceholder({
       <svg
         viewBox="0 0 100 100"
         aria-hidden="true"
+        preserveAspectRatio="xMidYMid slice"
       >
         <defs>
-          <radialGradient
-            id={`cover-glow-${variant}`}
-          >
-            <stop
-              offset="0"
-              stopColor="#45e7ff"
-              stopOpacity=".85"
-            />
-            <stop
-              offset=".35"
-              stopColor="#087bf1"
-              stopOpacity=".34"
-            />
-
-            <stop
-              offset="1"
-              stopColor="#02050a"
-              stopOpacity="0"
-            />
+          <linearGradient id={`hex-bg-${variant}`} x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stopColor="#061b4b" />
+            <stop offset=".52" stopColor="#03123a" />
+            <stop offset="1" stopColor="#02091e" />
+          </linearGradient>
+          <radialGradient id={`hex-light-${variant}`} cx="50%" cy="52%" r="68%">
+            <stop offset="0" stopColor="#087bff" stopOpacity=".34" />
+            <stop offset=".62" stopColor="#063a9d" stopOpacity=".12" />
+            <stop offset="1" stopColor="#02091e" stopOpacity="0" />
           </radialGradient>
+          <pattern id={`hex-grid-${variant}`} width="52" height="60" patternUnits="userSpaceOnUse">
+            <path
+              d="M26 0 52 15 52 45 26 60 0 45 0 15Z M52 45 78 60 78 90 52 105 26 90 26 60Z"
+              fill="none"
+              stroke="#087de9"
+              strokeWidth="1.1"
+              strokeOpacity=".62"
+            />
+          </pattern>
+          <linearGradient id={`hex-fade-${variant}`} x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stopColor="#02091e" stopOpacity=".5" />
+            <stop offset=".48" stopColor="#02091e" stopOpacity="0" />
+            <stop offset="1" stopColor="#02091e" stopOpacity=".68" />
+          </linearGradient>
         </defs>
-
-        <circle
-          cx="50"
-          cy="50"
-          r="42"
-          fill={`url(#cover-glow-${variant})`}
+        <rect width="100" height="100" fill={`url(#hex-bg-${variant})`} />
+        <rect width="100" height="100" fill={`url(#hex-light-${variant})`} />
+        <rect
+          className="cover-placeholder__hex-grid"
+          x="-4" y="-8" width="108" height="116"
+          fill={`url(#hex-grid-${variant})`}
         />
-
-        <path
-          d={
-            "M8 64c18-22 34-28 47-17 " +
-            "11 10 20 8 37-12"
-          }
-          fill="none"
-          stroke="rgba(123,229,255,.75)"
-          strokeWidth="2"
-        />
-
-        <circle
-          cx="50"
-          cy="50"
-          r="16"
-          fill="none"
-          stroke="rgba(255,255,255,.35)"
-        />
-
-        <circle
-          cx="50"
-          cy="50"
-          r="4"
-          fill="#07121b"
-          stroke="#20d6ff"
-        />
+        <rect width="100" height="100" fill={`url(#hex-fade-${variant})`} />
       </svg>
     </div>
   );

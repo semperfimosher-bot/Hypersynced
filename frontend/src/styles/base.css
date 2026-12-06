@@ -635,21 +635,9 @@ svg {
   display: grid;
   overflow: hidden;
   place-items: center;
-  border:
-    1px solid
-    rgba(85, 183, 235, 0.2);
+  border: 1px solid rgba(36, 133, 220, 0.32);
   border-radius: 10px;
-  background:
-    radial-gradient(
-      circle at 50% 30%,
-      rgba(0, 140, 255, 0.18),
-      transparent 48%
-    ),
-    linear-gradient(
-      145deg,
-      #071520,
-      #02070c
-    );
+  background: linear-gradient(145deg, #061b4b, #02091e);
 }
 
 .cover-placeholder svg {
@@ -657,46 +645,20 @@ svg {
   height: 100%;
 }
 
-.cover-placeholder--2 {
-  background:
-    radial-gradient(
-      circle at 70% 22%,
-      rgba(128, 74, 255, 0.22),
-      transparent 42%
-    ),
-    linear-gradient(
-      145deg,
-      #11102a,
-      #04060d
-    );
+.cover-placeholder__hex-grid {
+  transform-origin: center;
+  animation: cover-hex-drift 24s linear infinite;
 }
 
-.cover-placeholder--3 {
-  background:
-    radial-gradient(
-      circle at 25% 25%,
-      rgba(122, 216, 255, 0.2),
-      transparent 42%
-    ),
-    linear-gradient(
-      145deg,
-      #122432,
-      #03070c
-    );
+@keyframes cover-hex-drift {
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(-3px, 2px, 0); }
 }
 
-.cover-placeholder--4 {
-  background:
-    radial-gradient(
-      circle at 68% 30%,
-      rgba(0, 89, 255, 0.24),
-      transparent 40%
-    ),
-    linear-gradient(
-      145deg,
-      #071128,
-      #02050b
-    );
+@media (prefers-reduced-motion: reduce) {
+  .cover-placeholder__hex-grid {
+    animation: none;
+  }
 }
 
 .track-artwork-shell {
