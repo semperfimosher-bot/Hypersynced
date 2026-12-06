@@ -1124,23 +1124,9 @@ export default function App() {
          * It must never behave like a
          * system-wide media hotkey.
          */
-        if (
-          document.visibilityState !==
-            "visible" ||
-          typeof document.hasFocus ===
-            "function" &&
-          !document.hasFocus()
-        ) {
-          return;
-        }
-
-        if (
-          typeof window.matchMedia ===
-            "function" &&
-          !window.matchMedia(
-            "(pointer: fine)",
-          ).matches
-        ) {
+        // A keydown delivered to this page already establishes window focus.
+        // Pointer capability is unrelated to keyboard availability (e.g. touch laptops).
+        if (document.visibilityState !== "visible") {
           return;
         }
 
@@ -1173,12 +1159,14 @@ export default function App() {
     window.addEventListener(
       "keydown",
       handlePlaybackShortcut,
+      true,
     );
 
     return () => {
       window.removeEventListener(
         "keydown",
         handlePlaybackShortcut,
+        true,
       );
     };
   }, []);
