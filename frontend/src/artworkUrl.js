@@ -33,8 +33,12 @@ export function resolveArtworkUrl(
       const fresh = source && expiry > Date.now() / 1000 + 10;
       const controller = globalThis.navigator?.serviceWorker?.controller;
       if (controller && fresh && version) return stable + "&src=" + encodeURIComponent(source) + "&exp=" + expiry;
-      if (fresh) return source;
-      return controller ? stable : API_BASE.replace(/\/api\/?$/, "") + "/api/catalog/tracks/" + id + "/artwork";
+      if (controller) return stable;
+
+      // Uncontrolled first-visit/guest tabs must not pin a 15-minute B2 URL.
+      // Use the stable catalog endpoint until the service worker controls the page.
+      const apiRoute = API_BASE.replace(/\/api\/?$/, "") + "/api/catalog/tracks/" + id + "/artwork";
+      return version ? apiRoute + "?v=" + encodeURIComponent(version) : apiRoute;
     }
     src = image;
   }
