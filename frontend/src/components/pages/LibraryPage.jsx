@@ -3299,7 +3299,7 @@ useEffect(() => {
           ) => {
             const artwork =
               resolveArtworkUrl(
-                track.artwork_url,
+                track,
               );
 
             const isCurrentTrack =
@@ -4227,10 +4227,10 @@ useEffect(() => {
                     resolveArtworkUrl(
                       offlineMode
                         ? getOfflineArtworkUrl(track.id, track.artwork_version ?? track.artworkVersion)
-                        : track.artwork_url,
+                        : track,
                     ) ??
                     resolveArtworkUrl(
-                      track.artwork_url,
+                      track,
                     );
 
                   const isCurrentTrack =
