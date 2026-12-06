@@ -27,6 +27,9 @@ test("shared warm scheduler deduplicates tasks and promotes urgent work", async 
   assert.equal(background.accepted, true);
   assert.equal(urgent.accepted, true);
   assert.equal(background.promise, urgent.promise);
+  await new Promise((resolve) => setImmediate(resolve));
+  assert.equal(urgentRan, true, "urgent playback warming uses the reserved slot while background work is active");
+  assert.equal(backgroundRan, false, "the promoted task replaces the queued background callback");
 
   gate.release();
   await Promise.all([...blockers.map((task) => task.promise), urgent.promise]);
@@ -53,6 +56,8 @@ test("shared warm scheduler caps concurrency and can cancel queued owner work", 
     }),
   );
   await new Promise((resolve) => setImmediate(resolve));
+  assert.equal(scheduler.getResourceWarmSchedulerState().active, 2, "background warming leaves one slot reserved for imminent playback");
+  assert.equal(scheduler.getResourceWarmSchedulerState().activeBackground, 2);
 
   const queued = scheduler.enqueueResourceWarmTask("scheduler-cancel-me", {
     owner: "cancel-test",
@@ -63,6 +68,6 @@ test("shared warm scheduler caps concurrency and can cancel queued owner work", 
   assert.equal((await queued.promise).reason, "cancelled");
   gate.release();
   await Promise.all(blockers.map((task) => task.promise));
-  assert.equal(maximum, 3);
+  assert.equal(maximum, 2, "background warming never consumes the playback-reserved slot");
   assert.equal(scheduler.getResourceWarmSchedulerState().active, 0);
 });
