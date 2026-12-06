@@ -108,7 +108,8 @@ export default function PlayerBar({
       if (event.key === "ArrowUp" || event.key === "ArrowDown") {
         event.preventDefault();
         keepVolumeDialOpenForAdjustment();
-        setVolume((current) => Math.max(0, Math.min(1, Math.round((current + (event.key === "ArrowUp" ? 0.01 : -0.01)) * 100) / 100)));
+        const delta = event.key === "ArrowUp" ? 0.05 : -0.05;
+        setVolume((current) => Math.max(0, Math.min(1, Math.round((current + delta) * 100) / 100)));
         return;
       }
 
@@ -116,8 +117,11 @@ export default function PlayerBar({
         const current = player.getState();
         if (!current?.trackId) return;
         event.preventDefault();
-        if (event.key === "ArrowLeft") void player.skipToPrevious();
-        else void player.skipToNext();
+        const position = Number.isFinite(current.currentTime) ? current.currentTime : 0;
+        const duration = Number.isFinite(current.duration) && current.duration > 0 ? current.duration : Infinity;
+        const delta = event.key === "ArrowLeft" ? -5 : 5;
+        const nextPosition = Math.max(0, Math.min(duration, position + delta));
+        player.seekTo(nextPosition);
       }
     };
 
