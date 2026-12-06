@@ -1,8 +1,8 @@
-import { StrictMode } from "react";
+import { StrictMode, Suspense, lazy } from "react";
 import { createRoot } from "react-dom/client";
 
 import App from "./App.jsx";
-import LandingPage from "./components/entry/LandingPage.jsx";
+const LandingPage = lazy(() => import("./components/entry/LandingPage.jsx"));
 import PageErrorBoundary from
   "./components/ui/PageErrorBoundary.jsx";
 import {
@@ -90,7 +90,11 @@ const isApplicationRoute =
 createRoot(rootElement).render(
   <StrictMode>
     <PageErrorBoundary scope={isApplicationRoute ? "app" : "entry"}>
-      {isApplicationRoute ? <App /> : <LandingPage />}
+      {isApplicationRoute ? <App /> : (
+        <Suspense fallback={null}>
+          <LandingPage />
+        </Suspense>
+      )}
     </PageErrorBoundary>
   </StrictMode>,
 );
