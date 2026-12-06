@@ -109,7 +109,7 @@ export default function PlayerBar({
       if (event.key === "ArrowUp" || event.key === "ArrowDown") {
         event.preventDefault();
         keepVolumeDialOpenForAdjustment();
-        const delta = event.key === "ArrowUp" ? 0.05 : -0.05;
+        const delta = event.key === "ArrowUp" ? 0.01 : -0.01;
         setVolume((current) => Math.max(0, Math.min(1, Math.round((current + delta) * 100) / 100)));
         return;
       }
