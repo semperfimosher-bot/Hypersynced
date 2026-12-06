@@ -350,10 +350,10 @@ export function warmTrackForPlayback(
     owner: "player-audio",
     priority,
     run: async () => {
-      const controllerReady = await waitForServiceWorkerController();
-      if (!controllerReady) return false;
-
       try {
+        const controllerReady = await waitForServiceWorkerController();
+        if (!controllerReady) return false;
+
         return await warmTrackPlayback(trackId, meta, {
           positionSeconds: 0,
           durationSeconds: meta.durationSeconds ?? meta.duration_seconds ?? null,
