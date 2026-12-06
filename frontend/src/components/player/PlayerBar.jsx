@@ -98,8 +98,9 @@ export default function PlayerBar({
   useEffect(() => {
     const handlePlaybackKeys = (event) => {
       if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey || event.defaultPrevented) return;
-      if (document.visibilityState !== "visible" || (typeof document.hasFocus === "function" && !document.hasFocus())) return;
-      if (typeof window.matchMedia === "function" && !window.matchMedia("(pointer: fine)").matches) return;
+      // A delivered keydown already proves the browser window has keyboard focus.
+      // Do not gate keyboard support on the primary pointer: touchscreen laptops
+      // and desktop devices with multiple input types can report pointer: coarse.
 
       const target = event.target;
       const editable = target instanceof Element && target.closest("input:not(.desktop-player-volume-dial__input), textarea, select, [contenteditable='true'], [role='textbox']");
@@ -125,8 +126,8 @@ export default function PlayerBar({
       }
     };
 
-    window.addEventListener("keydown", handlePlaybackKeys);
-    return () => window.removeEventListener("keydown", handlePlaybackKeys);
+    window.addEventListener("keydown", handlePlaybackKeys, true);
+    return () => window.removeEventListener("keydown", handlePlaybackKeys, true);
   }, []);
 
 
