@@ -2923,7 +2923,7 @@ useEffect(() => {
 
           artworkUrl:
             resolveArtworkUrl(
-              track.artwork_url,
+              track,
             ),
 
           mimeType:
@@ -3009,7 +3009,7 @@ useEffect(() => {
 
           artworkUrl:
             resolveArtworkUrl(
-              track.artwork_url,
+              track,
             ),
 
           mimeType:
@@ -4732,7 +4732,7 @@ useEffect(() => {
               ) => {
                 const artwork =
                   resolveArtworkUrl(
-                    track.artwork_url,
+                    track,
                   );
 
                 const isCurrentTrack =
