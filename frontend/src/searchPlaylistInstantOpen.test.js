@@ -19,11 +19,13 @@ test("search playlist navigation renders the shell before awaiting playlist data
   assert.match(openHandler, /searchPlaylistCache\.get\(cacheKey\)/);
 });
 
-test("search playlist hydration fetches the first page and progressively appends ordered pages", () => {
-  assert.match(openHandler, /limit:\s*100,\s*offset:\s*0/);
+test("search playlist hydration loads 200 tracks initially and defers genre pages until the bottom", () => {
+  assert.match(openHandler, /limit:\s*200,\s*offset:\s*0/);
   assert.match(openHandler, /pageOffsets\.slice\(index,\s*index\s*\+\s*5\)/);
   assert.match(openHandler, /tracks:\s*\[\s*\.\.\.hydrated\.tracks,[\s\S]*?pages\.flatMap/);
   assert.match(openHandler, /searchPlaylistCache\.set\(cacheKey,\s*hydrated\)/);
+  assert.match(openHandler, /firstPage\?\.generated_kind === "genre"/);
+  assert.match(searchPageSource, /playlistMoreSentinelRef/);
 });
 
 test("playlist fetches are deduplicated and stale responses are guarded", () => {
@@ -78,13 +80,11 @@ test("opened in-playlist rows forcibly hide the far-right playlist signal label"
 });
 
 
-test("search playlist rows use a cyan square download action and show library membership", async () => {
+test("search playlist rows omit the download square and retain library membership", async () => {
   const { readFile } = await import("node:fs/promises");
   const searchPage = await readFile(new URL("./components/pages/SearchPage.jsx", import.meta.url), "utf8");
-  const searchStyles = await readFile(new URL("./styles/search.css", import.meta.url), "utf8");
-  assert.match(searchPage, /hs-search-playlist-download-button/);
+  assert.doesNotMatch(searchPage, /hs-search-playlist-download-button/);
   assert.match(searchPage, /hs-search-playlist-library-label/);
-  assert.match(searchStyles, /\.hs-search-playlist-result-row[\s\S]*?\.hs-search-playlist-download-button/);
 });
 test("search track rows replace duration with a download check for downloaded tracks", async () => {
   const { readFile } = await import("node:fs/promises");

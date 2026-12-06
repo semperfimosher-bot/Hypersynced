@@ -12,7 +12,7 @@ from datetime import (
     datetime,
     timedelta,
 )
-from typing import Literal
+from typing import Literal, TypedDict
 from uuid import UUID
 
 from fastapi import (
@@ -80,6 +80,8 @@ class TrackResponse(BaseModel):
     file_size: int | None = None
     media_version: str | None = None
     artwork_version: str | None = None
+    artwork_source_url: str | None = None
+    artwork_source_expires_at: int | None = None
 
 
 def _presigned_or_fallback(
@@ -155,6 +157,64 @@ def _track_media_version(
             "utf-8",
         ),
     ).hexdigest()
+
+
+def _track_artwork_source(
+    track: Track,
+) -> tuple[str | None, int | None]:
+    object_key = getattr(track, "artwork_object_key", None)
+    if not object_key:
+        return None, None
+    if object_key.startswith(("http://", "https://")):
+        return object_key, None
+
+    settings = get_settings()
+    # Artwork URLs are short-lived delivery capabilities. The stable track ID
+    # and artwork version remain the persistent cache identity in the client.
+    ttl = min(max(int(getattr(settings, "b2_presigned_url_ttl_seconds", 900)), 60), 15 * 60)
+    try:
+        url = create_presigned_download_url(object_key, ttl_seconds=ttl)
+    except Exception:
+        logger.exception(
+            "Unable to create short-lived artwork delivery URL for track %s.",
+            track.id,
+        )
+        return None, None
+    return url, int(time.time()) + ttl
+
+
+class TrackArtworkSourceFields(TypedDict):
+    artwork_source_url: str | None
+    artwork_source_expires_at: int | None
+
+
+def _track_artwork_source_fields(track: Track) -> TrackArtworkSourceFields:
+    url, expires_at = _track_artwork_source(track)
+    return {
+        "artwork_source_url": url,
+        "artwork_source_expires_at": expires_at,
+    }
+
+
+def _catalog_track_response(track: Track) -> TrackResponse:
+    artwork_source_url, artwork_source_expires_at = _track_artwork_source(track)
+    return TrackResponse(
+        id=track.id,
+        title=track.title,
+        artist=track.artist,
+        album=track.album,
+        genre=getattr(track, "genre", None),
+        release_year=getattr(track, "release_year", None),
+        duration_seconds=track.duration_seconds,
+        mime_type=track.mime_type,
+        file_size=track.file_size,
+        media_version=_track_media_version(track),
+        artwork_version=_track_artwork_version(track),
+        audio_url=_track_audio_url(track),
+        artwork_url=_track_artwork_url(track),
+        artwork_source_url=artwork_source_url,
+        artwork_source_expires_at=artwork_source_expires_at,
+    )
 
 
 def _track_artwork_version(
@@ -373,24 +433,7 @@ async def _legacy_catalog_response(query: str, headers: dict[str, str]) -> DiskJ
 
 
 def _catalog_track_responses(tracks: Sequence[Track]) -> list[TrackResponse]:
-    return [
-        TrackResponse(
-            id=track.id,
-            title=track.title,
-            artist=track.artist,
-            album=track.album,
-            genre=getattr(track, "genre", None),
-            release_year=getattr(track, "release_year", None),
-            duration_seconds=track.duration_seconds,
-            mime_type=track.mime_type,
-            file_size=track.file_size,
-            media_version=_track_media_version(track),
-            artwork_version=_track_artwork_version(track),
-            audio_url=_track_audio_url(track),
-            artwork_url=_track_artwork_url(track),
-        )
-        for track in tracks
-    ]
+    return [_catalog_track_response(track) for track in tracks]
 
 
 @router.get(
@@ -420,45 +463,7 @@ async def get_track(
             detail="Track not found.",
         )
 
-    return TrackResponse(
-        id=track.id,
-        title=track.title,
-        artist=track.artist,
-        album=track.album,
-        genre=getattr(
-            track,
-            "genre",
-            None,
-        ),
-        release_year=getattr(
-            track,
-            "release_year",
-            None,
-        ),
-        duration_seconds=(track.duration_seconds),
-        mime_type=(track.mime_type),
-        file_size=(track.file_size),
-        media_version=(
-            _track_media_version(
-                track,
-            )
-        ),
-        artwork_version=(
-            _track_artwork_version(
-                track,
-            )
-        ),
-        audio_url=(
-            _track_audio_url(
-                track,
-            )
-        ),
-        artwork_url=(
-            _track_artwork_url(
-                track,
-            )
-        ),
-    )
+    return _catalog_track_response(track)
 
 
 LyricsStatus = Literal[
@@ -718,16 +723,16 @@ async def get_track_artwork(track_id: UUID):
             headers={"Retry-After": "5"},
         ) from exc
 
-    settings = get_settings()
-    cache_seconds = min(max(int(settings.client_cache_hours * 3600), 300), 3600)
     return RedirectResponse(
         url=destination,
         status_code=302,
         headers={
-            "Cache-Control": (
-                f"public, max-age={cache_seconds}, "
-                f"stale-while-revalidate={cache_seconds * 2}"
-            ),
+            # Do not cache a short-lived signed destination; cache the image itself.
+            "Cache-Control": "no-store, no-cache, must-revalidate, max-age=0",
+            "CDN-Cache-Control": "no-store",
+            "Surrogate-Control": "no-store",
+            "Pragma": "no-cache",
+            "Expires": "0",
             "Vary": "Origin",
         },
     )

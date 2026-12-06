@@ -183,12 +183,14 @@ test("search shortcut polish and instant social cache are present", () => {
 });
 
 
-test("search history suggestions and discovery shortcuts are lightweight and sparkle on hover", () => {
-  assert.match(searchPageSource, /normalizedQuery && !openedPlaylist && !suggestionsDismissed && recentSearches\.some/);
-  assert.match(searchPageSource, /setSuggestionsDismissed\(true\)/);
-  assert.match(searchPageSource, /setSuggestionsDismissed\(false\)/);
-  assert.match(searchPageSource, /hs-search-history-suggestions/);
-  assert.doesNotMatch(searchPageSource, /YOUR HISTORY/);
+test("Library text suggestions replace search history and discovery shortcuts remain lightweight", () => {
+  assert.match(searchPageSource, /getCachedLibraryAsync\s*\(\s*offlineOwnerKey\s*\)/);
+  assert.match(searchPageSource, /librarySuggestionItems/);
+  assert.match(searchPageSource, /aria-label="Library suggestions"/);
+  assert.match(searchPageSource, /hs-search-library-suggestion/);
+  assert.match(searchPageSource, /setSuggestionsDismissed\s*\(\s*true\s*\)/);
+  assert.match(searchPageSource, /setSuggestionsDismissed\s*\(\s*false\s*\)/);
+  assert.doesNotMatch(searchPageSource, /readRecentSearches|saveRecentSearch|removeRecentSearch|Recent search suggestions/);
   const discoveryTiles = searchPageSource.slice(
     searchPageSource.indexOf('className="hs-search-discovery__tiles"'),
     searchPageSource.indexOf("!openedPlaylist && normalizedQuery && completedSearchQuery"),
@@ -199,8 +201,8 @@ test("search history suggestions and discovery shortcuts are lightweight and spa
   assert.match(discoveryTiles, /hs-search-discovery__tile-sparkles/);
   assert.match(searchStylesSource, /hs-search-history-suggestions/);
   assert.match(searchStylesSource, /hs-search-discovery__tile-sparkles/);
+  assert.match(searchStylesSource, /hs-search-history-suggestion__open/);
   assert.match(searchStylesSource, /hs-search-discovery__tile-art-cover--1/);
-  assert.match(searchStylesSource, /hs-search-discovery__tile-sparkles/);
 });
 
 test("home quick picks have right-side sparkle accents and Library playlist action is right-aligned", () => {
@@ -254,12 +256,14 @@ test("collaboration search rows use collaborative songs and preserve queue track
 });
 
 
-test("100-song listening milestone uses playback progress and displays a thank-you toast", () => {
+test("100-song listening milestone uses playback progress and enters the bell notification center", () => {
   assert.match(appSource, /hypersynced\.stream-milestones\.v1/);
   assert.match(appSource, /currentTime < threshold/);
   assert.match(appSource, /snapshot\.count % 100 === 0/);
-  assert.match(appSource, /Thanks for supporting HyperSynced/);
-  assert.match(appSource, /setStatusMessage\(/);
+  assert.match(appSource, /setMilestoneNotification\(/);
+  assert.match(appSource, /milestoneNotification=\{milestoneNotification\}/);
+  const notificationPanel = readFileSync(new URL("./components/ui/MessageNotificationPanel.jsx", import.meta.url), "utf8");
+  assert.match(notificationPanel, /milestoneNotification\.title/);
 });
 
 test("Quick Picks mobile hides its persistent circular play overlay", () => {
@@ -267,7 +271,7 @@ test("Quick Picks mobile hides its persistent circular play overlay", () => {
     new URL("./styles/homeFeed.css", import.meta.url),
     "utf8",
   );
-  assert.match(homeFeedStylesSource, /@media\s*\(max-width:\s*979px\)[\s\S]*?\.home-quick-picks\s+\.home-track-tile__play[\s\S]*?display:\s*none/);
+  assert.match(homeFeedStylesSource, /@media\s*\(max-width:\s*767px\)[\s\S]*?\.home-quick-picks\s+\.home-track-tile__play[\s\S]*?display:\s*none/);
 });
 
 

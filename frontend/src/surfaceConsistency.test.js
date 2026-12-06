@@ -33,7 +33,7 @@ test("shared design tokens use requested surfaces without changing the page canv
   assert.ok(shared.includes("border-bottom: 1px solid var(--hs-shared-row-divider);"));
   assert.ok(shared.includes(".hs-search-track:hover"));
   assert.ok(shared.includes("background: var(--hs-surface-hover);"));
-  assert.match(shared, /@media \(max-width:\s*979px\)[\s\S]*min-width:\s*0/);
+  assert.match(shared, /@media \(max-width:\s*767px\)[\s\S]*min-width:\s*0/);
   assert.ok(!shared.includes(".hs-message-conversation.is-active,"));
   assert.ok(shared.includes(".hs-playing-indicator {"));
   assert.ok(shared.includes("color: var(--blue);"));

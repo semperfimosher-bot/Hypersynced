@@ -1,6 +1,6 @@
 # HyperSynced Android
 
-This is the beginning of the native Android client. It is a Kotlin/Jetpack Compose application, not a WebView wrapper.
+This is the native Android client foundation. It is a Kotlin/Jetpack Compose application, not a WebView wrapper.
 
 ## Current foundation
 
@@ -21,7 +21,7 @@ The app does not create a second account system or require a backend schema chan
 5. Create an Android emulator in Device Manager or connect an Android phone with USB debugging enabled.
 6. Select the `app` run configuration and press Run.
 
-The included `gradlew.bat` bootstraps the pinned Gradle 8.13.2 distribution on first use. Android Studio and Gradle require a JDK 17-compatible environment.
+The included `gradlew.bat` bootstraps the pinned Gradle 8.13 distribution on first use. Android Studio and Gradle require a JDK 17-compatible environment.
 
 ## Build from PowerShell
 

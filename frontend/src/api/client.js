@@ -505,7 +505,7 @@ export async function apiRequest(
   // recovery short to avoid amplifying an overloaded service.
   const transientRetryLimit =
     canRetryTransient
-      ? (isCriticalStateEndpoint ? 2 : 1)
+      ? 2
       : 0;
 
   const requestPromise = (async () => {

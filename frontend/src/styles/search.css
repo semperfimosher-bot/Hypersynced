@@ -2053,7 +2053,7 @@ button.is-active strong {
    ============================================================ */
 
 
-@media (max-width: 980px) {
+@media (max-width: 767px) {
 
   .hs-search-track {
     grid-template-columns:
@@ -5706,7 +5706,7 @@ button:disabled {
    TABLET
    ========================================================= */
 
-@media (max-width: 980px) {
+@media (max-width: 767px) {
 
   .hs-library-track-row.is-owner {
     grid-template-columns:
@@ -6222,7 +6222,7 @@ button:disabled {
     rgba(0, 0, 0, 0.22);
 }
 
-@media (max-width: 980px) {
+@media (max-width: 767px) {
   .admin-stat-grid--revamped {
     grid-template-columns:
       repeat(3, minmax(0, 1fr));
@@ -8421,7 +8421,7 @@ button:disabled {
   45% { transform: scaleY(1); }
   70% { transform: scaleY(.52); }
 }
-@media (max-width: 979px) and (pointer: coarse) {
+@media (max-width: 767px) and (pointer: coarse) {
   .hs-search-track.is-playing-track .hs-search-track__play > svg,
   .hs-total-played-track.is-playing-track .hs-search-track__play > svg {
     display: none;
@@ -9014,7 +9014,7 @@ button:disabled {
 .hs-search-discovery__tile-sparkles i{position:absolute;color:#d8f8ff;font-style:normal;line-height:1;text-shadow:0 0 9px rgba(85,220,255,.95),0 0 16px rgba(48,161,255,.55);}
 .hs-search-discovery__tile-sparkles i:nth-child(1){right:-3px;top:-3px;font-size:15px}.hs-search-discovery__tile-sparkles i:nth-child(2){left:-4px;bottom:1px;font-size:11px}.hs-search-discovery__tile-sparkles i:nth-child(3){right:1px;bottom:-4px;font-size:8px}
 .hs-search-discovery__tile:hover .hs-search-discovery__tile-sparkles,.hs-search-discovery__tile:focus-visible .hs-search-discovery__tile-sparkles{opacity:1;transform:scale(1) rotate(0)}
-@media(min-width:980px){.hs-search-console{padding:22px 24px;border-radius:14px}.hs-search-console__heading{gap:34px;margin-bottom:4px}.hs-search-console__intro h2{font-size:clamp(24px,2.2vw,30px);letter-spacing:-.045em}.hs-search-console__intro p{max-width:680px;font-size:11px}.hs-search-discovery__tiles{gap:12px}.hs-search-discovery__tile{min-height:100px;padding:17px 18px;border-radius:14px}}
+@media(min-width: 768px){.hs-search-console{padding:22px 24px;border-radius:14px}.hs-search-console__heading{gap:34px;margin-bottom:4px}.hs-search-console__intro h2{font-size:clamp(24px,2.2vw,30px);letter-spacing:-.045em}.hs-search-console__intro p{max-width:680px;font-size:11px}.hs-search-discovery__tiles{gap:12px}.hs-search-discovery__tile{min-height:100px;padding:17px 18px;border-radius:14px}}
 @media(max-width:760px){.hs-search-discovery__tile-art{width:52%;opacity:.66}.hs-search-discovery__tile-art-cover{width:75%;height:75%}.hs-search-discovery__tile-icon{right:9px;bottom:9px;width:25px;height:25px}.hs-search-discovery__tile-sparkles{inset:-5px}}
 @media(prefers-reduced-motion:reduce){.hs-search-discovery__tile-sparkles,.hs-search-discovery__tile-art-cover{transition:none}}
 
@@ -9081,14 +9081,14 @@ button:disabled {
 
 
 /* Mobile filter visibility only; row geometry is centralized in surfaceConsistency.css. */
-@media (max-width: 979px) {
+@media (max-width: 767px) {
   .hs-search-filterbar button[data-filter="albums"],
   .hs-search-filterbar button[data-filter="collaborations"],
   .hs-search-filterbar button[data-filter="tracks"] { display: none !important; }
   .player-bar { touch-action: pan-y; }
 }
 
-@media (max-width: 979px) {
+@media (max-width: 767px) {
   .hs-search-filterbar button[data-filter="all"] { order: 1; }
   .hs-search-filterbar button[data-filter="playlists"] { order: 2; }
   .hs-search-filterbar button[data-filter="artists"] { order: 3; }
@@ -9374,7 +9374,7 @@ button:disabled {
 
 
 /* Desktop Search: discovery panels stack as full-width row sections; nudge Albums label 1/8 inch right. */
-@media (min-width: 980px) {
+@media (min-width: 768px) {
   .hs-search-discovery-grid {
     grid-template-columns: minmax(0, 1fr) !important;
   }
@@ -9406,7 +9406,7 @@ button:disabled {
 }
 
 /* Search row alignment polish: centered Albums filter label and shared artwork/text rhythm. */
-@media (min-width: 980px) {
+@media (min-width: 768px) {
   .hs-search-filterbar button[data-filter="albums"] {
     position: relative;
     min-width: 114px;
@@ -9446,7 +9446,7 @@ button:disabled {
 }
 
 /* Desktop Search: unify Tracks/Playlists and entity rows to the compact size. */
-@media (min-width: 980px) {
+@media (min-width: 768px) {
   .hs-search-page .hs-search-track-list > .hs-search-track,
   .hs-search-page .hs-search-track-list > .hs-library-playlist-row,
   .hs-search-page .hs-search-discovery-grid .hs-search-entity-card.hs-library-entity-row,
@@ -9487,7 +9487,7 @@ button:disabled {
 }
 
 /* Desktop compact rows: preserve all six JSX columns, including right-side duration and play/chevron. */
-@media (min-width: 980px) {
+@media (min-width: 768px) {
   .hs-search-page .hs-search-track-list > .hs-search-track,
   .hs-search-page .hs-search-track-list > .hs-library-playlist-row {
     grid-template-columns: 24px 40px minmax(0, 1fr) minmax(96px, auto) 40px 28px !important;
@@ -9511,7 +9511,7 @@ button:disabled {
 }
 
 /* Desktop Search: keep all six row columns in one natural-height row, without forcing the right controls down. */
-@media (min-width: 980px) {
+@media (min-width: 768px) {
   .hs-search-page .hs-search-track-list > .hs-search-track,
   .hs-search-page .hs-search-track-list > .hs-library-playlist-row {
     grid-template-columns: 24px 40px minmax(0, 1fr) minmax(72px, max-content) 34px 26px !important;
@@ -9532,7 +9532,7 @@ button:disabled {
 }
 
 /* Desktop Albums filter: compact button width with a true centered label. */
-@media (min-width: 980px) {
+@media (min-width: 768px) {
   .hs-search-filterbar button[data-filter="albums"] {
     width: 104px !important;
     min-width: 104px !important;
@@ -9561,7 +9561,7 @@ button:disabled {
 
 
 /* Desktop album-filter rows: reserve a real text gutter after the thumbnail. */
-@media (min-width: 980px) {
+@media (min-width: 768px) {
   .hs-search-page .hs-search-entity-grid > .hs-search-entity-card.hs-library-entity-row {
     grid-template-columns: 24px 40px minmax(0, 1fr) 14px !important;
     column-gap: 12px !important;
@@ -9583,7 +9583,7 @@ button:disabled {
 
 
 /* Final desktop sizing: narrow Albums filter and compact Library rows without wrapping controls. */
-@media (min-width: 980px) {
+@media (min-width: 768px) {
   .hs-search-filterbar button[data-filter="albums"] {
     width: 80px !important;
     min-width: 80px !important;
@@ -9660,12 +9660,12 @@ button:disabled {
   width: 40px !important;
   height: 40px !important;
 }
-@media (min-width: 980px) {
+@media (min-width: 768px) {
   .hs-search-page .hs-search-entity-grid > .hs-search-entity-card.hs-library-entity-row {
     grid-template-columns: 24px 40px minmax(0, 1fr) 14px !important;
   }
 }
-@media (max-width: 979px) {
+@media (max-width: 767px) {
   .hs-search-page .hs-search-entity-grid > .hs-search-entity-card.hs-library-entity-row {
     grid-template-columns: 24px 40px minmax(0, 1fr) 14px !important;
     column-gap: 10px !important;
@@ -9674,7 +9674,7 @@ button:disabled {
 
 /* Playlist detail rows have seven real children: rank, art, copy,
    signals, duration, download, and play. Keep all controls on one row. */
-@media (min-width: 980px) {
+@media (min-width: 768px) {
   .hs-search-page .hs-search-track-list > .hs-search-track--playlist-download {
     grid-template-columns:
       24px 40px minmax(0, 1fr) minmax(72px, 112px) 34px 28px 26px !important;
@@ -9713,7 +9713,7 @@ button:disabled {
 
 /* Library playlist detail: compact rows without the redundant right-side
    album/playlist metadata column. Duration sits immediately before controls. */
-@media (min-width: 980px) {
+@media (min-width: 768px) {
   .hs-library-page .hs-search-track--playlist-download.hs-library-track-row {
     grid-template-columns: 20px 40px minmax(0, 1fr) minmax(48px, max-content) 26px 26px !important;
     height: 58px !important;
@@ -9867,7 +9867,7 @@ button:disabled {
 
 /* Playlist detail rows: duration sits directly before the download square,
    followed by the play square. Keep the metadata column out of this layout. */
-@media (min-width: 980px) {
+@media (min-width: 768px) {
   .hs-search-page .hs-search-track--playlist-download,
   .hs-library-page .hs-search-track--playlist-download {
     grid-template-columns:
@@ -10271,11 +10271,7 @@ button:disabled {
     grid-column: 6 !important;
     transform: translateX(3px) !important;
   }
-  /* Remove the obsolete download square from the Library playlist listing rows;
-     keep the separate download control in the opened playlist's track rows. */
-  .hs-library-page .hs-library-playlist-row .hs-library-playlist-download-control {
-    display: none !important;
-  }
+  /* Keep the Library playlist-list download square visible on mobile. */
 }
 
 
@@ -10307,4 +10303,939 @@ button:disabled {
 }
 .hs-search-page .hs-search-track--playlist-download:has(.hs-search-track__download.is-downloading:not(.hs-search-playlist-spacer)) .hs-search-track__play {
   visibility: hidden !important;
+}
+
+
+/* Latest playlist-list control positions and dual-purpose Library square. */
+.hs-search-page .hs-search-playlist-result-row .hs-search-playlist-download-button {
+  transform: translateX(-2px) !important;
+}
+.hs-library-page .hs-library-playlist-row .hs-library-playlist-download-control {
+  transform: translateX(3px) !important;
+  position: relative !important;
+}
+.hs-library-page .hs-library-playlist-row .hs-library-playlist-download-control > svg,
+.hs-library-page .hs-library-playlist-row .hs-library-playlist-download-control > .hs-search-track__download-progress {
+  position: absolute !important;
+  right: 4px !important;
+  bottom: 3px !important;
+  z-index: 2;
+}
+.hs-library-page .hs-library-playlist-row .hs-library-playlist-download-control > svg {
+  width: 9px !important;
+  height: 9px !important;
+}
+.hs-library-page .hs-library-playlist-row .hs-library-playlist-download-play {
+  position: absolute !important;
+  inset: 0 !important;
+  display: grid !important;
+  place-items: center !important;
+  pointer-events: none !important;
+  color: currentColor !important;
+  z-index: 1;
+}
+.hs-library-page .hs-library-playlist-row .hs-library-playlist-download-control.is-downloaded .hs-library-playlist-download-play {
+  color: #06131b !important;
+}
+.hs-library-page .hs-library-playlist-row .hs-library-playlist-download-control.is-downloading .hs-library-playlist-download-play {
+  color: #e8faff !important;
+}
+
+
+/* Final cleanup: exactly one visible Library playlist square, shifted right;
+   Search playlist download squares sit slightly farther left. */
+.hs-search-page .hs-search-playlist-result-row .hs-search-playlist-download-button {
+  transform: translateX(-5px) !important;
+}
+.hs-library-page .hs-library-playlist-row .hs-search-track__play {
+  display: flex !important;
+  width: auto !important;
+  height: auto !important;
+  min-width: 0 !important;
+  min-height: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  outline: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+.hs-library-page .hs-library-playlist-row .hs-search-track__play > :not(.hs-library-playlist-download-control) {
+  display: none !important;
+}
+.hs-library-page .hs-library-playlist-row .hs-library-playlist-download-control {
+  display: inline-grid !important;
+  transform: translateX(7px) !important;
+}
+
+
+/* In-playlist row controls: shift desktop download/play controls slightly left. */
+@media (min-width: 721px) {
+  .hs-search-page .hs-search-track--playlist-download .hs-search-track__download,
+  .hs-library-page .hs-search-track--playlist-download .hs-search-track__download {
+    transform: translateX(0px) !important;
+  }
+  .hs-search-page .hs-search-track--playlist-download .hs-search-track__play,
+  .hs-library-page .hs-search-track--playlist-download .hs-search-track__play {
+    transform: translateX(0px) !important;
+  }
+  .hs-search-page .hs-search-track--playlist-download:not(:has(.hs-search-track__download.is-downloaded)) .hs-search-track__play,
+  .hs-library-page .hs-search-track--playlist-download:not(:has(.hs-search-track__download.is-downloaded)) .hs-search-track__play {
+    transform: translateX(12px) !important;
+  }
+}
+
+/* On mobile Search, move playlist track download square farther left. */
+@media (max-width: 720px) {
+  .hs-search-page .hs-search-track--playlist-download .hs-search-track__download {
+    transform: translateX(-8px) !important;
+  }
+  .hs-search-page .hs-search-playlist-result-row .hs-search-playlist-download-button {
+    transform: translateX(-10px) !important;
+  }
+}
+
+
+/* Desktop Library in-playlist rows: nudge the play triangle left slightly. */
+@media (min-width: 721px) {
+  .hs-library-page .hs-search-track--playlist-download .hs-search-track__play {
+    transform: translateX(-4px) !important;
+  }
+  .hs-library-page .hs-search-track--playlist-download:not(:has(.hs-search-track__download.is-downloaded)) .hs-search-track__play {
+    transform: translateX(8px) !important;
+  }
+}
+
+
+/* Further left alignment for the desktop Library in-playlist play triangle. */
+@media (min-width: 721px) {
+  .hs-library-page .hs-search-track--playlist-download .hs-search-track__play {
+    transform: translateX(-9px) !important;
+  }
+  .hs-library-page .hs-search-track--playlist-download:not(:has(.hs-search-track__download.is-downloaded)) .hs-search-track__play {
+    transform: translateX(3px) !important;
+  }
+}
+
+
+/* Further left alignment for the desktop Library in-playlist play triangle. */
+@media (min-width: 721px) {
+  .hs-library-page .hs-search-track--playlist-download .hs-search-track__play {
+    transform: translateX(-10px) !important;
+  }
+  .hs-library-page .hs-search-track--playlist-download:not(:has(.hs-search-track__download.is-downloaded)) .hs-search-track__play {
+    transform: translateX(2px) !important;
+  }
+}
+
+
+/* Mobile playlist controls: nudge Search playlist squares left and keep
+   Library playlist rows on the single square-with-centered-play treatment. */
+@media (max-width: 720px) {
+  .hs-search-page .hs-search-playlist-result-row .hs-search-playlist-download-button {
+    transform: translateX(-13px) !important;
+  }
+
+  .hs-library-page .hs-library-playlist-row .hs-search-track__play {
+    display: flex !important;
+    width: auto !important;
+    height: auto !important;
+    min-width: 0 !important;
+    min-height: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    transform: none !important;
+  }
+
+  .hs-library-page .hs-library-playlist-row .hs-library-playlist-download-control {
+    display: inline-grid !important;
+    box-sizing: border-box !important;
+    flex: 0 0 30px !important;
+    width: 30px !important;
+    min-width: 30px !important;
+    max-width: 30px !important;
+    height: 30px !important;
+    min-height: 30px !important;
+    max-height: 30px !important;
+    padding: 0 !important;
+    position: relative !important;
+    place-items: center !important;
+    transform: translateX(7px) !important;
+  }
+
+  .hs-library-page .hs-library-playlist-row .hs-library-playlist-download-control > svg {
+    position: absolute !important;
+    width: 9px !important;
+    height: 9px !important;
+    right: 4px !important;
+    bottom: 3px !important;
+    z-index: 2 !important;
+  }
+
+  .hs-library-page .hs-library-playlist-row .hs-library-playlist-download-play {
+    position: absolute !important;
+    inset: 0 !important;
+    display: grid !important;
+    place-items: center !important;
+    pointer-events: none !important;
+    z-index: 1 !important;
+  }
+  .hs-library-page .hs-library-playlist-row .hs-library-playlist-download-play svg {
+    width: 13px !important;
+    height: 13px !important;
+  }
+}
+
+
+/* Library playlist-list control: shift the play square right on all
+   breakpoints and hide the idle download-arrow glyph without disabling
+   the underlying download button. Keep the downloaded check indicator. */
+.hs-library-page .hs-library-playlist-row .hs-library-playlist-download-control {
+  transform: translateX(14px) !important;
+}
+.hs-library-page .hs-library-playlist-row .hs-library-playlist-download-control:not(.is-downloaded) > svg {
+  display: none !important;
+}
+
+
+/* Library playlist-list square now uses a download arrow in place of play;
+   nudge the mobile square a little farther right. */
+.hs-library-page .hs-library-playlist-row .hs-library-playlist-download-play {
+  display: none !important;
+}
+.hs-library-page .hs-library-playlist-row .hs-library-playlist-download-control > svg {
+  display: block !important;
+  position: static !important;
+  width: 14px !important;
+  height: 14px !important;
+  right: auto !important;
+  bottom: auto !important;
+}
+.hs-library-page .hs-library-playlist-row .hs-library-playlist-download-control.is-downloaded > svg {
+  width: 9px !important;
+  height: 9px !important;
+  position: absolute !important;
+  right: 4px !important;
+  bottom: 3px !important;
+}
+@media (max-width: 720px) {
+  .hs-library-page .hs-library-playlist-row .hs-library-playlist-download-control {
+    transform: translateX(14px) !important;
+  }
+}
+
+
+/* Ensure Library playlist rows show the download arrow whenever the
+   playlist is in the library but is not yet downloaded for offline use. */
+.hs-library-page .hs-library-playlist-row .hs-library-playlist-download-control:not(.is-downloaded) > svg {
+  display: block !important;
+  position: static !important;
+  width: 14px !important;
+  height: 14px !important;
+  right: auto !important;
+  bottom: auto !important;
+}
+
+
+/* During a playlist track download, keep the progress ring inside the
+   normal square control. Once complete, the existing check/play squares
+   return automatically from the row's download state. */
+.hs-search-page .hs-search-track--playlist-download .hs-search-track__play > .hs-search-track__download.is-downloading,
+.hs-library-page .hs-search-track--playlist-download .hs-search-track__play > .hs-search-track__download.is-downloading {
+  box-sizing: border-box !important;
+  width: 30px !important;
+  height: 30px !important;
+  min-width: 30px !important;
+  min-height: 30px !important;
+  border: 1px solid #00bce8 !important;
+  border-radius: 7px !important;
+  color: #00bce8 !important;
+  background: #012036 !important;
+  box-shadow: none !important;
+}
+.hs-search-page .hs-search-track--playlist-download .hs-search-track__play > .hs-search-track__download.is-downloading::before,
+.hs-library-page .hs-search-track--playlist-download .hs-search-track__play > .hs-search-track__download.is-downloading::before {
+  inset: 5px !important;
+  border-radius: 50% !important;
+}
+
+
+/* Library song rows no longer show per-track download squares or arrows.
+   The play slot stays reserved for the active track's animated bars only. */
+.hs-library-page .hs-search-track--playlist-download .hs-search-track__download,
+.hs-library-page .hs-library-track-row > .hs-search-track__download {
+  display: none !important;
+}
+.hs-library-page .hs-search-track__play > svg,
+.hs-library-page .hs-search-track__play > .lucide-play,
+.hs-library-page .hs-search-track__play > .lucide-pause,
+.hs-artist-profile-page .hs-search-track__play > svg {
+  display: none !important;
+}
+.hs-library-page .hs-search-track__play,
+.hs-artist-profile-page .hs-search-track__play {
+  display: grid !important;
+  place-items: center !important;
+  min-width: 24px !important;
+  min-height: 24px !important;
+}
+
+
+/* Track artwork no longer carries a separate play triangle on Library or
+   Artist rows; the animated bars are the sole playback-state indicator. */
+.hs-library-page .hs-search-track__art > i,
+.hs-artist-profile-page .hs-search-track__art > i {
+  display: none !important;
+}
+
+
+/* Remove the Library playlist-list download square as well, leaving no
+   standalone download-arrow/square controls in the Library interface. */
+.hs-library-page .hs-library-playlist-row .hs-library-playlist-download-control,
+.hs-library-page .hs-library-playlist-row .hs-library-playlist-download-play {
+  display: none !important;
+}
+
+
+/* One shared row system for Search, Library, and Artist track lists. */
+.hs-search-track {
+  position: relative !important;
+  display: grid !important;
+  grid-template-columns: 28px 46px minmax(0, 1fr) minmax(0, 120px) 24px !important;
+  align-items: center !important;
+  gap: 10px !important;
+  min-width: 0 !important;
+  min-height: 64px !important;
+  height: 64px !important;
+  padding: 8px 12px !important;
+  box-sizing: border-box !important;
+}
+.hs-search-track__rank { grid-column: 1 !important; }
+.hs-search-track__art,
+.hs-search-entity-card__art { grid-column: 2 !important; width: 46px !important; height: 46px !important; min-width: 46px !important; }
+.hs-search-track__copy { grid-column: 3 !important; min-width: 0 !important; text-align: left !important; }
+.hs-search-track__signals { grid-column: 4 !important; min-width: 0 !important; }
+.hs-search-track__duration {
+  position: absolute !important;
+  right: 96px !important;
+  top: 50% !important;
+  transform: translateY(-50%) !important;
+  justify-self: auto !important;
+  width: max-content !important;
+  min-width: 0 !important;
+  text-align: right !important;
+  white-space: nowrap !important;
+}
+.hs-search-track__play {
+  grid-column: 5 !important;
+  display: grid !important;
+  place-items: center !important;
+  justify-self: end !important;
+  width: 24px !important;
+  height: 24px !important;
+  min-width: 24px !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  color: #54ddff !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+.hs-search-track__play:hover,
+.hs-search-track:hover .hs-search-track__play,
+.hs-search-track.is-selected .hs-search-track__play {
+  border: 0 !important;
+  color: #54ddff !important;
+  background: transparent !important;
+  transform: none !important;
+}
+.hs-search-track__play > svg,
+.hs-search-track__play > .lucide-play,
+.hs-search-track__play > .lucide-pause,
+.hs-search-track__art > i,
+.hs-search-track__download,
+.hs-search-track__download-progress,
+.hs-library-playlist-download-control,
+.hs-library-playlist-download-play {
+  display: none !important;
+}
+.hs-search-track--playlist-download {
+  grid-template-columns: 28px 46px minmax(0, 1fr) minmax(0, 120px) 24px !important;
+}
+.hs-search-entity-card {
+  grid-template-columns: 28px 46px minmax(0, 1fr) 24px !important;
+}
+.hs-search-entity-card > .hs-search-track__copy {
+  grid-column: 3 !important;
+}
+.hs-search-entity-card > .hs-search-track__rank { grid-column: 1 !important; }
+.hs-search-entity-card > .hs-search-track__art,
+.hs-search-entity-card > .hs-search-entity-card__art { grid-column: 2 !important; }
+.hs-search-entity-card > svg:last-child { display: none !important; }
+
+@media (max-width: 760px) {
+  .hs-search-track {
+    grid-template-columns: 40px minmax(0, 1fr) 24px !important;
+    gap: 9px !important;
+    min-height: 58px !important;
+    height: 58px !important;
+    padding: 7px 10px !important;
+  }
+  .hs-search-track__rank { display: none !important; }
+  .hs-search-track__art,
+  .hs-search-entity-card__art {
+    grid-column: 1 !important;
+    width: 40px !important;
+    height: 40px !important;
+    min-width: 40px !important;
+  }
+  .hs-search-track__copy { grid-column: 2 !important; }
+  .hs-search-track__signals { display: none !important; }
+  .hs-search-track__play { grid-column: 3 !important; }
+  .hs-search-track__duration { right: 96px !important; font-size: 10px !important; }
+  .hs-search-entity-card {
+    grid-template-columns: 40px minmax(0, 1fr) 24px !important;
+  }
+  .hs-search-entity-card > .hs-search-track__copy { grid-column: 2 !important; }
+  .hs-search-entity-card > .hs-search-track__rank { display: none !important; }
+  .hs-search-entity-card > .hs-search-track__art,
+  .hs-search-entity-card > .hs-search-entity-card__art { grid-column: 1 !important; }
+}
+
+
+/* Final alignment pass: Search durations sit slightly farther right.
+   Artist track rows align their leading artwork edge with the section heading. */
+.hs-search-page .hs-search-track__duration {
+  right: 80px !important;
+}
+.hs-artist-profile-page .hs-artist-library-track-row {
+  grid-template-columns: 46px minmax(0, 1fr) minmax(0, 120px) 24px !important;
+  padding-left: 0 !important;
+}
+.hs-artist-profile-page .hs-artist-library-track-row > .hs-search-track__rank {
+  display: none !important;
+}
+.hs-artist-profile-page .hs-artist-library-track-row > .hs-search-track__art {
+  grid-column: 1 !important;
+}
+.hs-artist-profile-page .hs-artist-library-track-row > .hs-search-track__copy {
+  grid-column: 2 !important;
+}
+.hs-artist-profile-page .hs-artist-library-track-row > .hs-search-track__signals {
+  grid-column: 3 !important;
+}
+.hs-artist-profile-page .hs-artist-library-track-row > .hs-search-track__play {
+  grid-column: 4 !important;
+}
+@media (max-width: 760px) {
+  .hs-search-page .hs-search-track__duration {
+    right: 80px !important;
+  }
+  .hs-artist-profile-page .hs-artist-library-track-row {
+    grid-template-columns: 40px minmax(0, 1fr) 24px !important;
+    padding-left: 0 !important;
+  }
+  .hs-artist-profile-page .hs-artist-library-track-row > .hs-search-track__art {
+    grid-column: 1 !important;
+  }
+  .hs-artist-profile-page .hs-artist-library-track-row > .hs-search-track__copy {
+    grid-column: 2 !important;
+  }
+  .hs-artist-profile-page .hs-artist-library-track-row > .hs-search-track__play {
+    grid-column: 3 !important;
+  }
+}
+
+
+/* Library/Artist rows: give the status text and duration separate columns.
+   Keep the two status lines left-aligned and consistently anchored. */
+.hs-library-page .hs-library-track-row {
+  grid-template-columns: 28px 46px minmax(0, 1fr) minmax(150px, 190px) 64px 24px !important;
+}
+.hs-library-page .hs-library-track-row > .hs-search-track__signals {
+  grid-column: 4 !important;
+  justify-self: start !important;
+  min-width: 0 !important;
+  text-align: left !important;
+  align-items: flex-start !important;
+}
+.hs-library-page .hs-library-track-row > .hs-search-track__duration {
+  position: static !important;
+  grid-column: 5 !important;
+  grid-row: 1 !important;
+  justify-self: end !important;
+  width: 64px !important;
+  min-width: 64px !important;
+  text-align: right !important;
+  transform: none !important;
+  white-space: nowrap !important;
+}
+.hs-artist-profile-page .hs-artist-library-track-row {
+  grid-template-columns: 46px minmax(0, 1fr) minmax(150px, 190px) 64px 24px !important;
+}
+.hs-artist-profile-page .hs-artist-library-track-row > .hs-search-track__signals {
+  grid-column: 3 !important;
+  justify-self: start !important;
+  min-width: 0 !important;
+  text-align: left !important;
+  align-items: flex-start !important;
+}
+.hs-artist-profile-page .hs-artist-library-track-row > .hs-search-track__duration {
+  position: static !important;
+  grid-column: 4 !important;
+  grid-row: 1 !important;
+  justify-self: end !important;
+  width: 64px !important;
+  min-width: 64px !important;
+  text-align: right !important;
+  transform: none !important;
+  white-space: nowrap !important;
+}
+@media (max-width: 760px) {
+  .hs-library-page .hs-library-track-row {
+    grid-template-columns: 40px minmax(0, 1fr) minmax(104px, 124px) 48px 24px !important;
+  }
+  .hs-library-page .hs-library-track-row > .hs-search-track__art { grid-column: 1 !important; }
+  .hs-library-page .hs-library-track-row > .hs-search-track__copy { grid-column: 2 !important; }
+  .hs-library-page .hs-library-track-row > .hs-search-track__signals {
+    grid-column: 3 !important;
+    display: flex !important;
+  }
+  .hs-library-page .hs-library-track-row > .hs-search-track__duration {
+    grid-column: 4 !important;
+    width: 48px !important;
+    min-width: 48px !important;
+    font-size: 9px !important;
+  }
+  .hs-artist-profile-page .hs-artist-library-track-row {
+    grid-template-columns: 40px minmax(0, 1fr) minmax(104px, 124px) 48px 24px !important;
+  }
+  .hs-artist-profile-page .hs-artist-library-track-row > .hs-search-track__art { grid-column: 1 !important; }
+  .hs-artist-profile-page .hs-artist-library-track-row > .hs-search-track__copy { grid-column: 2 !important; }
+  .hs-artist-profile-page .hs-artist-library-track-row > .hs-search-track__signals {
+    grid-column: 3 !important;
+    display: flex !important;
+  }
+  .hs-artist-profile-page .hs-artist-library-track-row > .hs-search-track__duration {
+    grid-column: 4 !important;
+    width: 48px !important;
+    min-width: 48px !important;
+    font-size: 9px !important;
+  }
+}
+
+
+/* Lock the Library Artists status column to one fixed width so the LEFT edge
+   of every IN LIBRARY / album pair is identical from row to row. */
+.hs-library-page .hs-library-track-row {
+  grid-template-columns: 28px 46px minmax(0, 1fr) 190px 64px 24px !important;
+}
+.hs-library-page .hs-library-track-row > .hs-search-track__signals {
+  grid-column: 4 !important;
+  width: 190px !important;
+  min-width: 190px !important;
+  max-width: 190px !important;
+  justify-self: start !important;
+  justify-items: start !important;
+  align-items: flex-start !important;
+  text-align: left !important;
+}
+.hs-artist-profile-page .hs-artist-library-track-row {
+  grid-template-columns: 46px minmax(0, 1fr) 190px 64px 24px !important;
+}
+.hs-artist-profile-page .hs-artist-library-track-row > .hs-search-track__signals {
+  grid-column: 3 !important;
+  width: 190px !important;
+  min-width: 190px !important;
+  max-width: 190px !important;
+  justify-self: start !important;
+  justify-items: start !important;
+  align-items: flex-start !important;
+  text-align: left !important;
+}
+@media (max-width: 760px) {
+  .hs-library-page .hs-library-track-row {
+    grid-template-columns: 40px minmax(0, 1fr) 124px 48px 24px !important;
+  }
+  .hs-library-page .hs-library-track-row > .hs-search-track__signals {
+    grid-column: 3 !important;
+    width: 124px !important;
+    min-width: 124px !important;
+    max-width: 124px !important;
+  }
+  .hs-artist-profile-page .hs-artist-library-track-row {
+    grid-template-columns: 40px minmax(0, 1fr) 124px 48px 24px !important;
+  }
+  .hs-artist-profile-page .hs-artist-library-track-row > .hs-search-track__signals {
+    grid-column: 3 !important;
+    width: 124px !important;
+    min-width: 124px !important;
+    max-width: 124px !important;
+  }
+}
+
+/* Download completion: a quiet, handwritten-style check beside row duration. */
+.hs-download-inline-check {
+  display: inline-block !important;
+  margin-left: 7px !important;
+  color: #79b9ca !important;
+  font-family: Georgia, "Times New Roman", serif !important;
+  font-size: 13px !important;
+  font-style: italic !important;
+  font-weight: 400 !important;
+  line-height: 1 !important;
+  vertical-align: baseline !important;
+  opacity: .9 !important;
+}
+
+.hs-search-playlist-download-button.is-downloaded {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: auto !important;
+  min-width: 0 !important;
+  height: auto !important;
+  min-height: 0 !important;
+  padding: 0 3px !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  color: #79b9ca !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+.hs-search-playlist-download-button.is-downloaded .hs-download-inline-check {
+  margin: 0 !important;
+}
+
+/* A downloaded Library playlist keeps its removal action but displays only
+   the same subtle check at the far-right end of its row. */
+.hs-library-page .hs-library-playlist-row .hs-library-playlist-download-control.is-downloaded {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: auto !important;
+  min-width: 0 !important;
+  max-width: none !important;
+  height: auto !important;
+  min-height: 0 !important;
+  max-height: none !important;
+  padding: 0 3px !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  color: #79b9ca !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  transform: none !important;
+}
+.hs-library-page .hs-library-playlist-row .hs-library-playlist-download-control.is-downloaded .hs-download-inline-check {
+  margin: 0 !important;
+}
+
+/* Keep duration and its downloaded check vertically centered in every row. */
+.hs-search-page .hs-search-track__duration,
+.hs-library-page .hs-search-track__duration,
+.hs-artist-profile-page .hs-search-track__duration {
+  display: inline-flex !important;
+  align-items: center !important;
+  align-self: center !important;
+  line-height: 1 !important;
+}
+.hs-search-page .hs-download-inline-check,
+.hs-library-page .hs-download-inline-check,
+.hs-artist-profile-page .hs-download-inline-check {
+  display: inline-flex !important;
+  align-items: center !important;
+  align-self: center !important;
+  line-height: 1 !important;
+  vertical-align: middle !important;
+}
+
+
+/* Playlist detail actions use the same outlined-empty / cyan-filled-complete
+   state language as the Library playlist controls. */
+.hs-search-playlist-view__actions .hs-search-playlist-download-action,
+.hs-search-playlist-view__actions .hs-search-library-toggle {
+  display: inline-flex;
+  width: auto;
+  min-width: 0;
+  max-width: none;
+  height: 36px;
+  min-height: 36px;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 0 14px;
+  border: 1px solid rgba(78, 173, 206, 0.24);
+  border-radius: 8px;
+  color: #91aab5;
+  background: var(--hs-surface, #020a10);
+  font-size: 11px;
+  font-weight: 650;
+  letter-spacing: 0;
+  text-transform: none;
+}
+.hs-search-playlist-view__actions .hs-search-playlist-download-action svg,
+.hs-search-playlist-view__actions .hs-search-library-toggle svg {
+  width: 15px;
+  height: 15px;
+  stroke: currentColor;
+  stroke-width: 2;
+}
+.hs-search-playlist-view__actions .hs-search-playlist-download-action.is-downloaded,
+.hs-search-playlist-view__actions .hs-search-library-toggle.is-saved {
+  border-color: #00bce8;
+  color: #06131b;
+  background: #00bce8;
+}
+.hs-search-playlist-view__actions .hs-search-playlist-download-action.is-downloaded svg,
+.hs-search-playlist-view__actions .hs-search-library-toggle.is-saved svg {
+  stroke: #06131b;
+  stroke-width: 2.5;
+}
+.hs-search-playlist-view__actions .hs-search-playlist-download-action:hover:not(:disabled),
+.hs-search-playlist-view__actions .hs-search-library-toggle:hover:not(:disabled) {
+  border-color: #35d5f7;
+  color: #e7fbff;
+  background: #06283a;
+}
+.hs-search-playlist-view__actions .hs-search-playlist-download-action.is-downloaded:hover:not(:disabled),
+.hs-search-playlist-view__actions .hs-search-library-toggle.is-saved:hover:not(:disabled) {
+  color: #06131b;
+  background: #35d5f7;
+}
+
+
+
+/* Keep the playlist Download action a readable horizontal button. */
+.hs-search-playlist-view__actions .hs-search-playlist-download-action {
+  width: max-content !important;
+  min-width: 120px !important;
+  max-width: max-content !important;
+  flex: 0 0 auto !important;
+  flex-shrink: 0 !important;
+  flex-wrap: nowrap !important;
+  white-space: nowrap !important;
+  word-break: normal !important;
+  overflow-wrap: normal !important;
+  writing-mode: horizontal-tb !important;
+}
+.hs-search-playlist-view__actions .hs-search-playlist-download-action > * {
+  flex: 0 0 auto !important;
+  white-space: nowrap !important;
+}
+
+/* Local-library fallback rows keep duration and download check, but drop
+   the redundant LOCAL MATCH / undefined play-count metadata column. */
+.hs-search-track.is-local-library-match .hs-search-track__signals {
+  display: none !important;
+}
+.hs-search-track.is-local-library-match .hs-search-track__duration {
+  transform: translateX(12px) !important;
+}
+
+
+/* Track and playlist rows show only useful trailing metadata: duration,
+   plus the downloaded check beside it. Hide rotation/match/status labels. */
+.hs-search-page .hs-search-track-list .hs-search-track__signals,
+.hs-library-page .hs-search-track-list .hs-search-track__signals,
+.hs-artist-profile-page .hs-search-track-list .hs-search-track__signals {
+  display: none !important;
+}
+.hs-search-page .hs-search-track-list .hs-search-track__duration,
+.hs-library-page .hs-search-track-list .hs-search-track__duration,
+.hs-artist-profile-page .hs-search-track-list .hs-search-track__duration {
+  justify-self: end !important;
+  transform: translateX(8px);
+}
+
+/* Library playlist detail: align the leading edge of every duration value. */
+.hs-library-page .hs-search-track--playlist-download .hs-search-track__duration {
+  justify-self: start !important;
+  text-align: left !important;
+  width: 44px !important;
+  min-width: 44px !important;
+  box-sizing: border-box !important;
+  font-variant-numeric: tabular-nums;
+  transform: none !important;
+}
+
+
+/* Search playlist rows keep one Library action; no playlist download square. */
+.hs-search-page .hs-search-playlist-result-row {
+  grid-template-columns: 28px 46px minmax(0, 1fr) minmax(78px, auto) 32px !important;
+}
+.hs-search-page .hs-search-playlist-result-row .hs-search-track__rank { grid-column: 1; }
+.hs-search-page .hs-search-playlist-result-row .hs-search-track__art { grid-column: 2; }
+.hs-search-page .hs-search-playlist-result-row .hs-search-track__copy { grid-column: 3; }
+.hs-search-page .hs-search-playlist-result-row .hs-search-track__duration { grid-column: 4; }
+.hs-search-page .hs-search-playlist-result-row .hs-search-playlist-library-button {
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  min-width: 30px;
+  padding: 0;
+  border: 1px solid rgba(78, 173, 206, .22);
+  border-radius: 7px;
+  color: #79a9bd;
+  background: var(--hs-surface, #012036);
+  cursor: pointer;
+  grid-column: 5;
+}
+.hs-search-page .hs-search-playlist-result-row .hs-search-playlist-library-button:hover:not(:disabled) {
+  color: #bcefff;
+  border-color: rgba(77, 227, 255, .48);
+}
+.hs-search-page .hs-search-playlist-result-row .hs-search-playlist-library-button.is-in-library,
+.hs-search-page .hs-search-playlist-result-row .hs-search-playlist-library-button:disabled {
+  color: #58dff5;
+  cursor: default;
+  opacity: 1;
+}
+@media (max-width: 720px) {
+  .hs-search-page .hs-search-playlist-result-row {
+    grid-template-columns: 42px minmax(0, 1fr) 32px !important;
+  }
+  .hs-search-page .hs-search-playlist-result-row .hs-search-track__rank,
+  .hs-search-page .hs-search-playlist-result-row .hs-search-track__duration { display: none !important; }
+  .hs-search-page .hs-search-playlist-result-row .hs-search-track__art { grid-column: 1 !important; }
+  .hs-search-page .hs-search-playlist-result-row .hs-search-track__copy { grid-column: 2 !important; }
+  .hs-search-page .hs-search-playlist-result-row .hs-search-playlist-library-button { grid-column: 3 !important; }
+}
+
+/* Mobile track rows: remove the legacy square play/download controls everywhere.
+   Keep the inline downloaded check beside duration and the animated bars for
+   the currently playing track; desktop controls are unchanged. */
+@media (max-width: 760px) {
+  .hs-search-track-list .hs-search-track__download,
+  .hs-search-track-list .hs-search-track__play > button,
+  .hs-search-track-list .hs-search-track__play > svg,
+  .hs-library-page .hs-library-track-row > .hs-search-track__download,
+  .hs-library-page .hs-library-track-row .hs-search-track__play > button,
+  .hs-artist-profile-page .hs-artist-library-track-row .hs-search-track__play > button {
+    display: none !important;
+  }
+
+  .hs-search-track-list .hs-search-track__rank {
+    display: none !important;
+  }
+
+  .hs-search-track-list .hs-search-track__play {
+    display: flex !important;
+    width: 18px !important;
+    min-width: 18px !important;
+    height: 18px !important;
+    min-height: 18px !important;
+    padding: 0 !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    justify-self: end !important;
+    align-items: center !important;
+    justify-content: center !important;
+  }
+
+  .hs-search-track-list .hs-search-track__play .hs-playing-indicator {
+    display: none;
+  }
+
+  .hs-search-track-list .hs-search-track.is-playing-track .hs-search-track__play .hs-playing-indicator {
+    display: flex !important;
+  }
+}
+
+/* Keep Library playlist duration anchored when its offline check appears.
+   The check overlays just beyond the fixed duration slot, so the time never
+   shifts left or right when download state changes. */
+.hs-library-page .hs-library-playlist-row .hs-search-track__duration {
+  position: absolute !important;
+  right: 96px !important;
+  width: 42px !important;
+  min-width: 42px !important;
+  max-width: 42px !important;
+  box-sizing: border-box !important;
+  display: block !important;
+  text-align: right !important;
+  white-space: nowrap !important;
+}
+.hs-library-page .hs-library-playlist-row .hs-search-track__duration .hs-download-inline-check {
+  position: absolute !important;
+  left: calc(100% + 5px) !important;
+  top: 50% !important;
+  margin: 0 !important;
+  transform: translateY(-50%) !important;
+}
+
+/* Library playlist rows: reserve a fixed duration slot and overlay the
+   offline check so the time never reflows; keep the leading columns aligned
+   with the Library track rows at every breakpoint. */
+.hs-library-page .hs-library-playlist-row {
+  display: grid !important;
+  grid-template-columns: 20px 40px minmax(0, 1fr) 64px 0 !important;
+  column-gap: 8px !important;
+  padding-inline: 8px !important;
+  align-items: center !important;
+}
+.hs-library-page .hs-library-playlist-row > .hs-search-track__rank {
+  grid-column: 1 !important;
+}
+.hs-library-page .hs-library-playlist-row > .hs-search-track__art {
+  grid-column: 2 !important;
+  justify-self: start !important;
+}
+.hs-library-page .hs-library-playlist-row > .hs-search-track__copy {
+  grid-column: 3 !important;
+  min-width: 0 !important;
+  justify-self: stretch !important;
+}
+.hs-library-page .hs-library-playlist-row > .hs-search-track__duration {
+  position: relative !important;
+  inset: auto !important;
+  grid-column: 4 !important;
+  justify-self: end !important;
+  width: 42px !important;
+  min-width: 42px !important;
+  max-width: 42px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  transform: none !important;
+  text-align: left !important;
+  white-space: nowrap !important;
+  font-variant-numeric: tabular-nums !important;
+}
+.hs-library-page .hs-library-playlist-row > .hs-search-track__duration .hs-download-inline-check {
+  position: absolute !important;
+  left: calc(100% + 5px) !important;
+  top: 50% !important;
+  margin: 0 !important;
+  transform: translateY(-50%) !important;
+  pointer-events: none !important;
+}
+.hs-library-page .hs-library-playlist-row > .hs-search-track__play {
+  display: none !important;
+}
+@media (max-width: 760px) {
+  .hs-library-page .hs-library-playlist-row {
+    grid-template-columns: 40px minmax(0, 1fr) 64px !important;
+    column-gap: 9px !important;
+    padding-inline: 8px !important;
+  }
+  .hs-library-page .hs-library-playlist-row > .hs-search-track__rank {
+    display: none !important;
+  }
+  .hs-library-page .hs-library-playlist-row > .hs-search-track__art {
+    grid-column: 1 !important;
+  }
+  .hs-library-page .hs-library-playlist-row > .hs-search-track__copy {
+    grid-column: 2 !important;
+  }
+  .hs-library-page .hs-library-playlist-row > .hs-search-track__duration {
+    grid-column: 3 !important;
+    justify-self: end !important;
+  }
 }

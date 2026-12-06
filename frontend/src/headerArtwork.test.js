@@ -37,11 +37,12 @@ test("Home cards stay eager while Search track artwork is lazy", () => {
   assert.match(warmCache, /dns-prefetch/);
   assert.match(warmCache, /preconnect/);
   assert.equal(warmCache.includes("new Image("), false);
-  assert.equal(searchArtwork.includes("getSearchArtwork(src)"), true);
-  assert.equal(searchArtwork.includes("refreshSearchArtwork"), false);
+  assert.match(searchArtwork, /import\("\.\.\/\.\.\/searchArtworkFallback\.js"\)/);
+  assert.match(searchArtwork, /getSearchArtwork\(src\)/);
   const trackArtwork = read("./components/ui/TrackArtwork.jsx");
   assert.doesNotMatch(trackArtwork, /refreshSearchArtwork/);
-  assert.match(trackArtwork, /useDirectFallback\(\)/);
+  assert.match(trackArtwork, /const imageSrc = artworkUrl/);
+  assert.doesNotMatch(trackArtwork, /useSharedArtworkImage|shared\.direct/);
 
   assert.match(homeCards, /loading="eager" decoding="async" fetchPriority="high"/);
   assert.match(searchArtwork, /loading = ["']lazy["']/);
@@ -50,14 +51,27 @@ test("Home cards stay eager while Search track artwork is lazy", () => {
   assert.equal(searchPage.includes('fetchPriority="auto"'), true);
 });
 
-test("playlist rows keep the text track total but remove the duplicate standalone number", () => {
+test("playlist rows keep duration and downloaded check while hiding duplicate owner and track-count metadata", () => {
   const searchPage = read("./components/pages/SearchPage.jsx");
   const libraryPage = read("./components/pages/LibraryPage.jsx");
 
   assert.doesNotMatch(searchPage, /hs-playlist-track-count">\{playlist\.track_count\}/);
   assert.doesNotMatch(libraryPage, /hs-playlist-track-count">\{playlist\.track_count\}/);
   assert.match(searchPage, /playlist\.track_count/);
-  assert.match(libraryPage, /playlist\.track_count/);
+  assert.doesNotMatch(libraryPage, /hs-search-track__copy-meta/);
+  assert.match(libraryPage, /hs-search-track__duration/);
+  assert.match(libraryPage, /hs-download-inline-check/);
+});
+
+test("Library playlist rows render one downloaded check and Search playlist rows hydrate their duration", () => {
+  const searchPage = read("./components/pages/SearchPage.jsx");
+  const libraryPage = read("./components/pages/LibraryPage.jsx");
+
+  assert.match(libraryPage, /playlist\.is_offline_download \|\| rowDownload\?\.status === "downloaded" \? <span className="hs-download-inline-check/);
+  assert.match(libraryPage, /playlist\.is_offline_download \|\| rowDownload\?\.status === "downloaded"\s*\? null/);
+  assert.match(searchPage, /setPlaylistDurationById/);
+  assert.match(searchPage, /getPlaylist\(playlist\.id, \{ limit: 100, offset: 0 \}\)/);
+  assert.match(searchPage, /playlistDurationById\[String\(playlist\.id\)\]/);
 });
 
 test("Search Albums filter is slightly narrower", () => {
@@ -83,4 +97,15 @@ test("audio element does not force cross-origin CORS for direct B2 playback", ()
   const audioPlayer = read("./audioPlayer.js");
   assert.doesNotMatch(audioPlayer, /audio\.crossOrigin\s*=/);
   assert.match(audioPlayer, /audio\.preload\s*=\s*"auto"/);
+});
+
+test("playlist play starts at the first currently sorted track and Search suggestions come only from the Library", () => {
+  const libraryPage = read("./components/pages/LibraryPage.jsx");
+  const searchPage = read("./components/pages/SearchPage.jsx");
+  assert.match(libraryPage, /playLibraryTrackCollection\(genreFilteredSelectedPlaylistTracks, 0\)/);
+  assert.match(libraryPage, /sortResultItems\([\s\S]*fullPlaylist\.tracks \?\? \[\],[\s\S]*sortModes\.selectedPlaylistTracks/);
+  assert.match(searchPage, /getCachedLibraryAsync\(offlineOwnerKey\)/);
+  assert.match(searchPage, /librarySuggestionItems/);
+  assert.match(searchPage, /aria-label="Library suggestions"/);
+  assert.doesNotMatch(searchPage, /readRecentSearches|saveRecentSearch|removeRecentSearch|Recent search suggestions/);
 });

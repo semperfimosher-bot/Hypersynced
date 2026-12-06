@@ -43,6 +43,13 @@ const APP_SHELL_CACHE = BUILD_MANIFEST
 const MAX_CACHED_ARTWORK_BYTES =
   12 * 1024 * 1024;
 
+function getArtworkSource(identity, now = Date.now()) {
+  const url = String(identity?.sourceUrl ?? "");
+  const expiresAt = Number(identity?.sourceExpiresAt) * 1000;
+  if (!identity?.artworkVersion || !/^https:\/\//i.test(url) || !Number.isFinite(expiresAt) || expiresAt <= now + 10_000) return null;
+  return { url, expiresAt };
+}
+
 const NAVIGATION_NETWORK_TIMEOUT_MS =
   3500;
 
@@ -490,6 +497,8 @@ function parseArtworkRoute(
       url.searchParams.get(
         "v",
       ),
+    sourceUrl: url.searchParams.get("src"),
+    sourceExpiresAt: Number(url.searchParams.get("exp")),
   };
 }
 
@@ -562,42 +571,72 @@ export async function handleArtworkRequest(
       apiBaseUrl,
     );
 
+  const source = getArtworkSource(identity);
+  const fetchArtwork = async () => {
+    if (source && source.expiresAt > Date.now() + 10_000) {
+      try {
+        const direct = await networkFallback(new Request(source.url, { method: "GET", credentials: "omit", cache: "no-cache" }));
+        if (direct?.ok) return direct;
+      } catch {
+        // A storage CORS or transient failure falls back to the stable API route.
+      }
+    }
+    try {
+      const fallback = await networkFallback(networkRequest);
+      if (fallback?.ok || !source) return fallback;
+    } catch (error) {
+      if (!source) throw error;
+    }
+    // Native <img> can display cross-origin storage without CORS even when
+    // the worker cannot read/cache those bytes. Keep a direct display fallback.
+    return Response.redirect(source.url, 302);
+  };
+
   const cachedResponse = await getArtworkCacheResponse(networkRequest);
-  if (cachedResponse) return cachedResponse;
+  if (cachedResponse) {
+    if (typeof scheduleBackgroundTask === "function" && shouldRefreshArtwork(request.url, cachedResponse)) {
+      scheduleBackgroundTask(runArtworkRefresh(async () => {
+        try {
+          const refreshed = await fetchArtwork();
+          if (!refreshed?.ok) {
+            deferArtworkRefreshRetry(request.url);
+            return null;
+          }
+          rememberArtworkRefresh(request.url);
+          return putArtworkCacheResponse(networkRequest, refreshed, { maxBytes: MAX_CACHED_ARTWORK_BYTES });
+        } catch {
+          deferArtworkRefreshRetry(request.url);
+          return null;
+        }
+      }));
+    }
+    return cachedResponse;
+  }
 
   // Older builds stored track artwork in IndexedDB. Keep it readable during
   // rollout, then migrate the image response into the dedicated CacheStorage cache.
   const legacy = await getArtwork(identity.trackId).catch(() => null);
-  const legacyVersionMatches = !identity.artworkVersion
-    || legacy?.artworkVersion === identity.artworkVersion;
+  const legacyVersionMatches = !identity.artworkVersion || legacy?.artworkVersion === identity.artworkVersion;
   if (legacyVersionMatches && legacy?.data instanceof ArrayBuffer && legacy.data.byteLength > 0) {
     const legacyResponse = new Response(legacy.data.slice(0), {
       status: 200,
       headers: {
         "Content-Type": legacy.mimeType || "image/jpeg",
         "Content-Length": String(legacy.data.byteLength),
-        "Cache-Control": identity.artworkVersion
-          ? "private, max-age=31536000, immutable"
-          : "private, no-store",
+        "Cache-Control": identity.artworkVersion ? "private, max-age=31536000, immutable" : "private, no-store",
       },
     });
-    const migrate = putArtworkCacheResponse(networkRequest, legacyResponse, {
-      maxBytes: MAX_CACHED_ARTWORK_BYTES,
-    });
+    const migrate = putArtworkCacheResponse(networkRequest, legacyResponse, { maxBytes: MAX_CACHED_ARTWORK_BYTES });
     if (typeof scheduleBackgroundTask === "function") scheduleBackgroundTask(migrate);
     else await migrate;
     return legacyResponse;
   }
 
-  const response = await networkFallback(networkRequest);
+  const response = await fetchArtwork();
   if (response.ok && typeof scheduleBackgroundTask === "function") {
-    scheduleBackgroundTask(putArtworkCacheResponse(networkRequest, response.clone(), {
-      maxBytes: MAX_CACHED_ARTWORK_BYTES,
-    }));
+    scheduleBackgroundTask(putArtworkCacheResponse(networkRequest, response.clone(), { maxBytes: MAX_CACHED_ARTWORK_BYTES }));
   } else if (response.ok) {
-    await putArtworkCacheResponse(networkRequest, response.clone(), {
-      maxBytes: MAX_CACHED_ARTWORK_BYTES,
-    });
+    await putArtworkCacheResponse(networkRequest, response.clone(), { maxBytes: MAX_CACHED_ARTWORK_BYTES });
   }
   return response;
 }

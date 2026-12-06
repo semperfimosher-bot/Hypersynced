@@ -1,4 +1,8 @@
 import { warmTrackPlayback } from "./mediaPlayback.js";
+import {
+  cancelQueuedResourceWarmTasks,
+  enqueueResourceWarmTask,
+} from "./resourceWarmScheduler.js";
 
 export const LIBRARY_AUDIO_WARM_BYTES = 4 * 1024 * 1024;
 export const LIBRARY_AUDIO_WARM_RETENTION_MS = 30 * 24 * 60 * 60 * 1000;
@@ -60,13 +64,22 @@ async function pump() {
   active += 1;
   try {
     const warmBytes = Math.min(LIBRARY_AUDIO_WARM_BYTES, item.meta.fileSize);
-    if (await hasWarmStorageBudget(warmBytes)) {
-      await warmTrackPlayback(item.id, item.meta, {
-        useStableMediaRoute: true,
-        warmBytes,
-        warmRetentionMs: LIBRARY_AUDIO_WARM_RETENTION_MS,
-      });
-    }
+    const task = enqueueResourceWarmTask(
+      `audio:${item.id}|${item.meta.mediaVersion}`,
+      {
+        owner: "library-audio",
+        priority: 10,
+        run: async () => {
+          if (!await hasWarmStorageBudget(warmBytes)) return false;
+          return warmTrackPlayback(item.id, item.meta, {
+            useStableMediaRoute: true,
+            warmBytes,
+            warmRetentionMs: LIBRARY_AUDIO_WARM_RETENTION_MS,
+          });
+        },
+      },
+    );
+    if (task.accepted) await task.promise;
   } catch {
     // Cache warming is best-effort; playback and library actions remain unaffected.
   } finally {
@@ -96,6 +109,7 @@ export function clearLibraryAudioWarmQueue() {
   const count = queue.length;
   queue.length = 0;
   pending.clear();
+  cancelQueuedResourceWarmTasks("library-audio");
   return count;
 }
 

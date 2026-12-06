@@ -3,12 +3,8 @@ import {
   resolveArtworkUrl,
 } from "../../artworkUrl.js";
 
-import {
-  resetArtworkRetry,
-  retryTransientArtwork,
-} from "../../artworkRetry.js";
-
 import Icon from "./Icon.jsx";
+import SearchArtworkImage from "../search/SearchArtworkImage.jsx";
 
 
 function artworkSources({
@@ -25,12 +21,7 @@ function artworkSources({
             0,
             4,
           )
-          .map(
-            (track) =>
-              track?.artwork_url ??
-              track?.artworkUrl ??
-              null,
-          )
+          .map((track) => track ? resolveArtworkUrl(track) : null)
       : [];
 
   const fromUrls =
@@ -156,69 +147,20 @@ export default function PlaylistArtwork({
             className="playlist-artwork-collage__tile"
           >
             {source ? (
-              <>
-                <img
-                  src={source}
-                  alt=""
-                  loading={loading}
-                  decoding="async"
-                  fetchPriority={fetchPriority}
-                  onLoad={(event) => {
-                    resetArtworkRetry(
-                      event.currentTarget,
-                    );
-                  }}
-                  onError={(event) => {
-                    if (
-                      retryTransientArtwork(
-                        event,
-                        source,
-                      )
-                    ) {
-                      return;
-                    }
-
-                    event.currentTarget.style.display = "none";
-
-                    const fallback =
-                      event.currentTarget.nextElementSibling;
-
-                    if (fallback) {
-                      fallback.style.display = "grid";
-                    }
-                  }}
-                />
-                <span
-                  className="playlist-artwork-collage__fallback"
-                  style={{
-                    display: "none",
-                  }}
-                >
-                  <Icon
-                    name="music"
-                    size={Math.max(
-                      14,
-                      Math.round(
-                        fallbackSize * 0.65,
-                      ),
-                    )}
-                  />
-                </span>
-              </>
+              <SearchArtworkImage
+                src={source}
+                alt=""
+                loading={loading}
+                fetchPriority={fetchPriority}
+                fallback={(
+                  <span className="playlist-artwork-collage__fallback">
+                    <Icon name="music" size={Math.max(14, Math.round(fallbackSize * 0.65))} />
+                  </span>
+                )}
+              />
             ) : (
               <span className="playlist-artwork-collage__fallback">
-                <Icon
-                  name="music"
-                  size={
-                    Math.max(
-                      14,
-                      Math.round(
-                        fallbackSize *
-                        0.65,
-                      ),
-                    )
-                  }
-                />
+                <Icon name="music" size={Math.max(14, Math.round(fallbackSize * 0.65))} />
               </span>
             )}
           </span>

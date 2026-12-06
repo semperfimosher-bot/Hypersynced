@@ -123,6 +123,7 @@ import useQuietRefresh from
 
 import {
   getPlaylist,
+  generateSmartPlaylist,
   savePlaylist,
   unsavePlaylist,
   searchPlaylists,
@@ -145,6 +146,7 @@ import {
   applySavedPlaylistMembership,
   getCachedPlaylistAsync,
   settleSavedPlaylistMembership,
+  setCachedLibrary,
   setCachedPlaylist,
 } from "../../libraryCache.js";
 
@@ -154,12 +156,6 @@ import {
 } from "../../artworkWarmCache.js";
 import { warmLibraryPlaylistTracks } from "../../libraryAudioWarmCache.js";
 import { readCachedHomeRecentlyPlayed, writeCachedHomeRecentlyPlayed } from "../../homeRecentlyPlayed.js";
-
-import {
-  readRecentSearches,
-  saveRecentSearch,
-  removeRecentSearch,
-} from "../../recentSearches.js";
 
 
 function ArtistCreditLinks({ credit, onOpenArtist }) {
@@ -245,6 +241,22 @@ function mergeMatchingPlaylistResults(searchData, playlistRows) {
 // Search playlist data is kept warm for this page-module lifetime.
 const searchPlaylistCache = new Map();
 const searchPlaylistRequests = new Map();
+
+function playlistDurationSeconds(playlist) {
+  const explicit = Number(playlist?.total_duration_seconds ?? playlist?.duration_seconds);
+  if (Number.isFinite(explicit) && explicit > 0) return explicit;
+  const tracks = Array.isArray(playlist?.tracks) ? playlist.tracks : [];
+  const total = tracks.reduce((sum, track) => sum + Math.max(0, Number(track?.duration_seconds) || 0), 0);
+  return total > 0 ? total : 0;
+}
+
+function formatPlaylistDuration(totalSeconds) {
+  const totalMinutes = Math.floor(Math.max(0, Number(totalSeconds) || 0) / 60);
+  if (totalMinutes < 60) return `${totalMinutes} min`;
+  const hours = Math.floor(totalMinutes / 60);
+  const minutes = totalMinutes % 60;
+  return minutes ? `${hours} hr ${minutes} min` : `${hours} hr`;
+}
 
 function SearchPage({
   query,
@@ -413,6 +425,9 @@ const [
   playlistActionBusy,
   setPlaylistActionBusy,
 ] = useState(false);
+const [generatedPlaylistBusy, setGeneratedPlaylistBusy] = useState(false);
+const playlistMoreLoadingRef = useRef(false);
+const playlistMoreSentinelRef = useRef(null);
 
 const [
   playlistDownload,
@@ -424,6 +439,7 @@ const [
 });
 
 const [optimisticPlaylistRowDownloads, setOptimisticPlaylistRowDownloads] = useState({});
+const [playlistDurationById, setPlaylistDurationById] = useState({});
 
 const playlistRowDownloads =
   useMemo(
@@ -525,9 +541,9 @@ useEffect(() => {
             ),
           ]);
 
-        setOpenedPlaylist(
-          refreshed,
-        );
+        setOpenedPlaylist((current) => current?.generated_kind === "genre"
+          ? { ...current, ...refreshed, tracks: current.tracks ?? refreshed.tracks }
+          : refreshed);
 
         const downloaded =
           downloads.find(
@@ -634,7 +650,7 @@ useEffect(() => {
   const [sortModes, changeSortModes] = useState({
     tracks: "alphabetical", artists: "alphabetical", albums: "alphabetical",
     collaborations: "alphabetical", playlists: "alphabetical", people: "alphabetical",
-    openedPlaylist: "alphabetical", generatedPlaylist: "alphabetical",
+    openedPlaylist: "alphabetical", generatedPlaylist: "ranked",
   });
 
   const [
@@ -712,17 +728,62 @@ const [currentTrackIsPlaying, setCurrentTrackIsPlaying] = useState(
     EMPTY_RESULTS,
   );
 
-  const recentSearchOwner = currentUser?.id ?? currentUser?.username ?? "guest-device";
-  const [recentSearches, setRecentSearches] = useState(() => readRecentSearches(recentSearchOwner));
+  // Re-render playlist rows when their background track hydration completes.
+  const [playlistDetailsRevision, setPlaylistDetailsRevision] = useState(0);
+
+  const [librarySuggestionItems, setLibrarySuggestionItems] = useState([]);
 
   useEffect(() => {
-    setRecentSearches(readRecentSearches(recentSearchOwner));
-  }, [recentSearchOwner]);
+    let cancelled = false;
+    let refreshVersion = 0;
+    const refreshLibrarySuggestions = () => {
+      const version = ++refreshVersion;
+      getCachedLibraryAsync(offlineOwnerKey).then((library) => {
+        if (cancelled || version !== refreshVersion) return;
+        const tracks = Array.isArray(library?.tracks) ? library.tracks : [];
+        const playlists = [
+          ...(Array.isArray(library?.owned) ? library.owned : []),
+          ...(Array.isArray(library?.saved) ? library.saved : []),
+        ];
+        const suggestions = new Map();
+        const add = (value, kind) => {
+          const text = String(value ?? "").trim();
+          const key = text.toLocaleLowerCase();
+          if (text && !suggestions.has(key)) suggestions.set(key, { text, kind });
+        };
+        for (const track of tracks) {
+          add(track?.title, "Track");
+          add(track?.album, "Album");
+          for (const artist of splitArtistCredits(track?.artist)) add(artist, "Artist");
+          for (const genre of String(track?.genre ?? "").split(/[,;]/)) add(genre, "Genre");
+        }
+        for (const playlist of playlists) add(playlist?.title, "Playlist");
+        setLibrarySuggestionItems([...suggestions.values()]);
+      }).catch(() => {
+        if (!cancelled && version === refreshVersion) setLibrarySuggestionItems([]);
+      });
+    };
+    refreshLibrarySuggestions();
+    const handleLibraryUpdated = (event) => {
+      const updatedOwner = event?.detail?.ownerKey;
+      if (!updatedOwner || updatedOwner === String(offlineOwnerKey ?? "").trim() || false) {
+        refreshLibrarySuggestions();
+      }
+    };
+    window.addEventListener("hypersynced:library-updated", handleLibraryUpdated);
+    return () => {
+      cancelled = true;
+      window.removeEventListener("hypersynced:library-updated", handleLibraryUpdated);
+    };
+  }, [offlineOwnerKey]);
 
-  const rememberSearch = (value) => {
-    const next = saveRecentSearch(value, recentSearchOwner);
-    setRecentSearches(next);
-  };
+  const librarySuggestions = useMemo(() => {
+    const needle = normalizedQuery.toLocaleLowerCase();
+    if (!needle) return [];
+    return librarySuggestionItems
+      .filter((item) => item.text.toLocaleLowerCase().includes(needle))
+      .slice(0, 8);
+  }, [librarySuggestionItems, normalizedQuery]);
 
   const [downloadedMusicCount, setDownloadedMusicCount] = useState(null);
   const [downloadedTrackIds, setDownloadedTrackIds] = useState(() => new Set());
@@ -859,6 +920,7 @@ const [currentTrackIsPlaying, setCurrentTrackIsPlaying] = useState(
               complete: tracks.length < 100,
             };
             searchPlaylistCache.set(cacheKey, partial);
+            setPlaylistDetailsRevision((revision) => revision + 1);
             warmTrackArtwork(tracks);
             void setCachedPlaylist(offlineOwnerKey, partial).catch(() => {});
           } catch {
@@ -923,6 +985,36 @@ const [currentTrackIsPlaying, setCurrentTrackIsPlaying] = useState(
   }, [preferenceReady, normalizedQuery]);
 
 
+  useEffect(() => {
+    const playlist = openedPlaylist;
+    if (!playlist?.id || playlist.generated_kind !== "genre" || playlist.complete) return undefined;
+    const sentinel = playlistMoreSentinelRef.current;
+    if (!sentinel || typeof IntersectionObserver === "undefined") return undefined;
+    const observer = new IntersectionObserver((entries) => {
+      if (!entries.some((entry) => entry.isIntersecting) || playlistMoreLoadingRef.current) return;
+      const offset = Array.isArray(playlist.tracks) ? playlist.tracks.length : 0;
+      const total = Number(playlist.track_count ?? 0);
+      if (offset >= total) { setOpenedPlaylist((current) => current?.id === playlist.id ? { ...current, complete: true } : current); return; }
+      playlistMoreLoadingRef.current = true;
+      void getPlaylist(playlist.id, { limit: 200, offset }).then((page) => {
+        const rows = Array.isArray(page?.tracks) ? page.tracks : [];
+        setOpenedPlaylist((current) => {
+          if (String(current?.id) !== String(playlist.id)) return current;
+          const known = new Set((current.tracks ?? []).map((track) => String(track.id)));
+          const nextTracks = [...(current.tracks ?? []), ...rows.filter((track) => !known.has(String(track.id)))];
+          const complete = nextTracks.length >= Number(current.track_count ?? page?.track_count ?? 0) || rows.length === 0;
+          const next = { ...current, ...page, tracks: nextTracks, complete, transient: false };
+          const cacheKey = String(offlineOwnerKey ?? "guest") + "::" + String(playlist.id);
+          searchPlaylistCache.set(cacheKey, next);
+          void setCachedPlaylist(offlineOwnerKey, next).catch(() => {});
+          return next;
+        });
+        warmTrackArtwork(rows);
+      }).catch(() => {}).finally(() => { playlistMoreLoadingRef.current = false; });
+    }, { rootMargin: "700px 0px" });
+    observer.observe(sentinel);
+    return () => observer.disconnect();
+  }, [openedPlaylist?.id, openedPlaylist?.generated_kind, openedPlaylist?.tracks?.length, openedPlaylist?.track_count, openedPlaylist?.complete, offlineOwnerKey]);
   useQuietRefresh(
     async () => {
       const playlistId =
@@ -936,10 +1028,10 @@ const [currentTrackIsPlaying, setCurrentTrackIsPlaying] = useState(
       }
 
       try {
-        const refreshed =
-          await getPlaylist(
-            playlistId,
-          );
+        const refreshed = await getPlaylist(
+          playlistId,
+          openedPlaylist?.generated_kind === "genre" ? { limit: 200, offset: 0 } : undefined,
+        );
 
         await reconcileDownloadedPlaylistMembership(
           refreshed,
@@ -1535,6 +1627,50 @@ const [currentTrackIsPlaying, setCurrentTrackIsPlaying] = useState(
 
 
 
+  useEffect(() => {
+    let cancelled = false;
+    const missing = (displayResults.playlists ?? []).filter((playlist) => {
+      const explicit = Number(playlist?.total_duration_seconds ?? playlist?.duration_seconds);
+      const existingTracks = Array.isArray(playlist?.tracks) ? playlist.tracks : [];
+      const knownTotal = existingTracks.reduce((sum, track) => sum + Math.max(0, Number(track?.duration_seconds) || 0), 0);
+      return !(Number.isFinite(explicit) && explicit > 0) && knownTotal <= 0 && playlist?.id;
+    });
+    const loadDurations = async () => {
+      for (let index = 0; index < missing.length; index += 3) {
+        const batch = missing.slice(index, index + 3);
+        await Promise.all(batch.map(async (playlist) => {
+          const cacheKey = `${offlineOwnerKey ?? "guest"}::${String(playlist.id)}`;
+          try {
+            const cached = searchPlaylistCache.get(cacheKey);
+            let tracks = Array.isArray(cached?.tracks) ? [...cached.tracks] : [];
+            const expectedCount = Number(playlist.track_count ?? cached?.track_count);
+            if (!cached?.complete || !tracks.length) {
+              const firstPage = await getPlaylist(playlist.id, { limit: 100, offset: 0 });
+              tracks = Array.isArray(firstPage?.tracks) ? firstPage.tracks : [];
+              const totalCount = Number(firstPage?.track_count ?? expectedCount);
+              if (Number.isFinite(totalCount) && totalCount > tracks.length) {
+                for (let offset = tracks.length; offset < totalCount; offset += 100) {
+                  const page = await getPlaylist(playlist.id, { limit: 100, offset });
+                  const rows = Array.isArray(page?.tracks) ? page.tracks : [];
+                  tracks.push(...rows);
+                  if (rows.length < 100) break;
+                }
+              }
+            }
+            const total = tracks.reduce((sum, track) => sum + Math.max(0, Number(track?.duration_seconds) || 0), 0);
+            if (!cancelled && total > 0) {
+              setPlaylistDurationById((current) => ({ ...current, [String(playlist.id)]: total }));
+            }
+          } catch {
+            // Keep the row stable; a later search/open can retry hydration.
+          }
+        }));
+      }
+    };
+    void loadDurations();
+    return () => { cancelled = true; };
+  }, [displayResults.playlists, offlineOwnerKey]);
+
   const resultTotal =
     useMemo(
       () =>
@@ -1731,7 +1867,7 @@ const [currentTrackIsPlaying, setCurrentTrackIsPlaying] = useState(
     event,
   ) {
     if (event.key === "Enter" && normalizedQuery) {
-      rememberSearch(normalizedQuery);
+      // Search suggestions are derived from the Library, not search history.
     }
     const trackCount =
   displayResults.tracks.length;
@@ -1839,8 +1975,16 @@ const [currentTrackIsPlaying, setCurrentTrackIsPlaying] = useState(
 
     const key = String(playlistId);
     const cacheKey = `${offlineOwnerKey ?? "guest"}::${key}`;
-    const cached = searchPlaylistCache.get(cacheKey);
     const seed = typeof playlistSeed === "object" ? playlistSeed : null;
+    const seededCache = seed?.tracks?.length ? {
+      ...seed,
+      complete: Number(seed.track_count ?? seed.tracks.length) <= seed.tracks.length,
+    } : null;
+    const cached = searchPlaylistCache.get(cacheKey) ?? seededCache;
+    if (cached && !searchPlaylistCache.has(cacheKey)) searchPlaylistCache.set(cacheKey, cached);
+    if ((seed?.generated_kind ?? cached?.generated_kind) === "genre") {
+      changeSortModes((current) => ({ ...current, openedPlaylist: "ranked" }));
+    }
     if (cached?.tracks?.length) warmTrackArtwork(cached.tracks);
     if (seed?.tracks?.length) warmTrackArtwork(seed.tracks);
     const shell = {
@@ -1898,7 +2042,7 @@ const [currentTrackIsPlaying, setCurrentTrackIsPlaying] = useState(
         }
       }
 
-      let playlist = persistentCached?.complete ? persistentCached : null;
+      let playlist = persistentCached?.complete || persistentCached?.generated_kind === "genre" ? persistentCached : null;
 
       if (!playlist) {
         let request = searchPlaylistRequests.get(cacheKey);
@@ -1907,7 +2051,7 @@ const [currentTrackIsPlaying, setCurrentTrackIsPlaying] = useState(
             // Fetch the first page only, then reveal tracks immediately.
             // Larger playlist pages are appended asynchronously in order.
             const firstPage = await getPlaylist(playlistId, {
-              limit: 100,
+              limit: 200,
               offset: 0,
             });
             let hydrated = {
@@ -1927,12 +2071,13 @@ const [currentTrackIsPlaying, setCurrentTrackIsPlaying] = useState(
             }
 
             const expectedCount = Number(firstPage?.track_count);
+            const isGenrePlaylist = firstPage?.generated_kind === "genre";
             const pageOffsets = [];
-            if (Number.isInteger(expectedCount) && expectedCount > hydrated.tracks.length) {
+            if (!isGenrePlaylist && Number.isInteger(expectedCount) && expectedCount > hydrated.tracks.length) {
               for (let offset = hydrated.tracks.length; offset < expectedCount; offset += 100) {
                 pageOffsets.push(offset);
               }
-            } else if (hydrated.tracks.length === 100 && !Number.isFinite(expectedCount)) {
+            } else if (!isGenrePlaylist && hydrated.tracks.length === 100 && !Number.isFinite(expectedCount)) {
               // Unknown legacy total: continue until a short page is returned.
               for (let offset = 100; ; offset += 100) {
                 const page = await getPlaylist(playlistId, {
@@ -1979,7 +2124,9 @@ const [currentTrackIsPlaying, setCurrentTrackIsPlaying] = useState(
               }
             }
 
-            hydrated.complete = true;
+            hydrated.complete = isGenrePlaylist
+              ? Number.isFinite(expectedCount) && hydrated.tracks.length >= expectedCount
+              : true;
             searchPlaylistCache.set(cacheKey, hydrated);
             void setCachedPlaylist(offlineOwnerKey, hydrated).catch(() => {});
             return hydrated;
@@ -2090,6 +2237,8 @@ function playOpenedPlaylist(
         id:
           track.id,
 
+        sourcePlaylistId: openedPlaylist?.id == null ? null : String(openedPlaylist.id),
+
         audioUrl:
           track.audio_url,
 
@@ -2148,6 +2297,40 @@ function playOpenedPlaylist(
 }
 
 
+async function addGeneratedPlaylistToLibrary() {
+  if (!isRegistered) { onOpenAuth?.(); return; }
+  if (generatedPlaylistBusy || !normalizedQuery) return;
+  setGeneratedPlaylistBusy(true);
+  setSearchError("");
+  try {
+    const playlist = await generateSmartPlaylist(normalizedQuery);
+    if (!playlist?.id) throw new Error("HyperSynced could not create this playlist.");
+    const ownerKey = currentUser?.id ?? currentUser?.username ?? "anonymous";
+    const cachedLibrary = await getCachedLibraryAsync(ownerKey).catch(() => null);
+    if (cachedLibrary) {
+      const owned = Array.isArray(cachedLibrary.owned) ? cachedLibrary.owned : [];
+      void setCachedLibrary(ownerKey, {
+        ...cachedLibrary,
+        owned: [playlist, ...owned.filter((item) => String(item?.id) !== String(playlist.id))],
+      });
+    }
+    const playlistCacheKey = String(offlineOwnerKey ?? "guest") + "::" + String(playlist.id);
+    const playlistSnapshot = {
+      ...playlist,
+      complete: Number(playlist.track_count ?? playlist.tracks?.length ?? 0) <= (playlist.tracks?.length ?? 0),
+    };
+    searchPlaylistCache.set(playlistCacheKey, playlistSnapshot);
+    void setCachedPlaylist(offlineOwnerKey, playlistSnapshot).catch(() => {});
+    window.dispatchEvent(new CustomEvent("hypersync:library-changed", {
+      detail: { phase: "confirmed", playlist, saved: false, ownerKey },
+    }));
+    openSearchPlaylist(playlist);
+    return playlist;
+  } catch (error) {
+    setSearchError(error instanceof Error ? error.message : "Unable to add this playlist to your Library.");
+    return null;
+  } finally { setGeneratedPlaylistBusy(false); }
+}
 async function playSearchCollection(
   query,
 ) {
@@ -2555,6 +2738,10 @@ async function downloadOpenedPlaylist() {
       100,
   );
 
+  const showGeneratedSmartPlaylist =
+    looksLikeSmartPlaylistQuery(normalizedQuery) &&
+    displayResults.tracks.length > 0;
+
   const showTracks =
     activeFilter === "all" ||
     activeFilter === "tracks";
@@ -2658,10 +2845,7 @@ async function downloadOpenedPlaylist() {
                 <small>{artist.track_count} matching tracks</small>
               </span>
 
-              <Icon
-                name="chevron"
-                size={16}
-              />
+
 
             </button>
           ),
@@ -2673,8 +2857,7 @@ async function downloadOpenedPlaylist() {
 
 
   const collaborationTracks = sortResultItems(displayResults.tracks.filter(isCollaborativeTrack), sortModes.collaborations ?? "smart");
-  const generatedPlaylistTracks = sortResultItems(displayResults.tracks, sortModes.generatedPlaylist);
-
+  
   const collaborationPanel = collaborationTracks.length > 0 ? (
     <SearchEntityPanel
       sortTriggerProps={resultsSortMenu.getTriggerProps("collaborations")}
@@ -2695,13 +2878,13 @@ async function downloadOpenedPlaylist() {
           >
             <span className="hs-search-track__rank">{collaborationIndex + 1}</span>
             <span className="hs-search-track__art hs-search-entity-card__art">
-              {artwork ? <SearchArtworkImage src={artwork} alt="" loading="eager" fetchPriority="high" decoding="async" /> : <Icon name="music" size={22} />}
+              {artwork ? <SearchArtworkImage src={resolveArtworkUrl(track)} alt="" loading="eager" fetchPriority="high" decoding="async" /> : <Icon name="music" size={22} />}
             </span>
             <span className="hs-search-track__copy">
               <strong>{track.title}</strong>
               <small><ArtistCreditLinks credit={trackArtistCredits(track)} onOpenArtist={setOpenedArtistName} /></small>
             </span>
-            <Icon name="chevron" size={16} />
+
           </button>
         );
       })}
@@ -2950,22 +3133,13 @@ async function downloadOpenedPlaylist() {
   </section>
 
 
-      {normalizedQuery && !openedPlaylist && !suggestionsDismissed && recentSearches.some((item) => item.toLocaleLowerCase().includes(normalizedQuery.toLocaleLowerCase())) ? (
-        <div className="hs-search-history-suggestions" role="listbox" aria-label="Recent search suggestions">
-          {recentSearches
-            .filter((item) => item.toLocaleLowerCase().includes(normalizedQuery.toLocaleLowerCase()))
-            .slice(0, 6)
-            .map((item) => (
-              <div className="hs-search-history-suggestion" role="option" aria-selected="false" key={item}>
-                <button type="button" className="hs-search-history-suggestion__open" onClick={() => { rememberSearch(item); setSuggestionsDismissed(true); onQueryChange(item); }}>
-                  <span className="hs-search-history-suggestions__icon"><Icon name="search" size={14} /></span>
-                  <span>{item}</span>
-                </button>
-                <button type="button" className="hs-search-history-suggestion__remove" aria-label={`Remove ${item} from search history`} title="Remove from search history" onClick={(event) => { event.preventDefault(); event.stopPropagation(); const next = removeRecentSearch(item, recentSearchOwner); setRecentSearches(next); setSuggestionsDismissed(false); }}>
-                  <Icon name="close" size={14} />
-                </button>
-              </div>
-            ))}
+      {normalizedQuery && !openedPlaylist && !suggestionsDismissed && librarySuggestions.length > 0 ? (
+        <div className="hs-search-history-suggestions hs-search-library-suggestions" role="listbox" aria-label="Library suggestions">
+          {librarySuggestions.map((item) => (
+            <button type="button" className="hs-search-history-suggestion__open hs-search-library-suggestion" role="option" aria-selected="false" key={item.kind + ":" + item.text} onClick={() => { setSuggestionsDismissed(true); onQueryChange(item.text); }}>
+              <span>{item.text}</span>
+            </button>
+          ))}
         </div>
       ) : null}
 
@@ -3086,16 +3260,15 @@ async function downloadOpenedPlaylist() {
           }
           {" • "}
           {
-            openedPlaylist.tracks?.length ??
-            0
+            openedPlaylist.track_count ?? openedPlaylist.tracks?.length ?? 0
           }
           {" "}
           {
-            openedPlaylist.tracks?.length ===
-            1
+            (openedPlaylist.track_count ?? openedPlaylist.tracks?.length ?? 0) === 1
               ? "track"
               : "tracks"
           }
+          {Number(openedPlaylist.total_duration_seconds) > 0 ? " • " + formatPlaylistDuration(openedPlaylist.total_duration_seconds) : ""}
         </small>
 
 
@@ -3124,7 +3297,7 @@ async function downloadOpenedPlaylist() {
 
           <button
             type="button"
-            className="hs-search-playlist-action hs-search-playlist-download-action"
+            className={`hs-search-playlist-action hs-search-playlist-download-action${playlistDownload.status === "downloaded" ? " is-downloaded" : ""}`}
             disabled={
               openedPlaylist.transient ||
               !openedPlaylist.tracks?.length ||
@@ -3155,12 +3328,12 @@ async function downloadOpenedPlaylist() {
             }}
           >
             {playlistDownload.status === "downloading" ? (
-              <span className="hs-search-playlist-download-progress">{playlistDownloadPercent}</span>
+              <span className="hs-search-playlist-download-progress">{playlistDownloadPercent}%</span>
             ) : (
-              <Icon
-                name={playlistDownload.status === "downloaded" ? "check" : "download"}
-                size={18}
-              />
+              <>
+                <Icon name={playlistDownload.status === "downloaded" ? "check" : "download"} size={15} />
+                {playlistDownload.status === "downloaded" ? "Downloaded" : "Download"}
+              </>
             )}
           </button>
 
@@ -3191,14 +3364,8 @@ async function downloadOpenedPlaylist() {
       void toggleOpenedPlaylistSaved();
     }}
   >
-    <Icon
-      name={
-        openedPlaylist.is_saved
-          ? "check"
-          : "plus"
-      }
-      size={15}
-    />
+    <Icon name={openedPlaylist.is_saved ? "check" : "plus"} size={15} />
+    {openedPlaylist.is_saved ? "In Library" : "Add to Library"}
   </button>
 
 ) : null}
@@ -3245,15 +3412,11 @@ async function downloadOpenedPlaylist() {
                 filteredOpenedPlaylistTracks.length +
                 " / " +
                 (
-                  openedPlaylist.tracks
-                    ?.length ??
-                  0
+                  openedPlaylist.track_count ?? openedPlaylist.tracks?.length ?? 0
                 )
               )
             : (
-                openedPlaylist.tracks
-                  ?.length ??
-                0
+                openedPlaylist.track_count ?? openedPlaylist.tracks?.length ?? 0
               )}
         </strong><button {...resultsSortMenu.getSortButtonProps("openedPlaylist")} className="hs-sort-menu-dots hs-sort-menu-dots--inline">⋮</button></div>
 
@@ -3296,24 +3459,14 @@ async function downloadOpenedPlaylist() {
                     filteredOpenedPlaylistTracks.length +
                     " of " +
                     (
-                      openedPlaylist.tracks
-                        ?.length ??
-                      0
+                      openedPlaylist.track_count ?? openedPlaylist.tracks?.length ?? 0
                     ) +
                     " tracks"
                   )
                 : (
-                    (
-                      openedPlaylist.tracks
-                        ?.length ??
-                      0
-                    ) +
-                    (
-                      openedPlaylist.tracks?.length ===
-                        1
-                        ? " track"
-                        : " tracks"
-                    )
+                    openedPlaylist.generated_kind === "genre" && !openedPlaylist.complete
+                      ? (openedPlaylist.tracks?.length ?? 0) + " of " + (openedPlaylist.track_count ?? 0) + " tracks"
+                      : (openedPlaylist.track_count ?? openedPlaylist.tracks?.length ?? 0) + ((openedPlaylist.track_count ?? openedPlaylist.tracks?.length ?? 0) === 1 ? " track" : " tracks")
                   )}
             </span>
 
@@ -3421,6 +3574,7 @@ async function downloadOpenedPlaylist() {
                 {...trackActionMenu.getTriggerProps(track)}
                 className={[
                   "hs-search-track",
+                        track.matched_field === "local_library" ? "is-local-library-match" : "",
                   "hs-search-track--playlist-download",
 
                   isCurrentTrack ? "is-current-track" : "",
@@ -3482,12 +3636,7 @@ async function downloadOpenedPlaylist() {
                     />
                   )}
 
-                  <i aria-hidden="true">
-                    <Icon
-                      name="play"
-                      size={15}
-                    />
-                  </i>
+
 
                 </span>
 
@@ -3509,9 +3658,8 @@ async function downloadOpenedPlaylist() {
                 </span>
 
                 <span className="hs-search-track__duration">
-                  {formatDuration(
-                    track.duration_seconds,
-                  )}
+                  {formatDuration(track.duration_seconds)}
+                  {trackDownloaded ? <span className="hs-download-inline-check hs-search-track-download-check" title="Downloaded for offline" aria-label="Downloaded">✓</span> : null}
                 </span>
 
 
@@ -3603,33 +3751,18 @@ async function downloadOpenedPlaylist() {
 
 
                 <span className="hs-search-track__play">
-                  {trackDownloading ? (
-                    <span
-                      className="hs-search-track__download is-downloading"
-                      style={{ "--download-progress": `${trackDownloadProgress}%` }}
-                      title={`Downloading ${trackDownloadProgress}%`}
-                      aria-label={`Downloading ${track.title}: ${trackDownloadProgress}%`}
-                    >
-                      {trackDownloadProgress > 0 ? (
-                        <span className="hs-search-track__download-progress">
-                          {trackDownloadProgress}
-                        </span>
-                      ) : (
-                        <Icon name="download" size={15} />
-                      )}
-                    </span>
-                  ) : isCurrentTrack && currentTrackIsPlaying ? (
-                    <PlayingIndicator />
-                  ) : (
-                    <Icon name="play" size={16} />
-                  )}
+                  {isCurrentTrack && currentTrackIsPlaying ? <PlayingIndicator /> : null}
                 </span>
 
               </div>
             );
           },
         )}
-
+        {openedPlaylist.generated_kind === "genre" && !openedPlaylist.complete ? (
+          <div ref={playlistMoreSentinelRef} className="hs-playlist-more-loading" role="status" aria-live="polite">
+            Loading more genre tracks…
+          </div>
+        ) : null}
       </div>
       )}
 
@@ -3727,266 +3860,10 @@ async function downloadOpenedPlaylist() {
           ) : null}
 
 
-                    {looksLikeSmartPlaylistQuery(
-            normalizedQuery,
-          ) ? (
-            <section className="hs-search-generated-playlist">
-
-              <div className="hs-search-generated-playlist__hero">
-
-                <div className="hs-search-generated-playlist__art">
-                  <PlaylistArtwork
-                    tracks={
-                      displayResults.tracks
-                    }
-                    fallbackSize={34}
-                    loading="eager"
-                    fetchPriority="high"
-                  />
-                </div>
-
-                <div className="hs-search-generated-playlist__copy">
-
-                  <span>
-                    GENERATED PLAYLIST
-                  </span>
-
-                  <h3>
-                    {normalizedQuery}
-                  </h3>
-
-                  <p>
-                    HyperSynced ranked the best matching music for this vibe or genre.
-                  </p>
-
-                  <small>
-                    {displayResults.tracks.length}
-                    {" "}
-                    {displayResults.tracks.length === 1
-                      ? "song"
-                      : "songs"}
-                  </small>
-
-                  <div className="hs-search-generated-playlist__actions">
-                    <button
-                      type="button"
-                      disabled={
-                        displayResults.tracks.length === 0
-                      }
-                      onClick={() => {
-                        playTrack(
-                          0,
-                        );
-                      }}
-                    >
-                      <Icon
-                        name="play"
-                        size={15}
-                      />
-
-                      Play generated playlist
-                    </button>
-                  </div>
-
-                </div>
-
-              </div>
-
-              {displayResults.tracks.length ? (
-                <div className="hs-search-track-list hs-search-generated-playlist__tracks" {...resultsSortMenu.getTriggerProps("generatedPlaylist")}>
-
-                  {generatedPlaylistTracks.map(
-                    (
-                      track,
-                      trackIndex,
-                    ) => {
-                      const artworkUrl =
-                        resolveArtworkUrl(track);
-
-                      const isCurrentTrack =
-                        currentTrackId !== null &&
-                        String(
-                          track.id,
-                        ) ===
-                          currentTrackId;
-
-                      return (
-                        <div
-                          key={
-                            track.id
-                          }
-                          role="button"
-                          tabIndex={0}
-                          {...trackActionMenu.getTriggerProps(
-                            track,
-                          )}
-                          className={[
-                            "hs-search-track",
-                            "hs-search-track-result-row",
-                            "hs-search-generated-track",
-                            selectedTrackIndex ===
-                              trackIndex
-                              ? "is-selected"
-                              : "",
-                            isCurrentTrack ? "is-current-track" : "",
-                  isCurrentTrack && currentTrackIsPlaying ? "is-playing-track" : "",
-                          ]
-                            .filter(Boolean)
-                            .join(" ")}
-                          onMouseEnter={() => {
-                            setSelectedTrackIndex(
-                              trackIndex,
-                            );
-                            void player.warmTrackForPlayback(
-                              track.id,
-                              track,
-                            );
-                          }}
-                          onFocus={() => {
-                            void player.warmTrackForPlayback(
-                              track.id,
-                              track,
-                            );
-                          }}
-                          onMouseLeave={() => {
-                            setSelectedTrackIndex(
-                              -1,
-                            );
-                          }}
-                          onClick={() => {
-                            playTrack(
-                              trackIndex,
-                              generatedPlaylistTracks,
-                            );
-                          }}
-                          onKeyDown={(
-                            event,
-                          ) => {
-                            if (
-                              event.key ===
-                                "Enter"
-                              || event.key ===
-                                " "
-                            ) {
-                              event.preventDefault();
-
-                              playTrack(
-                                trackIndex,
-                              );
-                            }
-                          }}
-                        >
-
-                          <span className="hs-search-track__rank">
-                            {String(
-                              trackIndex + 1,
-                            ).padStart(
-                              2,
-                              "0",
-                            )}
-                          </span>
-
-                          <span className="hs-search-track__art">
-                            {artworkUrl ? (
-                              <SearchArtworkImage
-                                src={
-                                  artworkUrl
-                                }
-                                alt=""
-                                loading={
-                                  "eager"
-                                }
-                              />
-                            ) : (
-                              <Icon
-                                name="music"
-                                size={20}
-                              />
-                            )}
-
-                            <i aria-hidden="true">
-                              <Icon
-                                name="play"
-                                size={15}
-                              />
-                            </i>
-                          </span>
-
-                          <span className="hs-search-track__copy">
-                            <strong>
-                              {track.title}
-                            </strong>
-
-                            <small>
-                              <ArtistCreditLinks credit={trackArtistCredits(track)} onOpenArtist={setOpenedArtistName} />
-                              {track.album ? ` • ${track.album}` : ""}
-                            </small>
-                          </span>
-
-                          <span className="hs-search-track__signals">
-                            <em>
-                              {track.genre ||
-                                "VIBE MATCH"}
-                            </em>
-
-                            <small>
-                              {track.release_year
-                                ? `${track.release_year} • `
-                                : ""}
-                              {track.match_label ||
-                                "SMART MATCH"}
-                            </small>
-                          </span>
-
-                          <span className="hs-search-track__duration">
-                            {formatDuration(
-                              track.duration_seconds,
-                            )}
-                          </span>
-
-                          <span className="hs-search-track__play">
-                  {isCurrentTrack && currentTrackIsPlaying ? <PlayingIndicator /> : null}
-                            <Icon
-                              name={
-                                isCurrentTrack && currentTrackIsPlaying
-                                  ? "pause"
-                                  : "play"
-                              }
-                              size={16}
-                            />
-                          </span>
-
-                        </div>
-                      );
-                    },
-                  )}
-
-                </div>
-              ) : !loading ? (
-                <div className="hs-search-message">
-                  <Icon
-                    name="music"
-                    size={22}
-                  />
-
-                  <div>
-                    <strong>
-                      No matching music yet
-                    </strong>
-
-                    <p>
-                      Try a broader vibe or genre, or add more tagged music to the catalog.
-                    </p>
-                  </div>
-                </div>
-              ) : null}
-
-            </section>
-          ) : null}
 
 
           {showPlaylists &&
-          displayResults.playlists?.length > 0 ? (
+          (displayResults.playlists?.length > 0 || showGeneratedSmartPlaylist) ? (
 
             <section className="hs-search-section">
 
@@ -4005,7 +3882,7 @@ async function downloadOpenedPlaylist() {
                 <div className="hs-search-section__count-tools"><strong>
                   {
                     combinedResults.counts
-                      .playlists
+                      .playlists + (showGeneratedSmartPlaylist ? 1 : 0)
                   }
                 </strong><button {...resultsSortMenu.getSortButtonProps("playlists")} className="hs-sort-menu-dots hs-sort-menu-dots--inline" aria-label="Sort playlists" title="Sort playlists">⋮</button></div>
 
@@ -4019,6 +3896,15 @@ async function downloadOpenedPlaylist() {
                     playlist,
                     playlistIndex,
                   ) => {
+                    void playlistDetailsRevision;
+                    const cachedPlaylistDetails = searchPlaylistCache.get(
+                      `${offlineOwnerKey ?? "guest"}::${String(playlist.id)}`,
+                    );
+                    const playlistTracks = Array.isArray(playlist.tracks) && playlist.tracks.length
+                      ? playlist.tracks
+                      : (cachedPlaylistDetails?.tracks ?? []);
+                    const playlistIsPlaying = currentTrackIsPlaying && Boolean(currentTrackId) &&
+                      String(player.getState()?.sourcePlaylistId ?? "") === String(playlist.id);
 
                     const rowDownload =
                       optimisticPlaylistRowDownloads[String(playlist.id)] ??
@@ -4263,74 +4149,113 @@ async function downloadOpenedPlaylist() {
                               playlist.title
                             }
                           </strong>
-
-                          <small>
-                            {playlist.is_saved || optimisticSavedPlaylistIds.has(String(playlist.id)) || librarySavedPlaylistIds.has(String(playlist.id)) ? <em className="hs-search-playlist-library-label">In Library</em> : "HyperSynced"}
+                          <small className="hs-search-playlist-meta">
+                            {playlist.is_saved || optimisticSavedPlaylistIds.has(String(playlist.id)) || librarySavedPlaylistIds.has(String(playlist.id)) ? <em className="hs-search-playlist-library-label">In Library</em> : null}
+                            {playlist.track_count ? <span>{playlist.is_saved || optimisticSavedPlaylistIds.has(String(playlist.id)) || librarySavedPlaylistIds.has(String(playlist.id)) ? "· " : ""}{playlist.track_count} {playlist.track_count === 1 ? "track" : "tracks"}</span> : null}
                           </small>
 
                         </span>
 
 
-                        <span className="hs-search-track__signals">
-
-                          <em>
-                            {
-                              playlist.match_label ||
-                              "GENERATED PLAYLIST"
-                            }
-                          </em>
-
-                          <small>
-                            {
-                              playlist.track_count
-                            }
-                            {" "}
-                            tracks
-                          </small>
-
+                        <span className="hs-search-track__duration" aria-label={`${playlist.title}, ${formatPlaylistDuration(playlistDurationById[String(playlist.id)] ?? playlistDurationSeconds(playlist))}`} title={`${playlist.title} · ${formatPlaylistDuration(playlistDurationById[String(playlist.id)] ?? playlistDurationSeconds(playlist))}`}>
+                          {formatPlaylistDuration(playlistDurationById[String(playlist.id)] ?? playlistDurationSeconds(playlist))}
+                          {playlistIsPlaying ? <span className="hs-search-playlist-playing-indicator" aria-label="Currently playing"><PlayingIndicator /></span> : null}
                         </span>
 
 
 
 
 
+                        {!(playlist.is_owner || playlist.is_saved || optimisticSavedPlaylistIds.has(String(playlist.id)) || librarySavedPlaylistIds.has(String(playlist.id))) ? (
                         <button
                           type="button"
-                          className={`hs-search-track__download hs-search-playlist-download-button ${rowDownload?.status === "downloaded" ? "is-downloaded" : rowDownload?.status === "downloading" ? "is-downloading" : ""}`}
-                          title={rowDownload?.status === "downloaded" ? "Downloaded for offline" : rowDownload?.status === "downloading" ? `Downloading ${rowDownloadPercent}%` : "Download playlist"}
-                          aria-label={rowDownload?.status === "downloaded" ? `${playlist.title} downloaded` : `Download ${playlist.title}`}
-                          disabled={Boolean(playlist.transient) || rowDownload?.status === "downloaded" || rowDownload?.status === "downloading"}
+                          className={`hs-search-playlist-library-button ${playlist.is_owner || playlist.is_saved || optimisticSavedPlaylistIds.has(String(playlist.id)) || librarySavedPlaylistIds.has(String(playlist.id)) ? "is-in-library" : ""}`}
+                          title={playlist.is_owner || playlist.is_saved || optimisticSavedPlaylistIds.has(String(playlist.id)) || librarySavedPlaylistIds.has(String(playlist.id)) ? "In your Library" : "Add playlist to Library"}
+                          aria-label={playlist.is_owner || playlist.is_saved || optimisticSavedPlaylistIds.has(String(playlist.id)) || librarySavedPlaylistIds.has(String(playlist.id)) ? `${playlist.title} is in your Library` : `Add ${playlist.title} to Library`}
+                          disabled={Boolean(playlist.transient) || playlist.is_owner || playlist.is_saved || optimisticSavedPlaylistIds.has(String(playlist.id)) || librarySavedPlaylistIds.has(String(playlist.id))}
                           onClick={async (event) => {
                             event.stopPropagation();
-                            if (playlist.transient || rowDownload?.status === "downloaded" || rowDownload?.status === "downloading") return;
-                            if (!isRegistered) {
-                              onOpenAuth?.();
-                              return;
-                            }
+                            if (playlist.transient || playlist.is_owner || playlist.is_saved || optimisticSavedPlaylistIds.has(String(playlist.id)) || librarySavedPlaylistIds.has(String(playlist.id))) return;
+                            if (!isRegistered) { onOpenAuth?.(); return; }
                             const playlistId = String(playlist.id);
-                            setOptimisticSavedPlaylistIds((current) => new Set([...current, playlistId]));
-                            setOptimisticPlaylistRowDownloads((current) => ({ ...current, [playlistId]: { status: "downloading", progress: 0 } }));
-                            if (!playlist.is_owner && !playlist.is_saved) {
-                              const ownerKey = currentUser?.id ?? currentUser?.username ?? "anonymous";
-                              applySavedPlaylistMembership(ownerKey, { ...playlist, is_saved: true }, true);
-                              window.dispatchEvent(new CustomEvent("hypersync:library-changed", { detail: { phase: "optimistic", playlist: { ...playlist, is_saved: true }, saved: true, ownerKey } }));
-                            }
+                            const ownerKey = currentUser?.id ?? currentUser?.username ?? "anonymous";
+                            setOptimisticSavedPlaylistIds(current => new Set([...current, playlistId]));
+                            setLibrarySavedPlaylistIds(current => new Set([...current, playlistId]));
+                            applySavedPlaylistMembership(ownerKey, { ...playlist, is_saved: true }, true);
+                            window.dispatchEvent(new CustomEvent("hypersync:library-changed", { detail: { phase: "optimistic", playlist: { ...playlist, is_saved: true }, saved: true, ownerKey } }));
                             try {
-                              await downloadPlaylistByIdForOffline(playlist.id, currentUser, { ensureSaved: true });
-                              setOptimisticPlaylistRowDownloads((current) => ({ ...current, [playlistId]: { status: "downloaded", progress: 1 } }));
+                              await savePlaylist(playlist.id);
+                              settleSavedPlaylistMembership(ownerKey, playlistId);
+                              window.dispatchEvent(new CustomEvent("hypersync:library-changed", { detail: { phase: "confirmed", playlist: { ...playlist, is_saved: true }, saved: true, ownerKey } }));
                             } catch (requestError) {
-                              setOptimisticPlaylistRowDownloads((current) => ({ ...current, [playlistId]: { status: "error", progress: 0 } }));
-                              setPlaylistError(requestError instanceof Error ? requestError.message : "Unable to download playlist.");
+                              setOptimisticSavedPlaylistIds(current => { const next = new Set(current); next.delete(playlistId); return next; });
+                              setLibrarySavedPlaylistIds(current => { const next = new Set(current); next.delete(playlistId); return next; });
+                              applySavedPlaylistMembership(ownerKey, playlist, false);
+                              setPlaylistError(requestError instanceof Error ? requestError.message : "Unable to add playlist to your Library.");
                             }
                           }}
                         >
-                          {rowDownload?.status === "downloaded" ? <Icon name="check" size={16} /> : rowDownload?.status === "downloading" ? <span className="hs-search-track__download-progress">{rowDownloadPercent}</span> : <Icon name="download" size={16} />}
+                          {playlist.is_owner || playlist.is_saved || optimisticSavedPlaylistIds.has(String(playlist.id)) || librarySavedPlaylistIds.has(String(playlist.id)) ? <Icon name="check" size={15} /> : <Icon name="plus" size={15} />}
                         </button>
+                        ) : null}
+
+
 
                       </div>
                     );
                   },
                 )}
+
+                {showGeneratedSmartPlaylist ? (
+                  <div
+                    key={`smart-playlist:${normalizedQuery.toLowerCase()}`}
+                    role="button"
+                    tabIndex={0}
+                    className="hs-search-track hs-search-playlist-result-row hs-search-generated-smart-playlist"
+                    aria-label={`Create and open personalized ${normalizedQuery} playlist`}
+                    aria-busy={generatedPlaylistBusy}
+                    onClick={() => { void addGeneratedPlaylistToLibrary(); }}
+                    onKeyDown={(event) => {
+                      if (event.key === "Enter" || event.key === " ") {
+                        event.preventDefault();
+                        void addGeneratedPlaylistToLibrary();
+                      }
+                    }}
+                  >
+                    <span className="hs-search-track__rank">
+                      {String((displayResults.playlists?.length ?? 0) + 1).padStart(2, "0")}
+                    </span>
+                    <span className="hs-search-track__art">
+                      <PlaylistArtwork
+                        tracks={displayResults.tracks.slice(0, 4)}
+                        fallbackSize={20}
+                        loading="eager"
+                        fetchPriority="high"
+                      />
+                      <i aria-hidden="true"><Icon name="chevron" size={15} /></i>
+                    </span>
+                    <span className="hs-search-track__copy">
+                      <strong>{normalizedQuery}</strong>
+                      <small>
+                        {generatedPlaylistBusy ? "Creating personalized playlist…" : `Personalized playlist · ${displayResults.tracks.length} ${displayResults.tracks.length === 1 ? "track" : "tracks"}`}
+                      </small>
+                    </span>
+                    <span className="hs-search-track__duration">
+                      {generatedPlaylistBusy ? "Creating…" : "Open"}
+                    </span>
+                    <button
+                      type="button"
+                      className="hs-search-playlist-library-button"
+                      aria-label={`Add ${normalizedQuery} playlist to Library`}
+                      title="Create and add playlist to Library"
+                      disabled={generatedPlaylistBusy}
+                      onClick={(event) => { event.stopPropagation(); void addGeneratedPlaylistToLibrary(); }}
+                    >
+                      <Icon name="plus" size={15} />
+                    </button>
+
+                  </div>
+                ) : null}
 
               </div>
 
@@ -4475,12 +4400,7 @@ displayResults.tracks.length > 0 ? (
                             />
                           )}
 
-                          <i aria-hidden="true">
-                            <Icon
-                              name="play"
-                              size={15}
-                            />
-                          </i>
+
 
                         </span>
 
@@ -4499,33 +4419,16 @@ displayResults.tracks.length > 0 ? (
                         </span>
 
 
-                        <span className="hs-search-track__signals">
-
-                          <em>
-                            {track.user_play_count > 0
-                              ? "IN YOUR ROTATION"
-                              : track.match_label}
-                          </em>
-
-                          <small>
-                            {`${track.global_play_count} plays`}
-                          </small>
-
-                        </span>
 
 
-                        <span className={`hs-search-track__duration ${downloadedTrackIds.has(String(track.id)) ? "is-track-downloaded" : ""}`} title={downloadedTrackIds.has(String(track.id)) ? `Downloaded for offline · ${formatDuration(track.duration_seconds)}` : formatDuration(track.duration_seconds)} aria-label={downloadedTrackIds.has(String(track.id)) ? `${track.title}, ${formatDuration(track.duration_seconds)}, downloaded` : formatDuration(track.duration_seconds)}>
+                        <span className="hs-search-track__duration" title={downloadedTrackIds.has(String(track.id)) ? `Downloaded for offline · ${formatDuration(track.duration_seconds)}` : formatDuration(track.duration_seconds)} aria-label={downloadedTrackIds.has(String(track.id)) ? `${track.title}, ${formatDuration(track.duration_seconds)}, downloaded` : formatDuration(track.duration_seconds)}>
                           {formatDuration(track.duration_seconds)}
-                          {downloadedTrackIds.has(String(track.id)) ? <span className="hs-search-track__download is-downloaded hs-search-track-download-check"><Icon name="check" size={15} /></span> : null}
+                          {downloadedTrackIds.has(String(track.id)) ? <span className="hs-download-inline-check hs-search-track-download-check" title="Downloaded for offline" aria-label="Downloaded">✓</span> : null}
                         </span>
 
 
                         <span className="hs-search-track__play">
-                  {isCurrentTrack && currentTrackIsPlaying ? <PlayingIndicator /> : null}
-                          <Icon
-                            name="play"
-                            size={16}
-                          />
+                          {isCurrentTrack && currentTrackIsPlaying ? <PlayingIndicator /> : null}
                         </span>
 
                       </div>

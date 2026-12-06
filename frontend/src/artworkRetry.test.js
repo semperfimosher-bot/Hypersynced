@@ -27,7 +27,7 @@ test(
         isConnected: true,
       };
 
-      for (let attempt = 0; attempt < 3; attempt += 1) {
+      for (let attempt = 0; attempt < 6; attempt += 1) {
         assert.equal(
           retryTransientArtwork(
             { currentTarget: image },
@@ -44,8 +44,8 @@ test(
         ),
         false,
       );
-      assert.equal(scheduled.length, 3);
-      assert.ok(scheduled.every(({ delay }) => delay >= 750 && delay < 5_000));
+      assert.equal(scheduled.length, 6);
+      assert.ok(scheduled.every(({ delay }) => delay >= 1_000 && delay < 15_350));
 
       scheduled[0].callback();
       assert.equal(image.src, image.dataset.artworkRetrySource);
@@ -165,5 +165,43 @@ test(
     assert.equal(image.dataset.artworkRetrySource, undefined);
     assert.equal(image.style.display, "");
     assert.equal(image.nextElementSibling.style.display, "none");
+  },
+);
+
+
+test(
+  "retries transient stable service-worker artwork route failures",
+  () => {
+    const scheduled = [];
+    const previousWindow = globalThis.window;
+    globalThis.window = {
+      setTimeout(callback, delay) {
+        scheduled.push({ callback, delay });
+        return scheduled.length;
+      },
+    };
+
+    try {
+      const source = "https://app.example.test/__hypersync/artwork/track-1?v=cover-1";
+      const image = {
+        dataset: {},
+        src: source,
+        currentSrc: source,
+        isConnected: true,
+      };
+
+      assert.equal(
+        retryTransientArtwork({ currentTarget: image }, source),
+        true,
+      );
+      assert.equal(scheduled.length, 1);
+      assert.equal(image.dataset.artworkRetryCount, "1");
+
+      scheduled[0].callback();
+      assert.equal(image.src, source);
+    } finally {
+      if (previousWindow === undefined) delete globalThis.window;
+      else globalThis.window = previousWindow;
+    }
   },
 );

@@ -566,7 +566,9 @@ async def test_smart_genre_playlist_refreshes_when_matching_music_is_added() -> 
             )
         )
 
-        assert refreshed_count >= 1
+        # Personalized genre playlists refresh lazily on their next read rather than
+        # forcing one full catalog scan per account during every upload.
+        assert refreshed_count == 0
 
         refreshed = await ensure_smart_playlist(
             session,
@@ -663,7 +665,11 @@ async def test_smart_playlist_gains_future_matching_upload() -> None:
             track,
         )
 
-        assert refreshed_count >= 1
+        # Genre playlists are rebuilt on demand with the owner's current taste profile.
+        assert refreshed_count == 0
+        refreshed_playlist = await ensure_smart_playlist(session, user.id, "country")
+        assert refreshed_playlist is not None
+        assert refreshed_playlist.id == playlist.id
 
         final_count = (
             await session.execute(
@@ -741,7 +747,7 @@ async def test_generated_playlist_collision_does_not_rollback_unrelated_work(
             ),
             generated_query=query,
             generated_kind="smart",
-            generator_version=3,
+            generator_version=generated_playlists.GENERATOR_VERSION,
             generated_at=datetime.now(
                 UTC,
             ),

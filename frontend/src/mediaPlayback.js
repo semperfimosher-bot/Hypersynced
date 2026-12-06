@@ -377,11 +377,7 @@ export async function warmTrackPlayback(
           },
         );
 
-      if (
-        response?.ok ||
-        response?.status ===
-          206
-      ) {
+      if (response?.status === 206) {
         /*
          * Fully consume the response so
          * the service worker can finish
@@ -419,6 +415,13 @@ export async function warmTrackPlayback(
               100,
             );
           }
+        }
+      } else {
+        // If an origin ignores Range, cancel its full-file response immediately.
+        try {
+          await response?.body?.cancel?.();
+        } catch {
+          // A cancellation failure must not affect normal playback.
         }
       }
     } catch {

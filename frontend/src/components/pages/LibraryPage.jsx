@@ -230,6 +230,15 @@ function attachRecentlyPlayedHistory(tracks, history) {
   }));
 }
 
+
+function playlistDurationSeconds(playlist) {
+  const explicit = Number(playlist?.total_duration_seconds ?? playlist?.duration_seconds);
+  if (Number.isFinite(explicit) && explicit > 0) return explicit;
+  const tracks = Array.isArray(playlist?.tracks) ? playlist.tracks : [];
+  const total = tracks.reduce((sum, track) => sum + Math.max(0, Number(track?.duration_seconds) || 0), 0);
+  return total > 0 ? total : 0;
+}
+
 function playlistPresentation(
   playlist,
 ) {
@@ -401,6 +410,7 @@ function LibraryPage({
 const [currentTrackIsPlaying, setCurrentTrackIsPlaying] = useState(
   () => Boolean(player.getState()?.trackId && !player.getState()?.paused),
 );
+const [playlistDetailsRevision, setPlaylistDetailsRevision] = useState(0);
 
 useEffect(() => {
   return player.subscribe((nextState) => {
@@ -1140,32 +1150,6 @@ const [
         libraryCacheKey,
       );
 
-      // Recover pending optimistic mutations after refresh/restart. The save
-      // and unsave endpoints are idempotent membership operations; replaying
-      // the desired state prevents a click from being lost mid-request.
-      if (
-        !offline &&
-        cached?.pendingSavedPlaylistChanges &&
-        Object.keys(cached.pendingSavedPlaylistChanges).length
-      ) {
-        const pendingChanges = Object.entries(
-          cached.pendingSavedPlaylistChanges,
-        );
-        await Promise.allSettled(
-          pendingChanges.map(async ([playlistId, desiredSaved]) => {
-            if (desiredSaved) {
-              await savePlaylist(playlistId);
-            } else {
-              await unsavePlaylist(playlistId);
-            }
-            settleSavedPlaylistMembership(
-              libraryCacheKey,
-              playlistId,
-            );
-          }),
-        );
-      }
-
       // Restore IndexedDB-only snapshots before checking the server. This is
       // essential for large libraries whose localStorage mirror is a marker.
       if (
@@ -1189,6 +1173,26 @@ const [
         libraryChangeTokenRef.current = cached.changeToken ?? null;
         hydratedLibraryOwnerRef.current = libraryCacheKey;
       }
+      // Replay pending membership changes in the background. Never make cached
+      // Library rendering wait for a network round trip after login.
+      if (
+        !offline &&
+        cached?.pendingSavedPlaylistChanges &&
+        Object.keys(cached.pendingSavedPlaylistChanges).length
+      ) {
+        const pendingChanges = Object.entries(cached.pendingSavedPlaylistChanges);
+        void Promise.allSettled(
+          pendingChanges.map(async ([playlistId, desiredSaved]) => {
+            if (desiredSaved) {
+              await savePlaylist(playlistId);
+            } else {
+              await unsavePlaylist(playlistId);
+            }
+            settleSavedPlaylistMembership(libraryCacheKey, playlistId);
+          }),
+        );
+      }
+
         // Cached rows are ready to render; do not keep the Library waiting for network validation.
 
 
@@ -2033,6 +2037,7 @@ useEffect(() => {
       .then(async (playlist) => {
         await setCachedPlaylist(libraryCacheKey, playlist);
         warmPlaylistArtwork([playlist]);
+        setPlaylistDetailsRevision((revision) => revision + 1);
         return playlist;
       })
       .finally(() => {
@@ -2052,6 +2057,7 @@ useEffect(() => {
     const cached = await getCachedPlaylistAsync(libraryCacheKey, playlistId).catch(() => null);
     if (cached?.tracks?.length) {
       warmPlaylistArtwork([cached]);
+      setPlaylistDetailsRevision((revision) => revision + 1);
       return;
     }
     await requestPlaylistDetails(playlistId).catch(() => null);
@@ -2910,12 +2916,14 @@ useEffect(() => {
           id:
             track.id,
 
+          sourcePlaylistId: selectedPlaylist?.id == null ? null : String(selectedPlaylist.id),
+
           audioUrl:
             track.audio_url,
 
           artworkUrl:
             resolveArtworkUrl(
-              track.artwork_url,
+              track,
             ),
 
           mimeType:
@@ -2958,6 +2966,7 @@ useEffect(() => {
   function playLibraryTrackCollection(
     tracks,
     startIndex = 0,
+    sourcePlaylistId = null,
   ) {
     const onlineNow =
       typeof navigator === "undefined" ||
@@ -2992,13 +3001,15 @@ useEffect(() => {
           id:
             track.id,
 
+          sourcePlaylistId: sourcePlaylistId == null ? null : String(sourcePlaylistId),
+
           audioUrl:
             track.audio_url ??
             null,
 
           artworkUrl:
             resolveArtworkUrl(
-              track.artwork_url,
+              track,
             ),
 
           mimeType:
@@ -3288,7 +3299,7 @@ useEffect(() => {
           ) => {
             const artwork =
               resolveArtworkUrl(
-                track.artwork_url,
+                track,
               );
 
             const isCurrentTrack =
@@ -3444,17 +3455,12 @@ useEffect(() => {
                 </span>
 
                 <span className="hs-search-track__duration">
-                  {formatTrackDuration(
-                    track.duration_seconds,
-                  )}
+                  {formatTrackDuration(track.duration_seconds)}
+                  {downloadedTrackIds.has(String(track.id)) ? <span className="hs-download-inline-check hs-search-track-download-check" title="Downloaded for offline" aria-label="Downloaded">✓</span> : null}
                 </span>
 
                 <span className="hs-search-track__play">
                   {isCurrentTrack && currentTrackIsPlaying ? <PlayingIndicator /> : null}
-                  <Icon
-                    name="play"
-                    size={16}
-                  />
                 </span>
               </div>
             );
@@ -3933,6 +3939,16 @@ useEffect(() => {
 
               <button
                 type="button"
+                className="hs-search-playlist-action hs-search-playlist-play-header"
+                disabled={genreFilteredSelectedPlaylistTracks.length === 0}
+                onClick={() => playLibraryTrackCollection(genreFilteredSelectedPlaylistTracks, 0)}
+              >
+                <Icon name="play" size={14} />
+                Play
+              </button>
+
+              <button
+                type="button"
                 className={`hs-search-playlist-action hs-search-playlist-download-header ${playlistDownload.status === "downloaded" ? "is-downloaded" : ""}`}
                 disabled={
                   selectedPlaylist.tracks.length ===
@@ -4211,10 +4227,10 @@ useEffect(() => {
                     resolveArtworkUrl(
                       offlineMode
                         ? getOfflineArtworkUrl(track.id, track.artwork_version ?? track.artworkVersion)
-                        : track.artwork_url,
+                        : track,
                     ) ??
                     resolveArtworkUrl(
-                      track.artwork_url,
+                      track,
                     );
 
                   const isCurrentTrack =
@@ -4225,24 +4241,9 @@ useEffect(() => {
                       currentTrackId;
                   const trackDownloadState =
                     playlistDownload.trackProgress?.[String(track.id)] ?? null;
-                  const trackDownloadProgress = Math.round(
-                    (trackDownloadState?.progress ??
-                      (playlistDownload.status === "downloaded" ? 1 : 0)) * 100,
-                  );
                   const trackDownloaded =
                     trackDownloadState?.status === "downloaded" ||
                     playlistDownload.status === "downloaded";
-                  const trackDownloading =
-                    !trackDownloaded &&
-                    (
-                      ["queued", "preparing", "downloading"].includes(playlistDownload.status) ||
-                      (
-                        trackDownloadState &&
-                        !["downloaded", "error", "failed", "paused"].includes(trackDownloadState.status)
-                      ) ||
-                      trackDownloadProgress > 0
-                    );
-
                   return (
                     <div
                       key={
@@ -4390,120 +4391,16 @@ useEffect(() => {
 
 
                       <span className="hs-search-track__duration">
-                        {formatTrackDuration(
-                          track.duration_seconds,
-                        )}
+                        {formatTrackDuration(track.duration_seconds)}
+                        {trackDownloaded ? <span className="hs-download-inline-check hs-search-track-download-check" title="Downloaded for offline" aria-label="Downloaded">✓</span> : null}
                       </span>
 
 
-                      {(() => {
-                        const state =
-                          playlistDownload
-                            .trackProgress?.[
-                              String(
-                                track.id,
-                              )
-                            ] ??
-                          null;
-
-                        if (
-                          trackDownloading ||
-                          (!state && playlistDownload.status === "idle")
-                        ) {
-                          return (
-                            <span
-                              className="hs-search-track__download hs-search-playlist-spacer"
-                              aria-hidden="true"
-                            />
-                          );
-                        }
-
-                        const progress =
-                          Math.round(
-                            (
-                              state?.progress ??
-                              (
-                                playlistDownload.status ===
-                                  "downloaded"
-                                  ? 1
-                                  : 0
-                              )
-                            ) *
-                              100,
-                          );
-
-                        const done =
-                          state?.status ===
-                            "downloaded" ||
-                          playlistDownload.status ===
-                            "downloaded";
-
-                        return (
-                          <span
-                            className={[
-                              "hs-search-track__download",
-                              done
-                                ? "is-downloaded"
-                                : "is-downloading",
-                            ]
-                              .filter(Boolean)
-                              .join(" ")}
-                            style={{
-                              "--download-progress":
-                                `${progress}%`,
-                            }}
-                            title={
-                              done
-                                ? "Downloaded"
-                                : `Downloading ${progress}%`
-                            }
-                            aria-label={
-                              done
-                                ? `${track.title} downloaded`
-                                : `Downloading ${track.title}: ${progress}%`
-                            }
-                          >
-                            {done ? (
-                              <Icon
-                                name="check"
-                                size={15}
-                              />
-                            ) : progress > 0 ? (
-                              <span className="hs-search-track__download-progress">
-                                {progress}
-                              </span>
-                            ) : (
-                              <Icon
-                                name="download"
-                                size={15}
-                              />
-                            )}
-                          </span>
-                        );
-                      })()}
+                      
 
 
                       <span className="hs-search-track__play">
-                        {trackDownloading ? (
-                          <span
-                            className="hs-search-track__download is-downloading"
-                            style={{ "--download-progress": `${trackDownloadProgress}%` }}
-                            title={`Downloading ${trackDownloadProgress}%`}
-                            aria-label={`Downloading ${track.title}: ${trackDownloadProgress}%`}
-                          >
-                            {trackDownloadProgress > 0 ? (
-                              <span className="hs-search-track__download-progress">
-                                {trackDownloadProgress}
-                              </span>
-                            ) : (
-                              <Icon name="download" size={15} />
-                            )}
-                          </span>
-                        ) : isCurrentTrack && currentTrackIsPlaying ? (
-                          <PlayingIndicator />
-                        ) : (
-                          <Icon name="play" size={16} />
-                        )}
+                        {isCurrentTrack && currentTrackIsPlaying ? <PlayingIndicator /> : <Icon name="play" size={16} />}
                       </span>
 
 
@@ -4835,7 +4732,7 @@ useEffect(() => {
               ) => {
                 const artwork =
                   resolveArtworkUrl(
-                    track.artwork_url,
+                    track,
                   );
 
                 const isCurrentTrack =
@@ -4964,6 +4861,9 @@ useEffect(() => {
                       {formatTrackDuration(
                         track.duration_seconds,
                       )}
+                      {!focusedLibraryTrack ? (
+                        <span className="hs-download-inline-check hs-search-track-download-check" title="Downloaded for offline" aria-label="Downloaded">✓</span>
+                      ) : null}
                     </span>
 
                     <span className="hs-search-track__play">
@@ -5358,6 +5258,8 @@ useEffect(() => {
                       100,
                   );
 
+                const playlistIsPlaying = currentTrackIsPlaying && Boolean(currentTrackId) && String(player.getState()?.sourcePlaylistId ?? "") === String(playlist.id);
+
                 return (
                   <div
                     key={
@@ -5404,10 +5306,17 @@ useEffect(() => {
                                     playlist.id,
                                   );
 
+                                const orderedTracks =
+                                  String(fullPlaylist.id) === String(selectedPlaylist?.id)
+                                    ? genreFilteredSelectedPlaylistTracks
+                                    : sortResultItems(
+                                        fullPlaylist.tracks ?? [],
+                                        sortModes.selectedPlaylistTracks,
+                                      );
                                 playLibraryTrackCollection(
-                                  fullPlaylist.tracks ??
-                                    [],
+                                  orderedTracks,
                                   0,
+                                  playlist.id,
                                 );
                               } catch (
                                 requestError
@@ -5521,6 +5430,7 @@ useEffect(() => {
                     ]
                       .filter(Boolean)
                       .join(" ")}
+                    data-playlist-details-revision={playlistDetailsRevision}
                     onMouseEnter={() => {
                       void prefetchPlaylistDetails(playlist.id);
                     }}
@@ -5608,23 +5518,10 @@ useEffect(() => {
                     </span>
 
 
-                    <span className="hs-search-track__signals">
-
-                      <em>
-                        {playlist.is_offline_download
-                          ? "DOWNLOADED"
-                          : presentation.label}
-                      </em>
-
-                      <small>
-                        {playlist.track_count}
-                        {" "}
-                        {playlist.track_count ===
-                        1
-                          ? "track"
-                          : "tracks"}
-                      </small>
-
+                    <span className="hs-search-track__duration" aria-label={`Playlist duration ${formatDuration(playlistDurationSeconds(playlist))}`} title={`Playlist duration · ${formatDuration(playlistDurationSeconds(playlist))}`}>
+                      {formatDuration(playlistDurationSeconds(playlist))}
+                      {playlist.is_offline_download || rowDownload?.status === "downloaded" ? <span className="hs-download-inline-check hs-search-track-download-check" title="Downloaded for offline" aria-label="Downloaded">✓</span> : null}
+                      {playlistIsPlaying ? <span className="hs-library-playlist-playing-indicator"><PlayingIndicator /></span> : null}
                     </span>
 
 
@@ -5634,8 +5531,7 @@ useEffect(() => {
                     <span className="hs-search-track__play">
                       <button
                         type="button"
-                        className={`hs-search-track__download hs-library-playlist-download-control ${rowDownload?.status === "downloading" ? "is-downloading" : ""} ${playlist.is_offline_download || rowDownload?.status === "downloaded" ? "is-downloaded" : ""}`}
-                        style={rowDownload?.status === "downloading" ? { "--download-progress": `${rowDownloadPercent}%` } : undefined}
+                        className={`hs-search-track__download hs-library-playlist-download-control ${playlist.is_offline_download || rowDownload?.status === "downloaded" ? "is-downloaded" : ""}`}
                         title={
                           rowDownload?.status === "downloading"
                             ? `Downloading ${playlist.title}: ${rowDownloadPercent}%`
@@ -5685,10 +5581,9 @@ useEffect(() => {
                         {rowDownload?.status === "downloading" ? (
                           <span className="hs-search-track__download-progress">{rowDownloadPercent}</span>
                         ) : (
-                          <Icon
-                            name={playlist.is_offline_download || rowDownload?.status === "downloaded" ? "check" : "download"}
-                            size={15}
-                          />
+                          playlist.is_offline_download || rowDownload?.status === "downloaded"
+                            ? null
+                            : <Icon name="download" size={9} />
                         )}
                       </button>
                     </span>

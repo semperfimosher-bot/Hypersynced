@@ -142,10 +142,22 @@ export function buildTrackQueue(
           track.artwork_version ??
           null,
 
+        ...(track.artworkSourceUrl != null || track.artwork_source_url != null
+          ? { artworkSourceUrl: track.artworkSourceUrl ?? track.artwork_source_url }
+          : {}),
+
+        ...(track.artworkSourceExpiresAt != null || track.artwork_source_expires_at != null
+          ? { artworkSourceExpiresAt: track.artworkSourceExpiresAt ?? track.artwork_source_expires_at }
+          : {}),
+
         durationSeconds:
           track.durationSeconds ??
           track.duration_seconds ??
           null,
+
+        ...(track.sourcePlaylistId != null || track.source_playlist_id != null
+          ? { sourcePlaylistId: track.sourcePlaylistId ?? track.source_playlist_id }
+          : {}),
 
         title:
           track.title ??

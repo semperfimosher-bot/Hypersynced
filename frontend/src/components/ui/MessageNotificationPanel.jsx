@@ -39,8 +39,15 @@ function notificationTime(
 
 export default function MessageNotificationPanel({
   data,
+  isAdmin = false,
   onOpenNotification,
   onDeleteNotification,
+  onNavigate,
+  playlistUpdate,
+  onDownloadPlaylistUpdate,
+  onDismissPlaylistUpdate,
+  milestoneNotification,
+  onDismissMilestoneNotification,
   onEnablePush,
   pushBusy = false,
   pushEnabled = false,
@@ -67,11 +74,27 @@ export default function MessageNotificationPanel({
         </span>
 
         <strong>
-          {unreadCount}
+          {unreadCount + (playlistUpdate ? 1 : 0) + (milestoneNotification ? 1 : 0)}
         </strong>
       </div>
 
-      {notifications.length > 0 ? (
+      {milestoneNotification ? (
+        <div className="message-notification-local">
+          <Icon name="music" size={17} />
+          <span><strong>{milestoneNotification.title}</strong><em>{milestoneNotification.body}</em></span>
+          <button type="button" aria-label="Dismiss listening milestone" onClick={onDismissMilestoneNotification}><Icon name="close" size={13} /></button>
+        </div>
+      ) : null}
+      {playlistUpdate ? (
+        <div className="message-notification-local">
+          <Icon name="download" size={17} />
+          <span><strong>{(playlistUpdate.missingTracks || []).length} new {(playlistUpdate.missingTracks || []).length === 1 ? "song" : "songs"}</strong><em>Playlist: {playlistUpdate.playlist?.title || "Library"}</em><small>{playlistUpdate.status === "downloading" ? "Downloading · " + Math.round(Number(playlistUpdate.progress || 0) * 100) + "%" : "Ready"}</small></span>
+          <button type="button" disabled={playlistUpdate.status === "downloading"} onClick={onDownloadPlaylistUpdate}>{playlistUpdate.status === "downloading" ? "..." : "Download"}</button>
+          <button type="button" aria-label="Dismiss playlist update" disabled={playlistUpdate.status === "downloading"} onClick={onDismissPlaylistUpdate}><Icon name="close" size={13} /></button>
+        </div>
+      ) : null}
+
+      {notifications.length > 0 || playlistUpdate || milestoneNotification ? (
         <div className="message-notification-list">
           {notifications.map(
             (
@@ -179,6 +202,23 @@ export default function MessageNotificationPanel({
           </span>
         </div>
       )}
+
+      {isAdmin && onNavigate ? (
+        <button
+          type="button"
+          className="message-push-enable"
+          onClick={() => {
+            onNavigate("admin");
+            window.setTimeout(() => {
+              document.getElementById("admin-ai-questions")?.scrollIntoView({ behavior: "smooth", block: "center" });
+            }, 250);
+          }}
+        >
+          <Icon name="brain" size={14} />
+          Open AI Questions
+          <Icon name="chevron-right" size={13} />
+        </button>
+      ) : null}
 
       {onEnablePush ? (
         <>

@@ -51,6 +51,7 @@ from ...services.audio_metadata import (
 from ...services.generated_playlists import (
     MIN_GENERATED_TRACKS,
     direct_genre_search_aliases,
+    generated_playlist_needs_refresh,
     get_cached_artist_playlist,
     is_direct_genre_query,
     smart_query_has_semantic_signal,
@@ -78,6 +79,7 @@ from ..dependencies import (
     OptionalCurrentUser,
 )
 from .catalog import (
+    _track_artwork_source_fields,
     _track_artwork_url,
     _track_artwork_version,
     _track_audio_url,
@@ -287,6 +289,8 @@ class SearchTrackResult(
     file_size: int | None = None
     media_version: str | None = None
     artwork_version: str | None = None
+    artwork_source_url: str | None = None
+    artwork_source_expires_at: int | None = None
 
     match_label: str
     matched_field: str
@@ -885,6 +889,47 @@ async def _load_track_candidates(
                     return expanded
 
             return direct
+
+        # A second, broader indexed pass recovers longer-tail spelling errors
+        # without scanning an arbitrary newest-first slice of the catalog.
+        # It only runs when the normal trigram pass returned no candidates.
+        if query_tokens:
+            await session.execute(
+                select(
+                    func.set_config(
+                        "pg_trgm.word_similarity_threshold",
+                        "0.22",
+                        True,
+                    )
+                )
+            )
+            relaxed_token_conditions = []
+            for token in query_tokens:
+                token_literal = literal(token)
+                relaxed_token_conditions.append(
+                    or_(
+                        *[
+                            token_literal.bool_op("<%")(field)
+                            for field in fields
+                        ]
+                    )
+                )
+            relaxed_condition = and_(*relaxed_token_conditions)
+        else:
+            relaxed_condition = or_(*candidate_conditions)
+
+        relaxed_result = await session.execute(
+            stmt.where(relaxed_condition)
+            .order_by(
+                best_similarity.desc(),
+                Track.artist.asc(),
+                Track.title.asc(),
+            )
+            .limit(TRACK_CANDIDATE_LIMIT)
+        )
+        relaxed_candidates = list(relaxed_result.scalars().all())
+        if relaxed_candidates:
+            return relaxed_candidates
 
     if not used_postgresql_similarity:
         direct_pattern = contains_pattern
@@ -1861,6 +1906,7 @@ def _serialize_tracks(
                     row["track"],
                 )
             ),
+            **_track_artwork_source_fields(row["track"]),
             match_label=(row["match_label"]),
             matched_field=(row["matched_field"]),
             user_play_count=(row["user_play_count"]),
@@ -2798,17 +2844,22 @@ async def search_hypersync(
         )
 
         if generated_artist:
-            # Search is a latency-sensitive read path. Catalog maintenance
-            # creates and refreshes generated artist playlists after track
-            # ingestion, so never rank or write a playlist in this request.
+            # Serve the last completed playlist immediately, but refresh it in
+            # the durable worker whenever the catalog has changed. Re-enqueue
+            # completed jobs too; otherwise an old generated playlist can stay
+            # stale forever after its first maintenance pass.
             generated_playlist = await get_cached_artist_playlist(
                 session,
                 generated_artist,
             )
+            playlist_needs_refresh = generated_playlist is None
+            if generated_playlist is not None:
+                playlist_needs_refresh = await generated_playlist_needs_refresh(
+                    session,
+                    generated_playlist,
+                )
 
-            if generated_playlist is None:
-                # Preserve lazy generation for older catalog entries, but hand
-                # it to the durable worker instead of ranking tracks in search.
+            if playlist_needs_refresh:
                 artist_track = next(
                     (
                         row["track"]
@@ -2825,13 +2876,11 @@ async def search_hypersync(
                         session,
                         artist_track.id,
                         kinds=("playlists",),
+                        refresh_existing=True,
                     )
                     await session.commit()
 
-            if (
-                generated_playlist
-                is not None
-            ):
+            if generated_playlist is not None:
                 playlists.append(
                     await _serialize_search_playlist(
                         session,

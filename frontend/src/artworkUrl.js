@@ -24,20 +24,21 @@ export function resolveArtworkUrl(
 
     // Cached history can outlive an old signed B2 URL. A track ID lets us
     // rebuild the stable API route even before the next profile refresh.
-    const isTrackRecord = Boolean(
-      src.duration_seconds !== undefined ||
-      src.audio_url !== undefined ||
-      src.mime_type !== undefined ||
-      src.file_size !== undefined ||
-      src.media_version !== undefined ||
-      src.artwork_version !== undefined ||
-      src.play_count !== undefined ||
-      src.last_played_at !== undefined
-    );
-    if (trackId && isTrackRecord && typeof src.title === "string") {
-      const apiRoot = API_BASE.replace(/\/+$/, "");
-      const apiPrefix = apiRoot.endsWith("/api") ? apiRoot : `${apiRoot}/api`;
-      return `${apiPrefix}/catalog/tracks/${encodeURIComponent(String(trackId))}/artwork`;
+    if (trackId && (src.duration_seconds !== undefined || src.artwork_version !== undefined)) {
+      const id = trackId;
+      const version = src.artwork_version ?? src.artworkVersion;
+      const stable = OFFLINE_ARTWORK_ROUTE_PREFIX + id + (version ? "?v=" + version : "");
+      const source = src.artwork_source_url;
+      const expiry = src.artwork_source_expires_at;
+      const fresh = source && expiry > Date.now() / 1000 + 10;
+      const controller = globalThis.navigator?.serviceWorker?.controller;
+      if (controller && fresh && version) return stable + "&src=" + encodeURIComponent(source) + "&exp=" + expiry;
+      if (controller) return stable;
+
+      // Uncontrolled first-visit/guest tabs must not pin a 15-minute B2 URL.
+      // Use the stable catalog endpoint until the service worker controls the page.
+      const apiRoute = API_BASE.replace(/\/api\/?$/, "") + "/api/catalog/tracks/" + id + "/artwork";
+      return version ? apiRoute + "?v=" + encodeURIComponent(version) : apiRoute;
     }
     src = image;
   }

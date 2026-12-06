@@ -27,6 +27,7 @@ import useTrackActionMenu from
   "../../hooks/useTrackActionMenu.js";
 
 import Icon from "../ui/Icon.jsx";
+import PlayingIndicator from "../ui/PlayingIndicator.jsx";
 import OfflineNotice from
   "../ui/OfflineNotice.jsx";
 import TrackArtwork from
@@ -607,7 +608,7 @@ export default function ArtistProfilePage({
                       >
                         <span className="hs-search-track__rank">{String(index + 1).padStart(2, "0")}</span>
                         <span className="hs-search-track__art">
-                          <TrackArtwork src={track.artwork_url} alt="" variant={1} />
+                          <TrackArtwork src={track} alt="" variant={1} />
                           <i aria-hidden="true"><Icon name="play" size={15} /></i>
                         </span>
                         <span className="hs-search-track__copy">
@@ -622,7 +623,7 @@ export default function ArtistProfilePage({
                           {statsPage === "plays" ? `${statValue(track.global_play_count)} plays` : formatTrackDuration(track.duration_seconds)}
                         </span>
                         <span className="hs-search-track__play">
-                          <Icon name={isCurrentTrack && !playbackState?.paused ? "pause" : "play"} size={16} />
+                          {isCurrentTrack && !playbackState?.paused ? <PlayingIndicator /> : null}
                         </span>
                       </div>
                     );
@@ -773,9 +774,7 @@ export default function ArtistProfilePage({
                   </span>
 
                   <TrackArtwork
-                    src={
-                      track.artwork_url
-                    }
+                    src={track}
                     alt={
                       track.title
                     }
@@ -943,12 +942,7 @@ export default function ArtistProfilePage({
                         />
                       )}
 
-                      <i aria-hidden="true">
-                        <Icon
-                          name="play"
-                          size={15}
-                        />
-                      </i>
+
                     </span>
 
                     <span className="hs-search-track__copy">
@@ -994,15 +988,7 @@ export default function ArtistProfilePage({
                     </span>
 
                     <span className="hs-search-track__play">
-                      <Icon
-                        name={
-                          isCurrentTrack
-                          && !playbackState?.paused
-                            ? "pause"
-                            : "play"
-                        }
-                        size={16}
-                      />
+                      {isCurrentTrack && !playbackState?.paused ? <PlayingIndicator /> : null}
                     </span>
                   </div>
                 );
@@ -1053,9 +1039,7 @@ export default function ArtistProfilePage({
                 >
                   <div className="hs-recent-card__art">
                     <TrackArtwork
-                      src={
-                        track.artwork_url
-                      }
+                      src={track}
                       alt={
                         track.title
                       }

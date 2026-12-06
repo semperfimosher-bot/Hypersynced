@@ -65,6 +65,12 @@ export function applyOptimisticRecentlyPlayed(tracks, playedTrack, limit = 12, {
     album: playedTrack.album ?? existing?.album ?? null,
     audio_url: playedTrack.audioUrl ?? existing?.audio_url ?? null,
     artwork_url: playedTrack.artworkUrl ?? existing?.artwork_url ?? null,
+    ...((playedTrack.artworkSourceUrl ?? playedTrack.artwork_source_url ?? existing?.artwork_source_url) != null
+      ? { artwork_source_url: playedTrack.artworkSourceUrl ?? playedTrack.artwork_source_url ?? existing?.artwork_source_url }
+      : {}),
+    ...((playedTrack.artworkSourceExpiresAt ?? playedTrack.artwork_source_expires_at ?? existing?.artwork_source_expires_at) != null
+      ? { artwork_source_expires_at: playedTrack.artworkSourceExpiresAt ?? playedTrack.artwork_source_expires_at ?? existing?.artwork_source_expires_at }
+      : {}),
     mime_type: playedTrack.mimeType ?? existing?.mime_type ?? null,
     file_size: playedTrack.fileSize ?? existing?.file_size ?? null,
     media_version: playedTrack.mediaVersion ?? existing?.media_version ?? null,

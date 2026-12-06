@@ -419,6 +419,7 @@ function MainPage({
     ) {
       return (
         <LibraryPage
+          key={String(currentUser?.id ?? currentUser?.username ?? "guest") + ":" + String(currentUser?.account_type ?? "guest")}
           currentUser={
             currentUser
           }
@@ -642,10 +643,7 @@ function shouldIgnorePlaybackShortcut(
         "input",
         "textarea",
         "select",
-        "button",
-        "a[href]",
         "[contenteditable='true']",
-        "[role='button']",
         "[role='textbox']",
         "[role='slider']",
         "[role='menuitem']",
@@ -896,6 +894,8 @@ export default function App() {
   const [statusMessage, setStatusMessage] =
     useState("");
 
+  const [milestoneNotification, setMilestoneNotification] = useState(null);
+
   // Status messages are rendered globally so milestones are visible on every page,
   // including Home and mobile, rather than being tied to a page that may not render.
   useEffect(() => {
@@ -945,7 +945,7 @@ export default function App() {
         try {
           localStorage.setItem(storageKey, JSON.stringify(snapshot));
         } catch {}
-        setStatusMessage(`🎉 ${milestone} songs streamed! Thanks for supporting HyperSynced and being part of our music community! 💙🎶`);
+        setMilestoneNotification({ id: `listening-${milestone}`, count: milestone, title: `${milestone} songs listened to`, body: "Thanks for listening!", created_at: new Date().toISOString() });
       }
     });
     return unsubscribe;
@@ -1159,23 +1159,9 @@ export default function App() {
          * It must never behave like a
          * system-wide media hotkey.
          */
-        if (
-          document.visibilityState !==
-            "visible" ||
-          typeof document.hasFocus ===
-            "function" &&
-          !document.hasFocus()
-        ) {
-          return;
-        }
-
-        if (
-          typeof window.matchMedia ===
-            "function" &&
-          !window.matchMedia(
-            "(pointer: fine)",
-          ).matches
-        ) {
+        // A keydown delivered to this page already establishes window focus.
+        // Pointer capability is unrelated to keyboard availability (e.g. touch laptops).
+        if (document.visibilityState !== "visible") {
           return;
         }
 
@@ -1191,7 +1177,8 @@ export default function App() {
           player.getState();
 
         if (
-          !playerState?.trackId
+          !playerState?.trackId &&
+          !playerState?.src
         ) {
           return;
         }
@@ -1208,12 +1195,14 @@ export default function App() {
     window.addEventListener(
       "keydown",
       handlePlaybackShortcut,
+      true,
     );
 
     return () => {
       window.removeEventListener(
         "keydown",
         handlePlaybackShortcut,
+        true,
       );
     };
   }, []);
@@ -1225,7 +1214,7 @@ export default function App() {
         typeof window.matchMedia ===
           "function" &&
         window.matchMedia(
-          "(max-width: 979px) and (pointer: coarse)",
+          "(pointer: coarse)",
         ).matches
       );
 
@@ -2332,7 +2321,6 @@ const clearPlaylistToOpen =
     }
   }, [installRequested, handleInstallApp]);
 
-
   useEffect(() => {
     const serviceWorker =
       globalThis.navigator
@@ -2438,15 +2426,6 @@ const clearPlaylistToOpen =
     currentUser={currentUser}
     onNavigate={navigate}
     onOpenAuth={openAuth}
-    playlistUpdate={
-      activePlaylistUpdate
-    }
-    onDownloadPlaylistUpdate={() => {
-      void downloadActivePlaylistUpdate();
-    }}
-    onDismissPlaylistUpdate={
-      dismissPlaylistUpdate
-    }
     messageNotifications={
       messageNotifications
     }
@@ -2581,15 +2560,6 @@ const clearPlaylistToOpen =
 
       />
       {<PlayerBar
-        playlistUpdate={
-          activePlaylistUpdate
-        }
-        onDownloadPlaylistUpdate={() => {
-          void downloadActivePlaylistUpdate();
-        }}
-        onDismissPlaylistUpdate={
-          dismissPlaylistUpdate
-        }
         currentUser={
           currentUser
         }
@@ -2599,6 +2569,11 @@ const clearPlaylistToOpen =
         messageNotifications={
           messageNotifications
         }
+        playlistUpdate={activePlaylistUpdate}
+        onDownloadPlaylistUpdate={() => { void downloadActivePlaylistUpdate(); }}
+        onDismissPlaylistUpdate={dismissPlaylistUpdate}
+        milestoneNotification={milestoneNotification}
+        onDismissMilestoneNotification={() => setMilestoneNotification(null)}
         onOpenMessage={
           openMessageUser
         }
@@ -2611,6 +2586,7 @@ const clearPlaylistToOpen =
         onRefreshNotifications={
           refreshMessageNotifications
         }
+        onNavigate={navigate}
         onEnablePush={() => {
           void handleEnablePush();
         }}

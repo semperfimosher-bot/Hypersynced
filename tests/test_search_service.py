@@ -112,6 +112,21 @@ def test_new_releases_sort_newest_first():
     ]
 
 
+def test_search_normalization_ignores_accents_and_punctuation() -> None:
+    from backend.app.services.search import normalize_text
+
+    assert normalize_text("Beyoncé — AC/DC!") == "beyonce ac dc"
+
+
+def test_accent_insensitive_artist_match_is_exact_after_normalization() -> None:
+    parsed = parse_search_query("beyonce")
+    match = score_artist("Beyoncé", parsed)
+
+    assert match.score > 0
+    assert match.tier == 4
+    assert match.label == "EXACT MATCH"
+
+
 def test_plain_query_remains_general() -> None:
     parsed = parse_search_query(
         "shane",

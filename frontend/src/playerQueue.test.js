@@ -110,6 +110,17 @@ test(
 );
 
 
+test("buildTrackQueue preserves the originating playlist id without adding empty metadata", async () => {
+  const queueModule = await loadQueueModule();
+  const [playlistTrack, ordinaryTrack] = queueModule.buildTrackQueue([
+    { id: "from-playlist", title: "Playlist Track", sourcePlaylistId: "playlist-42" },
+    { id: "ordinary", title: "Ordinary Track" },
+  ]);
+  assert.equal(playlistTrack.meta.sourcePlaylistId, "playlist-42");
+  assert.equal(Object.hasOwn(ordinaryTrack.meta, "sourcePlaylistId"), false);
+});
+
+
 test(
   "autoplay suggestions are queued after every playlist track in original order",
   async () => {

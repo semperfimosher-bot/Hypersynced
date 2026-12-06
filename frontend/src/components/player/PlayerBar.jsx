@@ -8,6 +8,8 @@ import {
 import * as player from
   "../../audioPlayer.js";
 
+import { isAdminUser } from "../../utils/user.js";
+
 
 import useTrackActionMenu from
   "../../hooks/useTrackActionMenu.js";
@@ -21,8 +23,6 @@ import Icon from
 import MessageNotificationPanel from
   "../ui/MessageNotificationPanel.jsx";
 
-import PlaylistUpdateNotice from
-  "../ui/PlaylistUpdateNotice.jsx";
 
 import TrackArtwork from
   "../ui/TrackArtwork.jsx";
@@ -32,6 +32,8 @@ export default function PlayerBar({
   playlistUpdate,
   onDownloadPlaylistUpdate,
   onDismissPlaylistUpdate,
+  milestoneNotification,
+  onDismissMilestoneNotification,
   currentUser,
   onOpenAuth,
   messageNotifications,
@@ -39,6 +41,7 @@ export default function PlayerBar({
   onOpenNotification,
   onDeleteNotification,
   onRefreshNotifications,
+  onNavigate,
   onEnablePush,
   pushBusy,
   pushEnabled,
@@ -95,8 +98,9 @@ export default function PlayerBar({
   useEffect(() => {
     const handlePlaybackKeys = (event) => {
       if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey || event.defaultPrevented) return;
-      if (document.visibilityState !== "visible" || (typeof document.hasFocus === "function" && !document.hasFocus())) return;
-      if (typeof window.matchMedia === "function" && !window.matchMedia("(pointer: fine)").matches) return;
+      // A delivered keydown already proves the browser window has keyboard focus.
+      // Do not gate keyboard support on the primary pointer: touchscreen laptops
+      // and desktop devices with multiple input types can report pointer: coarse.
 
       const target = event.target;
       const editable = target instanceof Element && target.closest("input:not(.desktop-player-volume-dial__input), textarea, select, [contenteditable='true'], [role='textbox']");
@@ -105,7 +109,8 @@ export default function PlayerBar({
       if (event.key === "ArrowUp" || event.key === "ArrowDown") {
         event.preventDefault();
         keepVolumeDialOpenForAdjustment();
-        setVolume((current) => Math.max(0, Math.min(1, Math.round((current + (event.key === "ArrowUp" ? 0.05 : -0.05)) * 100) / 100)));
+        const delta = event.key === "ArrowUp" ? 0.01 : -0.01;
+        setVolume((current) => Math.max(0, Math.min(1, Math.round((current + delta) * 100) / 100)));
         return;
       }
 
@@ -113,13 +118,16 @@ export default function PlayerBar({
         const current = player.getState();
         if (!current?.trackId) return;
         event.preventDefault();
-        if (event.key === "ArrowLeft") void player.skipToPrevious();
-        else void player.skipToNext();
+        const position = Number.isFinite(current.currentTime) ? current.currentTime : 0;
+        const duration = Number.isFinite(current.duration) && current.duration > 0 ? current.duration : Infinity;
+        const delta = event.key === "ArrowLeft" ? -5 : 5;
+        const nextPosition = Math.max(0, Math.min(duration, position + delta));
+        player.seekTo(nextPosition);
       }
     };
 
-    window.addEventListener("keydown", handlePlaybackKeys);
-    return () => window.removeEventListener("keydown", handlePlaybackKeys);
+    window.addEventListener("keydown", handlePlaybackKeys, true);
+    return () => window.removeEventListener("keydown", handlePlaybackKeys, true);
   }, []);
 
 
@@ -562,6 +570,10 @@ export default function PlayerBar({
 
         <TrackArtwork
           src={displayArtworkUrl}
+          trackId={currentQueueTrack?.id}
+          artworkVersion={currentQueueTrack?.meta?.artworkVersion}
+          artworkSourceUrl={currentQueueTrack?.meta?.artworkSourceUrl}
+          artworkSourceExpiresAt={currentQueueTrack?.meta?.artworkSourceExpiresAt}
           alt={titleText}
           variant={1}
           priority
@@ -697,17 +709,6 @@ export default function PlayerBar({
 
 
       <div className="player-bar__right">
-        <PlaylistUpdateNotice
-          update={playlistUpdate}
-          variant="desktop"
-          onDownload={
-            onDownloadPlaylistUpdate
-          }
-          onDismiss={
-            onDismissPlaylistUpdate
-          }
-        />
-
         <div className="desktop-player-volume-center">
           <button
             type="button"
@@ -733,11 +734,11 @@ export default function PlayerBar({
                   <circle cx="60" cy="60" r="57" fill="#171e22" stroke="#89949a" strokeWidth="2" />
                   <circle cx="60" cy="60" r="51" fill="url(#hs-volume-metal)" stroke="#d0d7da" strokeWidth="1.5" />
                   <circle cx="60" cy="60" r="44" fill="none" stroke="rgba(255,255,255,.28)" strokeWidth="1" />
-                  {Array.from({ length: 25 }, (_, index) => {
-                    const angle = (135 + (270 * index) / 24) * Math.PI / 180;
+                  {Array.from({ length: 101 }, (_, index) => {
+                    const angle = (135 + (270 * index) / 100) * Math.PI / 180;
                     const x = 60 + 49 * Math.cos(angle);
                     const y = 60 + 49 * Math.sin(angle);
-                    const active = index <= Math.round(volume * 24);
+                    const active = index <= Math.round(volume * 100);
                     return <circle key={index} cx={x} cy={y} r={active ? 2.35 : 2} className={active ? "desktop-player-volume-dial__tick is-lit" : "desktop-player-volume-dial__tick"} />;
                   })}
                   <path d={volumeNeedlePath} fill="#05090c" stroke="#1b252b" strokeWidth="0.8" strokeLinejoin="round" />
@@ -785,7 +786,7 @@ export default function PlayerBar({
               size={18}
             />
 
-            {messageNotifications?.unread_count ? (
+            {(messageNotifications?.unread_count || playlistUpdate || milestoneNotification) ? (
               <span
                 className="icon-button__dot"
                 aria-hidden="true"
@@ -803,6 +804,12 @@ export default function PlayerBar({
                 data={
                   messageNotifications
                 }
+                isAdmin={isAdminUser(currentUser)}
+                playlistUpdate={playlistUpdate}
+                onDownloadPlaylistUpdate={onDownloadPlaylistUpdate}
+                onDismissPlaylistUpdate={onDismissPlaylistUpdate}
+                milestoneNotification={milestoneNotification}
+                onDismissMilestoneNotification={onDismissMilestoneNotification}
                 onOpenNotification={(
                   notification,
                 ) => {
@@ -817,6 +824,7 @@ export default function PlayerBar({
                 onDeleteNotification={
                   onDeleteNotification
                 }
+                onNavigate={onNavigate}
                 onEnablePush={
                   onEnablePush
                 }

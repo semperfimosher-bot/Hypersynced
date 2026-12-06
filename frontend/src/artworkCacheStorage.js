@@ -1,3 +1,5 @@
+import { readBoundedResponse } from "./boundedResponse.js";
+
 export const ARTWORK_CACHE_NAME = "hypersynced-http-artwork-v1";
 
 const MAX_ARTWORK_CACHE_ENTRIES = 320;
@@ -6,6 +8,7 @@ const DEFAULT_ARTWORK_CACHE_BYTES = 32 * 1024 * 1024;
 const MAX_ARTWORK_ENTRY_BYTES = 12 * 1024 * 1024;
 const LAST_USED_HEADER = "X-Hypersynced-Last-Used";
 const CACHED_AT_HEADER = "X-Hypersynced-Cached-At";
+const CACHED_SIZE_HEADER = "X-Hypersynced-Size";
 
 function getCacheStorage() {
   return globalThis.caches && typeof globalThis.caches.open === "function"
@@ -19,7 +22,6 @@ async function getArtworkBudgetBytes() {
     const quota = Number(estimate?.quota);
     const usage = Number(estimate?.usage);
     if (!Number.isFinite(quota) || quota <= 0) return DEFAULT_ARTWORK_CACHE_BYTES;
-
     let budget = Math.min(MAX_ARTWORK_CACHE_BYTES, Math.max(8 * 1024 * 1024, quota * 0.08));
     if (Number.isFinite(usage) && usage / quota >= 0.9) {
       budget = Math.min(budget, Math.max(4 * 1024 * 1024, quota * 0.03));
@@ -30,15 +32,13 @@ async function getArtworkBudgetBytes() {
   }
 }
 
-async function readResponseSize(response) {
-  const rawLength = response.headers.get("Content-Length");
-  const length = rawLength === null || rawLength.trim() === "" ? NaN : Number(rawLength);
-  if (Number.isFinite(length) && length >= 0) return length;
-  try {
-    return (await response.clone().blob()).size;
-  } catch {
-    return 0;
-  }
+function readStoredArtworkSize(response) {
+  const raw = response.headers.get(CACHED_SIZE_HEADER);
+  if (raw == null) return MAX_ARTWORK_ENTRY_BYTES + 1;
+  const size = Number(raw);
+  return Number.isSafeInteger(size) && size >= 0
+    ? size
+    : MAX_ARTWORK_ENTRY_BYTES + 1;
 }
 
 async function trimArtworkCache(cache, budgetBytes, keepUrl = null) {
@@ -49,7 +49,11 @@ async function trimArtworkCache(cache, budgetBytes, keepUrl = null) {
   for (const request of requests) {
     const response = await cache.match(request);
     if (!response) continue;
-    const bytes = await readResponseSize(response);
+    const bytes = readStoredArtworkSize(response);
+    if (bytes > MAX_ARTWORK_ENTRY_BYTES) {
+      await cache.delete(request);
+      continue;
+    }
     const lastUsed = Number(response.headers.get(LAST_USED_HEADER))
       || Number(response.headers.get(CACHED_AT_HEADER))
       || 0;
@@ -76,18 +80,45 @@ export async function getArtworkCacheResponse(requestOrUrl) {
     const cached = await cache.match(requestOrUrl);
     if (!cached) return null;
 
+    // Never return a CacheStorage response whose stream has also been handed
+    // to cache.put(). Materialize one bounded byte buffer, then create two
+    // independent Response bodies: one for the browser and one for CacheStorage.
+    const bytes = await readBoundedResponse(cached.clone(), MAX_ARTWORK_ENTRY_BYTES);
+    if (!bytes.byteLength) {
+      await cache.delete(requestOrUrl);
+      return null;
+    }
+
+    const headers = new Headers(cached.headers);
+    const storedSize = headers.get(CACHED_SIZE_HEADER);
+    if (storedSize == null) {
+      headers.set("Content-Length", String(bytes.byteLength));
+      headers.set(CACHED_SIZE_HEADER, String(bytes.byteLength));
+    } else {
+      const size = Number(storedSize);
+      if (!Number.isSafeInteger(size) || size !== bytes.byteLength || size > MAX_ARTWORK_ENTRY_BYTES) {
+        await cache.delete(requestOrUrl);
+        return null;
+      }
+    }
+
     const now = Date.now();
-    const lastUsed = Number(cached.headers.get(LAST_USED_HEADER)) || 0;
+    const lastUsed = Number(headers.get(LAST_USED_HEADER)) || 0;
     if (now - lastUsed >= 60 * 1000) {
-      const headers = new Headers(cached.headers);
       headers.set(LAST_USED_HEADER, String(now));
-      await cache.put(requestOrUrl, new Response(cached.clone().body, {
+      const storedResponse = new Response(bytes.slice(0), {
         status: cached.status,
         statusText: cached.statusText,
         headers,
-      })).catch(() => {});
+      });
+      await cache.put(requestOrUrl, storedResponse);
     }
-    return cached;
+
+    return new Response(bytes, {
+      status: cached.status,
+      statusText: cached.statusText,
+      headers,
+    });
   } catch {
     return null;
   }
@@ -98,25 +129,28 @@ export async function putArtworkCacheResponse(requestOrUrl, response, {
 } = {}) {
   const storage = getCacheStorage();
   if (!storage || !response?.ok || response.type === "opaque") return false;
-
   const contentType = response.headers.get("Content-Type") || "";
   if (!contentType.toLowerCase().startsWith("image/")) return false;
 
   try {
-    const bytes = await readResponseSize(response);
-    if (!bytes || bytes > Math.min(maxBytes, MAX_ARTWORK_ENTRY_BYTES)) return false;
+    const allowedBytes = Math.min(maxBytes, MAX_ARTWORK_ENTRY_BYTES);
+    // Consume the original stream with a hard bound. Cloning before this read
+    // would tee the body and could buffer the unread branch without a limit.
+    const bytes = await readBoundedResponse(response, allowedBytes);
+    if (!bytes.byteLength) return false;
 
     const budget = await getArtworkBudgetBytes();
-    if (bytes > budget) return false;
+    if (bytes.byteLength > budget) return false;
 
     const cache = await storage.open(ARTWORK_CACHE_NAME);
     const headers = new Headers(response.headers);
     const now = Date.now();
     if (!headers.has(CACHED_AT_HEADER)) headers.set(CACHED_AT_HEADER, String(now));
     headers.set(LAST_USED_HEADER, String(now));
-    if (!headers.has("Content-Length")) headers.set("Content-Length", String(bytes));
+    headers.set("Content-Length", String(bytes.byteLength));
+    headers.set(CACHED_SIZE_HEADER, String(bytes.byteLength));
 
-    await cache.put(requestOrUrl, new Response(response.clone().body, {
+    await cache.put(requestOrUrl, new Response(bytes, {
       status: response.status,
       statusText: response.statusText,
       headers,

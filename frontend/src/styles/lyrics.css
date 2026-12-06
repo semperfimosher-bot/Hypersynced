@@ -684,7 +684,7 @@
    DESKTOP RIGHT RAIL LYRICS
    ========================================================= */
 
-@media (min-width: 980px) {
+@media (min-width: 768px) {
 
   .right-rail-panel {
     min-height: 0;

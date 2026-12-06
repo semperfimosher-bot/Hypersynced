@@ -12,7 +12,6 @@ import {
   ensureMediaRecord,
   getArtwork,
   getDownloadJobs,
-  getMediaChunk,
   getMediaRecord,
   getMediaPinReferences,
   getPinnedMediaRecords,
@@ -26,11 +25,8 @@ import {
 } from "./mediaStore.js";
 
 import {
-  cacheNetworkMediaResponse,
-} from "./mediaNetworkCache.js";
-
-import {
   buildPersistedPlaylistDownloadSnapshot,
+  isVisiblePlaylistDownloadJob,
 } from "./playlistDownloadUpdates.js";
 
 import {
@@ -857,115 +853,6 @@ function trackMimeType(
 }
 
 
-async function fetchAudioRange({
-  trackId,
-  byteStart,
-  byteEnd,
-  signal,
-}) {
-  const headers = {
-    Range:
-      `bytes=${byteStart}-${byteEnd}`,
-  };
-
-  /*
-   * Offline downloads intentionally use HyperSync's
-   * same-origin Range endpoint. Fetching a presigned B2
-   * URL directly requires bucket CORS and fails in local
-   * development when B2 omits Access-Control-Allow-Origin.
-   */
-  const response =
-    await fetch(
-      buildApiUrl(
-        "/api/audio/" +
-          encodeURIComponent(
-            trackId,
-          ),
-      ),
-      {
-        method: "GET",
-        credentials: "include",
-        cache: "no-cache",
-        headers,
-        signal,
-      },
-    );
-
-  if (
-    response.status !==
-      206
-  ) {
-    throw new Error(
-      `Unable to download audio range (${response.status}).`,
-    );
-  }
-
-  return response;
-}
-
-
-async function isWindowCached({
-  trackId,
-  mediaVersion,
-  byteStart,
-  byteEnd,
-  fileSize,
-}) {
-  const firstChunkIndex =
-    Math.floor(
-      byteStart /
-        MEDIA_CHUNK_SIZE,
-    );
-
-  const lastChunkIndex =
-    Math.floor(
-      byteEnd /
-        MEDIA_CHUNK_SIZE,
-    );
-
-  for (
-    let chunkIndex =
-      firstChunkIndex;
-    chunkIndex <=
-    lastChunkIndex;
-    chunkIndex += 1
-  ) {
-    const expectedStart =
-      chunkIndex *
-      MEDIA_CHUNK_SIZE;
-
-    const expectedEnd =
-      Math.min(
-        expectedStart +
-          MEDIA_CHUNK_SIZE -
-          1,
-        fileSize - 1,
-      );
-
-    const chunk =
-      await getMediaChunk(
-        trackId,
-        mediaVersion,
-        chunkIndex,
-      );
-
-    if (
-      !chunk ||
-      chunk.byteStart !==
-        expectedStart ||
-      chunk.byteLength !==
-        (
-          expectedEnd -
-          expectedStart +
-          1
-        )
-    ) {
-      return false;
-    }
-  }
-
-  return true;
-}
 
 
 async function cacheTrackArtwork(
@@ -1831,26 +1718,7 @@ export async function getDownloadedPlaylists(
 
   const playlistJobs =
     jobs
-      .filter(
-        (job) =>
-          job?.state ===
-            "complete" &&
-          String(
-            job?.ownerKey ??
-            "",
-          ) ===
-            normalizedOwnerKey &&
-          (
-            job?.kind ===
-              "playlist" ||
-            String(
-              job?.id ??
-              "",
-            ).startsWith(
-              "playlist:",
-            )
-          ),
-      )
+.filter((job) => isVisiblePlaylistDownloadJob(job, normalizedOwnerKey))
       .sort(
         (first, second) =>
           Number(
@@ -2013,15 +1881,10 @@ export async function getDownloadedPlaylists(
             downloaded:
               true,
             offlineComplete:
-              tracks.every(
-                (track) =>
-                  track.offlineComplete,
-              ),
+              job.state === "complete" && tracks.every((track) => track.offlineComplete),
             offlineDownloadIncomplete:
-              tracks.some(
-                (track) =>
-                  !track.offlineComplete,
-              ),
+              job.state !== "complete" || tracks.some((track) => !track.offlineComplete),
+            download_state: job.state,
             is_offline_download:
               true,
           };
@@ -2311,6 +2174,8 @@ export async function downloadTrackForOffline(
     );
   }
 
+  const { downloadRangeWithRetry } = await import("./offlineDownloadRange.js");
+
   const downloadWindows =
     [];
 
@@ -2368,33 +2233,7 @@ export async function downloadTrackForOffline(
         byteStart +
         1;
 
-      const cached =
-        await isWindowCached({
-          trackId,
-          mediaVersion,
-          byteStart,
-          byteEnd,
-          fileSize,
-        });
-
-      if (!cached) {
-        const response =
-          await fetchAudioRange({
-            trackId,
-            byteStart,
-            byteEnd,
-            signal,
-          });
-
-        await cacheNetworkMediaResponse({
-          response,
-          trackId,
-          mediaVersion,
-          byteStart,
-          byteEnd,
-          fileSize,
-        });
-      }
+      await downloadRangeWithRetry({ trackId, mediaVersion, byteStart, byteEnd, fileSize, signal }, signal);
 
       completedBytes +=
         windowLength;
@@ -3196,6 +3035,8 @@ export async function downloadTracksForOffline(
   let nextIndex =
     0;
 
+  const failedTracks = [];
+
   const workerCount =
     getOfflineDownloadWorkerCount(
       pendingTracks.length,
@@ -3237,65 +3078,26 @@ export async function downloadTracksForOffline(
           track,
         );
 
-      const record =
-        await downloadTrackForOffline(
-          track,
-          {
-            signal:
-              workerController.signal,
-            skipStorageCheck:
-              true,
-            pinRef:
-              downloadPinRef,
-            onProgress: ({
-              downloadedBytes,
-            }) => {
-              progressByKey.set(
-                identity.key,
-                downloadedBytes,
-              );
-
-              report(
-                identity.trackId,
-              );
-            },
-          },
-        );
-
-      results[index] =
-        record;
-
-      progressByKey.set(
-        identity.key,
-        trackFileSize(
-          track,
-        ),
-      );
-
-      completedKeys.add(
-        identity.key,
-      );
-
-      report(
-        identity.trackId,
-      );
-
-      await saveDownloadJob({
-        id:
-          normalizedJobId,
-        state:
-          "downloading",
-        totalBytes,
-        downloadedBytes:
-          downloadedBytesNow(),
-        trackKeys:
-          uniqueTracks.map(
-            (item) =>
-              trackIdentity(
-                item,
-              ).key,
-          ),
-      });
+      try {
+        const record = await downloadTrackForOffline(track, {
+          signal: workerController.signal, skipStorageCheck: true, pinRef: downloadPinRef,
+          onProgress: ({ downloadedBytes }) => { progressByKey.set(identity.key, downloadedBytes); report(identity.trackId); },
+        });
+        results[index] = record;
+        progressByKey.set(identity.key, trackFileSize(track)); completedKeys.add(identity.key); report(identity.trackId);
+        await saveDownloadJob({ id: normalizedJobId, state: "downloading", totalBytes, downloadedBytes: downloadedBytesNow(), trackKeys: uniqueTracks.map((item) => trackIdentity(item).key) });
+      } catch (error) {
+        if (workerController.signal.aborted || error?.name === "AbortError") throw error;
+        const pinned = await isTrackDownloaded(track, { pinRef: downloadPinRef }).catch(() => false);
+        const partialRecord = await getMediaRecord(identity.trackId, identity.mediaVersion).catch(() => null);
+        if (pinned) {
+          progressByKey.set(identity.key, trackFileSize(track)); completedKeys.add(identity.key); results[index] = partialRecord;
+        } else {
+          progressByKey.set(identity.key, Math.max(Number(progressByKey.get(identity.key)) || 0, Math.min(trackFileSize(track), Number(partialRecord?.cachedBytes) || 0)));
+          failedTracks.push({ trackId: identity.trackId, error });
+        }
+        report(identity.trackId);
+      }
     }
   }
 
@@ -3316,6 +3118,12 @@ export async function downloadTracksForOffline(
         },
       ),
     );
+
+    if (failedTracks.length) {
+      const error = new Error(failedTracks.length + " track(s) could not be downloaded. Completed tracks remain saved; retry the playlist to continue.");
+      error.failedTrackIds = failedTracks.map((item) => item.trackId);
+      throw error;
+    }
 
     if (!mergeExistingPlaylistTracks) {
       await releaseObsoletePlaylistPins();
@@ -3390,6 +3198,7 @@ export async function downloadTracksForOffline(
     );
 
     report();
+    emitOfflineDownloadsChanged();
 
     throw error;
   } finally {

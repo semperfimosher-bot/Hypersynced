@@ -1344,3 +1344,56 @@ test("service worker artwork cache avoids repeated revalidation storms", async (
     else globalThis.caches = originalCaches;
   }
 });;
+
+
+test("service worker uses short-lived batch artwork sources and caches by stable track/version route", async () => {
+  const serviceWorker = await loadServiceWorkerModule();
+  const originalCaches = globalThis.caches;
+  const entries = new Map();
+  const cache = {
+    match: async (request) => entries.get(request.url)?.clone() ?? null,
+    put: async (request, response) => entries.set(request.url, response.clone()),
+    keys: async () => [...entries.keys()].map((url) => new Request(url)),
+    delete: async (request) => entries.delete(request.url),
+  };
+  globalThis.caches = { open: async () => cache };
+  try {
+    const expiresAt = Date.now() + 5 * 60 * 1000;
+    let requested = "";
+    const sourceUrl = "https://storage.example/cover.jpg?sig=short";
+    const route = new Request("https://app.example/__hypersync/artwork/batch-track?v=cover-1&src=" + encodeURIComponent(sourceUrl) + "&exp=" + Math.floor(expiresAt / 1000));
+    const response = await serviceWorker.handleArtworkRequest(route, async (request) => {
+      requested = request.url;
+      return new Response(new Uint8Array([1, 2, 3]), { headers: { "Content-Type": "image/jpeg" } });
+    });
+    assert.equal(response.status, 200);
+    assert.equal(requested, "https://storage.example/cover.jpg?sig=short");
+    const stableCacheKey = "https://app.example/api/catalog/tracks/batch-track/artwork?v=cover-1";
+    assert.ok(entries.has(stableCacheKey), "image bytes should be stored under the stable API identity");
+    const cached = await serviceWorker.handleArtworkRequest(route, async () => { throw new Error("fresh stable cache should avoid network"); });
+    assert.equal(cached.status, 200);
+    assert.equal(cached.body.locked, false, "cached artwork response body must remain unlocked for FetchEvent.respondWith");
+    assert.deepEqual(Array.from(new Uint8Array(await cached.arrayBuffer())), [1, 2, 3]);
+  } finally {
+    if (originalCaches === undefined) delete globalThis.caches;
+    else globalThis.caches = originalCaches;
+  }
+});
+
+
+test("artwork remains displayable when storage CORS blocks service-worker caching", async () => {
+  const serviceWorker = await loadServiceWorkerModule();
+  const originalCaches = globalThis.caches;
+  const cache = { match: async () => null, put: async () => {}, keys: async () => [], delete: async () => true };
+  globalThis.caches = { open: async () => cache };
+  try {
+    const sourceUrl = "https://storage.example/cover.jpg?sig=cors-fallback";
+    const route = new Request("https://app.example/__hypersync/artwork/cors-track?v=cover-2&src=" + encodeURIComponent(sourceUrl) + "&exp=" + Math.floor((Date.now() + 300000) / 1000));
+    const response = await serviceWorker.handleArtworkRequest(route, async () => { throw new TypeError("CORS blocked"); });
+    assert.equal(response.status, 302);
+    assert.equal(response.headers.get("Location"), sourceUrl);
+  } finally {
+    if (originalCaches === undefined) delete globalThis.caches;
+    else globalThis.caches = originalCaches;
+  }
+});

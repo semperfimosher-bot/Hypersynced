@@ -569,3 +569,29 @@ test("library audio warming queues unique tracks with stable media metadata only
   assert.equal(warmCache.warmLibraryPlaylistTracks(tracks), 0);
   warmCache.clearLibraryAudioWarmQueue();
 });
+
+
+test("playback warmup never consumes a full-file 200 response for a byte-range request", async () => {
+  const mediaStore = await import("./mediaStore.js");
+  const mediaPlayback = await loadMediaPlaybackModule();
+  const trackId = "range-warm-reject-200";
+  let bodyConsumed = false;
+  let bodyCancelled = false;
+  const result = await mediaPlayback.warmTrackPlayback(trackId, {
+    mediaVersion: "range-warm-version",
+    mimeType: "audio/mpeg",
+    fileSize: mediaStore.MEDIA_CHUNK_SIZE * 4,
+    durationSeconds: 120,
+  }, {
+    useStableMediaRoute: true,
+    fetchImpl: async () => ({
+      ok: true,
+      status: 200,
+      body: { async cancel() { bodyCancelled = true; } },
+      async arrayBuffer() { bodyConsumed = true; return new ArrayBuffer(mediaStore.MEDIA_CHUNK_SIZE * 4); },
+    }),
+  });
+  assert.equal(result.warmed, false);
+  assert.equal(bodyConsumed, false, "a server ignoring Range must not cause a full track download during warmup");
+  assert.equal(bodyCancelled, true, "the ignored full-file response should be cancelled immediately");
+});

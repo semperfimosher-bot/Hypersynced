@@ -23,6 +23,12 @@ function sanitizeQueue(queue) {
           fileSize: meta.fileSize ?? meta.file_size ?? null,
           mediaVersion: meta.mediaVersion ?? meta.media_version ?? null,
           artworkVersion: meta.artworkVersion ?? meta.artwork_version ?? null,
+          ...(meta.artworkSourceUrl != null || meta.artwork_source_url != null
+            ? { artworkSourceUrl: meta.artworkSourceUrl ?? meta.artwork_source_url }
+            : {}),
+          ...(meta.artworkSourceExpiresAt != null || meta.artwork_source_expires_at != null
+            ? { artworkSourceExpiresAt: meta.artworkSourceExpiresAt ?? meta.artwork_source_expires_at }
+            : {}),
           durationSeconds: meta.durationSeconds ?? meta.duration_seconds ?? null,
           catalogTrackId: meta.catalogTrackId ?? meta.catalog_track_id ?? null,
           title: meta.title ?? "",

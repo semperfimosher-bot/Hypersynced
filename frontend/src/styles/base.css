@@ -635,68 +635,62 @@ svg {
   display: grid;
   overflow: hidden;
   place-items: center;
-  border:
-    1px solid
-    rgba(85, 183, 235, 0.2);
+  border: 1px solid rgba(36, 133, 220, 0.32);
   border-radius: 10px;
   background:
-    radial-gradient(
-      circle at 50% 30%,
-      rgba(0, 140, 255, 0.18),
-      transparent 48%
-    ),
-    linear-gradient(
-      145deg,
-      #071520,
-      #02070c
-    );
+    radial-gradient(ellipse at 50% 48%, rgba(8, 123, 255, .34), rgba(6, 58, 157, .12) 42%, transparent 72%),
+    linear-gradient(145deg, #061b4b, #03123a 52%, #02091e);
 }
 
-.cover-placeholder svg {
-  width: 100%;
-  height: 100%;
+.cover-placeholder__loading {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(5px, 1.8vw, 9px);
+  filter: drop-shadow(0 0 8px rgba(0, 174, 255, .55));
+  pointer-events: none;
 }
-
-.cover-placeholder--2 {
-  background:
-    radial-gradient(
-      circle at 70% 22%,
-      rgba(128, 74, 255, 0.22),
-      transparent 42%
-    ),
-    linear-gradient(
-      145deg,
-      #11102a,
-      #04060d
-    );
+.cover-placeholder__loading span {
+  width: clamp(6px, 13%, 11px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #62dfff;
+  box-shadow: 0 0 7px rgba(0, 190, 255, .8), 0 0 16px rgba(0, 112, 255, .45);
+  opacity: .42;
+  transform: scale(.78);
+  animation: cover-dot-pulse 1.12s ease-in-out infinite;
 }
-
-.cover-placeholder--3 {
-  background:
-    radial-gradient(
-      circle at 25% 25%,
-      rgba(122, 216, 255, 0.2),
-      transparent 42%
-    ),
-    linear-gradient(
-      145deg,
-      #122432,
-      #03070c
-    );
+.cover-placeholder__loading span:nth-child(2) {
+  animation-delay: .16s;
+  background: #36c9ff;
 }
-
-.cover-placeholder--4 {
-  background:
-    radial-gradient(
-      circle at 68% 30%,
-      rgba(0, 89, 255, 0.24),
-      transparent 40%
-    ),
-    linear-gradient(
-      145deg,
-      #071128,
-      #02050b
-    );
+.cover-placeholder__loading span:nth-child(3) {
+  animation-delay: .32s;
+  background: #a4edff;
+}
+@keyframes cover-dot-pulse {
+  0%, 100% { opacity: .42; transform: scale(.78); }
+  36% { opacity: 1; transform: scale(1.28); }
+  62% { opacity: .58; transform: scale(.92); }
+}
+.cover-placeholder::before {
+  position: absolute;
+  inset: -8%;
+  content: "";
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cdefs%3E%3Cpattern id='h' width='26' height='30' patternUnits='userSpaceOnUse'%3E%3Cpath d='M13 0 26 7.5v15L13 30 0 22.5v-15Z' fill='none' stroke='%23087de9' stroke-opacity='.62' stroke-width='.65'/%3E%3C/pattern%3E%3ClinearGradient id='f' x2='0' y2='1'%3E%3Cstop stop-color='%2302091e' stop-opacity='.5'/%3E%3Cstop offset='.48' stop-color='%2302091e' stop-opacity='0'/%3E%3Cstop offset='1' stop-color='%2302091e' stop-opacity='.68'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath fill='url(%23h)' d='M0 0h100v100H0z'/%3E%3Cpath fill='url(%23f)' d='M0 0h100v100H0z'/%3E%3C/svg%3E");
+  background-size: 100% 100%;
+  animation: cover-hex-drift 24s linear infinite;
+  pointer-events: none;
+}
+@keyframes cover-hex-drift {
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(-3px, 2px, 0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cover-placeholder::before { animation: none; }
+  .cover-placeholder__loading span { animation: none; opacity: .8; transform: none; }
 }
 
 .track-artwork-shell {
@@ -8042,7 +8036,7 @@ button.hs-shared-music-card:active {
   }
 }
 
-@media (min-width: 980px) {
+@media (min-width: 768px) {
   .hs-message-thread__back--desktop {
     display: inline-flex !important;
   }
@@ -8466,7 +8460,7 @@ button.hs-shared-music-card:active {
   font-weight: 850;
 }
 
-@media (min-width: 980px) {
+@media (min-width: 768px) {
   .desktop-player-install-button {
     display: grid;
 
@@ -9623,3 +9617,98 @@ body,
     padding-right: 2px;
   }
 }
+
+.message-notification-local-icon {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  flex: 0 0 34px;
+  border-radius: 9px;
+  color: #35c9f5;
+  background: rgba(16, 151, 204, .12);
+}
+.message-notification-local-actions {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-left: auto;
+}
+.message-notification-local-actions button {
+  min-height: 32px;
+  padding: 0 11px;
+  border: 1px solid rgba(51, 190, 232, .35);
+  border-radius: 7px;
+  color: #bcefff;
+  background: #062237;
+  font: inherit;
+  font-size: 11px;
+  cursor: pointer;
+}
+.message-notification-local-actions button:last-child {
+  width: 30px;
+  padding: 0;
+  border-color: transparent;
+  color: #829aa9;
+  background: transparent;
+}
+.message-notification-local-actions button:disabled {
+  opacity: .55;
+  cursor: default;
+}
+.message-notification-row--milestone .message-notification-row__open,
+.message-notification-row--download-update .message-notification-row__open {
+  cursor: default;
+}
+.message-notification-row--milestone .message-notification-row__open > span:nth-child(2),
+.message-notification-row--download-update .message-notification-row__open > span:nth-child(2) {
+  min-width: 0;
+}
+.message-notification-row--milestone .message-notification-row__open em,
+.message-notification-row--download-update .message-notification-row__open em {
+  display: block;
+  margin-top: 3px;
+  color: #91aabb;
+  font-style: normal;
+  font-size: 11px;
+}
+.message-notification-row--milestone .message-notification-row__open small,
+.message-notification-row--download-update .message-notification-row__open small {
+  display: block;
+  margin-top: 4px;
+  color: #5e879c;
+  font-size: 10px;
+}
+.message-notification-list--local {
+  margin-bottom: 8px;
+}
+.message-notification-local {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px;
+  border-bottom: 1px solid rgba(66, 155, 192, .08);
+  color: #35c9f5;
+}
+.message-notification-local > span {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+  gap: 3px;
+}
+.message-notification-local em,
+.message-notification-local small {
+  color: #91aabb;
+  font-size: 11px;
+  font-style: normal;
+}
+.message-notification-local button {
+  border: 0;
+  border-radius: 6px;
+  padding: 6px 9px;
+  color: #bcefff;
+  background: #062237;
+  cursor: pointer;
+}
+.message-notification-local button:disabled { opacity: .5; cursor: default; }
+

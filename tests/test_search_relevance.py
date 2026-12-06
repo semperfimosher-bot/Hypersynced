@@ -228,14 +228,14 @@ async def test_artist_search_uses_cached_generated_playlist_without_generating(
     artist_name = f"Cached Artist {run_id}"
     session_factory = get_session_factory()
     cache_lookups: list[str] = []
-    queued_jobs: list[tuple[object, tuple[str, ...]]] = []
+    queued_jobs: list[tuple[object, tuple[str, ...], bool]] = []
 
     async def cached_playlist(session, requested_artist):
         cache_lookups.append(requested_artist)
         return None
 
-    async def enqueue(session, track_id, *, kinds):
-        queued_jobs.append((track_id, kinds))
+    async def enqueue(session, track_id, *, kinds, refresh_existing=False):
+        queued_jobs.append((track_id, kinds, refresh_existing))
 
     monkeypatch.setattr(
         search_routes,
@@ -279,4 +279,5 @@ async def test_artist_search_uses_cached_generated_playlist_without_generating(
     assert cache_lookups == [artist_name]
     assert len(queued_jobs) == 1
     assert queued_jobs[0][1] == ("playlists",)
+    assert queued_jobs[0][2] is True
 

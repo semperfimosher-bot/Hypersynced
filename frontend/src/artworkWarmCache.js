@@ -1,20 +1,31 @@
 import { resolveArtworkUrl } from "./artworkUrl.js";
+import { refreshSearchArtwork } from "./searchArtworkCache.js";
+import { enqueueResourceWarmTask } from "./resourceWarmScheduler.js";
 
 const MAX_WARMED_ARTWORK_URLS = 600;
 const PERSISTED_ARTWORK_URLS_KEY = "hypersynced:warmed-artwork-urls:v1";
 const PERSISTED_ARTWORK_URL_LIMIT = 600;
+const ARTWORK_REWARM_AFTER_MS = 12 * 60 * 60 * 1000;
 const MAX_PRECONNECTED_ORIGINS = 4;
-
-const warmedArtworkUrls = new Set();
+const MAX_PREFETCH_PER_BATCH = 24;
+const warmedArtworkUrls = new Map();
 const warmedArtworkOrigins = new Set();
+const pendingArtworkUrls = new Set();
 
 function readPersistedArtworkUrls() {
   try {
     const raw = globalThis.localStorage?.getItem(PERSISTED_ARTWORK_URLS_KEY);
-    const urls = raw ? JSON.parse(raw) : [];
-    return Array.isArray(urls)
-      ? urls.filter((url) => typeof url === "string").slice(-PERSISTED_ARTWORK_URL_LIMIT)
-      : [];
+    const saved = raw ? JSON.parse(raw) : [];
+    if (!Array.isArray(saved)) return [];
+    const now = Date.now();
+    return saved
+      .filter((entry) =>
+        entry &&
+        typeof entry.url === "string" &&
+        Number.isFinite(Number(entry.warmedAt)) &&
+        now - Number(entry.warmedAt) < ARTWORK_REWARM_AFTER_MS
+      )
+      .slice(-PERSISTED_ARTWORK_URL_LIMIT);
   } catch {
     return [];
   }
@@ -22,13 +33,17 @@ function readPersistedArtworkUrls() {
 
 function persistWarmedArtworkUrls() {
   try {
-    const urls = [...warmedArtworkUrls].slice(-PERSISTED_ARTWORK_URL_LIMIT);
-    globalThis.localStorage?.setItem(PERSISTED_ARTWORK_URLS_KEY, JSON.stringify(urls));
-  } catch {}
+    const saved = [...warmedArtworkUrls.entries()]
+      .slice(-PERSISTED_ARTWORK_URL_LIMIT)
+      .map(([url, warmedAt]) => ({ url, warmedAt }));
+    globalThis.localStorage?.setItem(PERSISTED_ARTWORK_URLS_KEY, JSON.stringify(saved));
+  } catch {
+    // Persistence is an optimization; in-memory warming must remain available.
+  }
 }
 
 function rawArtwork(track) {
-  return track?.artwork_url ?? track?.artworkUrl ?? null;
+  return track && typeof track === "object" ? resolveArtworkUrl(track) : null;
 }
 
 function primeArtworkOrigin(rawUrl) {
@@ -43,18 +58,21 @@ function primeArtworkOrigin(rawUrl) {
   }
   if (url.protocol !== "https:" && url.protocol !== "http:") return false;
 
-  const baseOrigin = (() => {
-    try {
-      return new URL(document.baseURI || globalThis.location?.href).origin;
-    } catch {
-      return "";
-    }
-  })();
-  if (!url.origin || url.origin === baseOrigin || warmedArtworkOrigins.has(url.origin)) return false;
-  if (warmedArtworkOrigins.size >= MAX_PRECONNECTED_ORIGINS) return false;
+  let baseOrigin = "";
+  try {
+    baseOrigin = new URL(document.baseURI || globalThis.location?.href).origin;
+  } catch {
+    // Let the browser apply its default connection policy.
+  }
+  if (
+    !url.origin ||
+    url.origin === baseOrigin ||
+    warmedArtworkOrigins.has(url.origin) ||
+    warmedArtworkOrigins.size >= MAX_PRECONNECTED_ORIGINS
+  ) {
+    return false;
+  }
 
-  // These hints establish DNS/TLS ahead of an image request without fetching
-  // artwork, calling the API, or touching the database.
   const dns = document.createElement("link");
   dns.rel = "dns-prefetch";
   dns.href = url.origin;
@@ -70,28 +88,67 @@ function primeArtworkOrigin(rawUrl) {
   return true;
 }
 
-// Prepare a small number of likely artwork origins. This intentionally does
-// not create Image objects or download image bytes: visible img elements make
-// the actual request, and the browser's HTTP cache reuses the response later.
-export function warmArtworkUrls(rawUrls, limit = 8, _priority = false) {
+function scheduleArtworkFetch(url, priority) {
+  const task = enqueueResourceWarmTask(`artwork:${url}`, {
+    owner: "artwork",
+    priority: priority ? 80 : 20,
+    run: async () => {
+      try {
+        const blob = await refreshSearchArtwork(url);
+        if (!blob) {
+          warmedArtworkUrls.delete(url);
+          persistWarmedArtworkUrls();
+        }
+        return blob;
+      } finally {
+        pendingArtworkUrls.delete(url);
+      }
+    },
+  });
+
+  if (!task.accepted) {
+    warmedArtworkUrls.delete(url);
+    persistWarmedArtworkUrls();
+    return false;
+  }
+  pendingArtworkUrls.add(url);
+  const clearFailedWarm = () => {
+    warmedArtworkUrls.delete(url);
+    pendingArtworkUrls.delete(url);
+    persistWarmedArtworkUrls();
+  };
+  void task.promise.then((result) => {
+    if (result?.skipped) clearFailedWarm();
+  }).catch(clearFailedWarm);
+  return true;
+}
+
+export function warmArtworkUrls(rawUrls, limit = 8, priority = false) {
   if (!Array.isArray(rawUrls) || !globalThis.document?.head) return 0;
-  const batchLimit = Math.min(32, Math.max(0, Number(limit) || 0));
+  const batchLimit = Math.min(MAX_PREFETCH_PER_BATCH, Math.max(0, Number(limit) || 0));
   let prepared = 0;
 
   for (const raw of rawUrls) {
     if (prepared >= batchLimit) break;
     const url = resolveArtworkUrl(raw);
-    if (!url || warmedArtworkUrls.has(url)) continue;
+    if (!url) continue;
 
-    warmedArtworkUrls.add(url);
-    primeArtworkOrigin(url);
-    while (warmedArtworkUrls.size > MAX_WARMED_ARTWORK_URLS) {
-      warmedArtworkUrls.delete(warmedArtworkUrls.values().next().value);
+    if (warmedArtworkUrls.has(url)) {
+      if (priority && pendingArtworkUrls.has(url)) scheduleArtworkFetch(url, true);
+      continue;
     }
-    prepared += 1;
+
+    warmedArtworkUrls.set(url, Date.now());
+    primeArtworkOrigin(url);
+    if (scheduleArtworkFetch(url, priority)) {
+      while (warmedArtworkUrls.size > MAX_WARMED_ARTWORK_URLS) {
+        warmedArtworkUrls.delete(warmedArtworkUrls.keys().next().value);
+      }
+      prepared += 1;
+    }
   }
 
-  if (prepared > 0) persistWarmedArtworkUrls();
+  if (prepared) persistWarmedArtworkUrls();
   return prepared;
 }
 
@@ -104,8 +161,9 @@ export function warmPlaylistArtwork(playlists, limit = 8) {
   if (!Array.isArray(playlists)) return 0;
   const urls = [];
   for (const playlist of playlists) {
-    if (Array.isArray(playlist?.tracks) && playlist.tracks.length) {
-      urls.push(...playlist.tracks.slice(0, 4).map(rawArtwork));
+    const tracks = Array.isArray(playlist?.tracks) ? playlist.tracks : [];
+    if (tracks.length) {
+      urls.push(...tracks.slice(0, 4).map(rawArtwork));
     } else if (Array.isArray(playlist?.artwork_urls) && playlist.artwork_urls.length) {
       urls.push(...playlist.artwork_urls.slice(0, 4));
     } else if (playlist?.artwork_url || playlist?.artworkUrl) {
@@ -115,8 +173,8 @@ export function warmPlaylistArtwork(playlists, limit = 8) {
   return warmArtworkUrls(urls, limit, true);
 }
 
-// Reuse only the previous session's origins; this creates connection hints,
-// not image requests. Actual artwork remains lazy until a visible row needs it.
 if (globalThis.document?.head) {
-  warmArtworkUrls(readPersistedArtworkUrls(), 8, true);
+  for (const entry of readPersistedArtworkUrls()) {
+    warmedArtworkUrls.set(entry.url, Number(entry.warmedAt));
+  }
 }

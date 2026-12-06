@@ -88,6 +88,8 @@ async def test_catalog_returns_stable_artwork_and_signed_audio_urls(
 
     def fake_sign(
         object_key,
+        *,
+        ttl_seconds=None,
     ):
         return f"https://s3.example.test/bucket/{object_key}?X-Amz-Signature=test"
 
@@ -123,6 +125,8 @@ async def test_catalog_returns_stable_artwork_and_signed_audio_urls(
     assert payload[0]["artwork_url"] == (
         f"/api/catalog/tracks/{track_id}/artwork"
     )
+    assert payload[0]["artwork_source_url"].startswith("https://s3.example.test/bucket/artwork/fast-song.jpg")
+    assert payload[0]["artwork_source_expires_at"] > 0
 
     assert payload[0]["mime_type"] == ("audio/mpeg")
 
@@ -327,8 +331,10 @@ async def test_artwork_proxy_redirects_to_b2_without_server_side_stream(
         "https://b2.example.test/artwork/private.jpg?signature=test"
     )
     assert response.headers["cache-control"] == (
-        "public, max-age=3600, stale-while-revalidate=7200"
+        "no-store, no-cache, must-revalidate, max-age=0"
     )
+    assert response.headers["cdn-cache-control"] == "no-store"
+    assert response.headers["surrogate-control"] == "no-store"
 
 
 @pytest.mark.asyncio

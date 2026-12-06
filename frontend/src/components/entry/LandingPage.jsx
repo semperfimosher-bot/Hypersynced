@@ -120,7 +120,7 @@ export default function LandingPage() {
             <button
               className="hs-entry-platform-card"
               type="button"
-              onClick={() => openBrowserApp({ guest: "1", install: "1", entry: "pwa" })}
+              onClick={() => openBrowserApp({ install: "1", entry: "pwa" })}
             >
               <span className="hs-entry-platform-icon"><Icon name={isIos ? "phone" : "download"} size={21} /></span>
               <span className="hs-entry-platform-copy">

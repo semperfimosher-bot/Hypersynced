@@ -42,6 +42,7 @@ from ..dependencies import (
     OptionalCurrentUser,
 )
 from .catalog import (
+    _track_artwork_source_fields,
     _track_artwork_url,
     _track_artwork_version,
     _track_audio_url,
@@ -146,6 +147,8 @@ class PlaylistTrackResponse(
 
     media_version: str | None = None
     artwork_version: str | None = None
+    artwork_source_url: str | None = None
+    artwork_source_expires_at: int | None = None
 
     added_at: datetime | None = None
 
@@ -175,6 +178,8 @@ class LibraryTrackResponse(
 
     media_version: str | None = None
     artwork_version: str | None = None
+    artwork_source_url: str | None = None
+    artwork_source_expires_at: int | None = None
 
     created_at: datetime | None = None
 
@@ -405,6 +410,7 @@ async def playlist_artwork_urls(
             Track.is_published.is_(
                 True,
             ),
+            Track.artwork_object_key.is_not(None),
         )
         .order_by(
             PlaylistTrack.position.asc(),
@@ -589,6 +595,7 @@ async def serialize_playlist_summaries(
         .where(
             PlaylistTrack.playlist_id.in_(playlist_ids),
             Track.is_published.is_(True),
+            Track.artwork_object_key.is_not(None),
         )
         .subquery()
     )
@@ -706,6 +713,7 @@ def serialize_playlist_track(
                 track,
             )
         ),
+        **_track_artwork_source_fields(track),
         added_at=(
             playlist_track.created_at
         ),
@@ -1148,6 +1156,7 @@ async def get_library_tracks(
                     track,
                 )
             ),
+            **_track_artwork_source_fields(track),
             created_at=(
                 track.created_at
             ),
@@ -1341,6 +1350,7 @@ async def create_generated_playlist(
         session,
         playlist,
         user,
+        track_limit=200,
     )
 
 

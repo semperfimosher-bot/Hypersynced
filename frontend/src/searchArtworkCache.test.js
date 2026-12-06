@@ -117,3 +117,58 @@ test("concurrent requests for the same artwork share one network fetch", async (
     if (originalIndexedDB !== undefined) globalThis.indexedDB = originalIndexedDB;
   }
 });
+
+
+test("search artwork rejects oversized streaming bodies without Content-Length before buffering them", async () => {
+  const originalCaches = globalThis.caches;
+  const originalFetch = globalThis.fetch;
+  const cache = createMemoryCache();
+  globalThis.caches = { open: async () => cache };
+  let chunksRead = 0;
+  globalThis.fetch = async () => new Response(new ReadableStream({
+    pull(controller) {
+      if (chunksRead >= 9) { controller.close(); return; }
+      chunksRead += 1;
+      controller.enqueue(new Uint8Array(256 * 1024));
+    },
+  }), { headers: { "Content-Type": "image/jpeg" } });
+  try {
+    const artwork = await import(`./searchArtworkCache.js?bounded-body=${Date.now()}`);
+    assert.equal(await artwork.refreshSearchArtwork("https://cdn.example.test/oversized.jpg"), null);
+    assert.ok(chunksRead <= 9, "the reader must stop at the 2 MiB artwork limit");
+    assert.equal(cache.entries.size, 0);
+  } finally {
+    if (originalCaches === undefined) delete globalThis.caches;
+    else globalThis.caches = originalCaches;
+    if (originalFetch === undefined) delete globalThis.fetch;
+    else globalThis.fetch = originalFetch;
+  }
+});
+
+
+test("artwork cache rejects bodies that exceed the hard limit despite a false small Content-Length", async () => {
+  const originalCaches = globalThis.caches;
+  const cache = createMemoryCache();
+  globalThis.caches = { open: async () => cache };
+  let chunksRead = 0;
+  let cancelled = false;
+  const response = new Response(new ReadableStream({
+    pull(controller) {
+      if (chunksRead >= 14) { controller.close(); return; }
+      chunksRead += 1;
+      controller.enqueue(new Uint8Array(1024 * 1024));
+    },
+    cancel() { cancelled = true; },
+  }, { highWaterMark: 0 }), { headers: { "Content-Type": "image/jpeg", "Content-Length": "1" } });
+  try {
+    const storage = await import(`./artworkCacheStorage.js?false-length=${Date.now()}`);
+    assert.equal(await storage.putArtworkCacheResponse("https://cdn.example.test/false-length.jpg", response), false);
+    await new Promise((resolve) => setImmediate(resolve));
+    assert.equal(cancelled, true, "the oversized response stream must be cancelled at the entry ceiling");
+    assert.ok(chunksRead < 14, "the reader must stop before consuming the entire oversized body");
+    assert.equal(cache.entries.size, 0);
+  } finally {
+    if (originalCaches === undefined) delete globalThis.caches;
+    else globalThis.caches = originalCaches;
+  }
+});

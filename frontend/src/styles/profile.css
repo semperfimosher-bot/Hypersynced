@@ -3041,7 +3041,7 @@ button.hs-profile-stat:hover,
   transform: none;
 }
 
-@media (min-width: 980px) {
+@media (min-width: 768px) {
   .hs-install-app-control {
     display: none !important;
   }
@@ -4013,4 +4013,14 @@ button.hs-profile-stat:hover,
   .hs-artist-stats-page .hs-artist-detail-track-row .hs-search-track__copy strong { font-size: 11px; }
   .hs-artist-stats-page .hs-artist-detail-track-row .hs-search-track__copy small { font-size: 10px; }
   .hs-artist-stats-page .hs-artist-detail-track-row .hs-search-track__duration { font-size: 9px; }
+}
+
+
+/* Keep Artist profile content aligned to the same full page width as Library. */
+.hs-profile-page.hs-artist-profile-page,
+.hs-library-page {
+  width: 100% !important;
+  max-width: 100% !important;
+  min-width: 0 !important;
+  box-sizing: border-box !important;
 }

@@ -58,7 +58,7 @@
   border-radius: 8px;
 }
 
-@media (min-width: 980px) {
+@media (min-width: 768px) {
 /* Desktop page-console groups keep headings and controls connected. */
 .hs-search-console__surface-group,
 .hs-library-console__surface-group,
@@ -186,7 +186,7 @@
   margin-bottom: 8px;
 }
 
-@media (min-width: 980px) {
+@media (min-width: 768px) {
 .hs-total-played-list {
   display: grid;
   gap: 0;
@@ -480,7 +480,7 @@
 
 
 /* Responsive page fit and slightly reduced mobile typography. */
-@media (max-width: 979px) {
+@media (max-width: 767px) {
   :root {
     --hs-mobile-text-scale: 0.96;
   }
@@ -549,7 +549,7 @@
 
 
 /* Mobile width containment and responsive form sizing. */
-@media (max-width: 979px) {
+@media (max-width: 767px) {
   html, body, #root, .app-shell, .main-workspace, .main-content, .page-stack,
   .page-content, .hs-search-page, .hs-library-page, .hs-messages-page,
   .hs-total-played-route, .admin-dashboard-page, .admin-bot-page {
@@ -670,7 +670,7 @@
 
 
 /* Samsung A-series and other narrow mobile viewports: contain page width and controls. */
-@media (max-width: 979px) {
+@media (max-width: 767px) {
   html, body, #root { width: 100%; max-width: 100%; overflow-x: clip; }
   .app-shell, .main-workspace, .main-content, .page-stack, .page-content,
   .hs-search-page, .hs-library-page, .hs-search-console, .hs-library-console,
@@ -811,7 +811,7 @@
   min-width:0; max-width:100%;
 }
 .hs-search-page { grid-template-columns:minmax(0,1fr); }
-@media(max-width:979px) {
+@media(max-width: 767px) {
   .main-content, .page-stack, .hs-search-page, .hs-library-page { width:100%; min-width:0; max-width:100%; }
   .hs-search-console__heading { grid-template-columns:minmax(0,1fr); gap:10px; }
   .hs-search-console__actions { flex-wrap:wrap; justify-content:flex-start; min-width:0; }
@@ -975,7 +975,7 @@
 /* MOBILE NORMAL ROW SYSTEM — ONE AUTHORITATIVE MOBILE ROW RULE
    Desktop styles remain untouched. Mobile Search and Library rows use the
    desktop playlist-row geometry, surfaces, copy typography, artwork and play control. */
-@media (max-width: 979px) {
+@media (max-width: 767px) {
   .hs-search-page .hs-search-track-list,
   .hs-search-page .hs-search-entity-grid,
   .hs-search-page .hs-search-discovery-grid,
@@ -1277,7 +1277,7 @@
 
 /* Mobile artist rows: extend copy, shrink the thin arrow, and nudge control right.
    Desktop and tracks unaffected. */
-@media (max-width: 979px) {
+@media (max-width: 767px) {
   .hs-search-page .hs-search-entity-card .hs-search-track__copy,
   .hs-search-page .hs-search-entity-row .hs-search-track__copy,
   .hs-library-page .hs-library-entity-row .hs-search-track__copy,
@@ -1321,7 +1321,7 @@
 
 
 /* Search mobile action-square positioning refinements. */
-@media (max-width: 979px) {
+@media (max-width: 767px) {
   /* Nudge the general Search playlist and track squares slightly back. */
   .hs-search-page .hs-search-track--playlist-download .hs-search-track__play,
   .hs-search-page .hs-library-playlist-row .hs-search-track__play,
@@ -1355,7 +1355,7 @@
 }
 
 /* Match mobile entity-row triangles (artists, albums, collaborations) to the playlist-row play glyph. */
-@media (max-width: 979px) {
+@media (max-width: 767px) {
   .hs-search-page .hs-search-entity-card > svg:last-child,
   .hs-search-page .hs-search-entity-row > svg:last-child,
   .hs-search-page .hs-collaboration-song-row > svg:last-child,
@@ -1367,14 +1367,14 @@
 }
 
 /* Separate the Artists, Albums, and Collaborations result panels on mobile. */
-@media (max-width: 979px) {
+@media (max-width: 767px) {
   .hs-search-page .hs-search-discovery-grid {
     gap: 10px !important;
   }
 }
 
 /* Actually reduce the triangle glyph inside the entity-row square, not the square itself. */
-@media (max-width: 979px) {
+@media (max-width: 767px) {
   .hs-search-page .hs-search-entity-card > svg:last-child path,
   .hs-search-page .hs-search-entity-row > svg:last-child path,
   .hs-search-page .hs-collaboration-song-row > svg:last-child path,
@@ -1386,7 +1386,7 @@
 }
 
 /* Desktop Library tracks: same compact six-column row geometry as Search tracks. */
-@media (min-width: 980px) {
+@media (min-width: 768px) {
   .hs-library-page .hs-search-track-list > .hs-search-track.hs-library-track-row,
   .hs-library-page .hs-search-track-list > .hs-search-track {
     display: grid !important;
@@ -1452,3 +1452,327 @@
     visibility: visible !important;
   }
 }
+
+
+/* Artwork system: all music artwork and row/card thumbnails use a true 1:1 frame. */
+.hs-search-track__art,
+.hs-search-entity-card__art,
+.hs-search-generated-playlist__art,
+.hs-search-playlist-view__art,
+.hs-library-entity-row__art,
+.hs-artist-row__art,
+.hs-artist-albums__art,
+.hs-recent-card__art,
+.hs-playlist-loading-art,
+.hs-playlist-loading-thumb,
+.track-artwork-shell,
+.playlist-artwork-collage,
+.playlist-artwork-collage__tile,
+.home-track-tile__cover,
+.hs-search-top-signal__art {
+  aspect-ratio: 1 / 1 !important;
+  overflow: hidden !important;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+.hs-search-track__art img,
+.hs-search-entity-card__art img,
+.hs-search-generated-playlist__art img,
+.hs-search-playlist-view__art img,
+.hs-library-entity-row__art img,
+.hs-artist-row__art img,
+.hs-artist-albums__art img,
+.hs-recent-card__art img,
+.hs-playlist-loading-thumb img,
+.track-artwork-shell img,
+.playlist-artwork-collage__tile img,
+.home-track-tile__cover img,
+.hs-search-top-signal__art img,
+.hs-search-discovery__tile-art-cover,
+.home-carousel__artwork-cover {
+  display: block !important;
+  max-width: 100% !important;
+  aspect-ratio: 1 / 1 !important;
+  object-fit: cover !important;
+  object-position: center !important;
+}
+
+.hs-search-track__art img,
+.hs-search-entity-card__art img,
+.hs-search-generated-playlist__art img,
+.hs-search-playlist-view__art img,
+.hs-library-entity-row__art img,
+.hs-artist-row__art img,
+.hs-artist-albums__art img,
+.hs-recent-card__art img,
+.hs-playlist-loading-thumb img,
+.track-artwork-shell img,
+.playlist-artwork-collage__tile img,
+.home-track-tile__cover img,
+.hs-search-top-signal__art img {
+  width: 100% !important;
+  height: 100% !important;
+  min-width: 0 !important;
+  min-height: 0 !important;
+}
+
+/* Direct image children used by older artist/entity rows also stay square. */
+.hs-artist-row > img,
+.hs-library-entity-row > img,
+.hs-search-entity-row > img {
+  aspect-ratio: 1 / 1 !important;
+  object-fit: cover !important;
+  object-position: center !important;
+}
+
+/* Row thumbnails only: narrow their width without changing card artwork geometry. */
+.hs-search-track .hs-search-track__art,
+.hs-library-entity-row .hs-search-track__art,
+.hs-artist-track-row .hs-search-track__art {
+  width: 40px !important;
+  flex: 0 0 40px !important;
+}
+
+/* Row artwork must be square in both dimensions; never leave height to row stretching. */
+.hs-search-track .hs-search-track__art,
+.hs-library-entity-row .hs-search-track__art,
+.hs-artist-track-row .hs-search-track__art,
+.hs-library-track-row .hs-search-track__art,
+.hs-artist-library-track-row .hs-search-track__art,
+.search-music-row .search-music-row__art,
+.hs-artist-row .hs-artist-row__art,
+.hs-library-entity-row .hs-library-entity-row__art {
+  width: 40px !important;
+  height: 40px !important;
+  min-width: 40px !important;
+  min-height: 40px !important;
+  max-width: 40px !important;
+  max-height: 40px !important;
+  flex: 0 0 40px !important;
+  aspect-ratio: 1 / 1 !important;
+  overflow: hidden !important;
+  align-self: center !important;
+  box-sizing: border-box !important;
+}
+
+.hs-search-track .hs-search-track__art img,
+.hs-library-entity-row .hs-search-track__art img,
+.hs-artist-track-row .hs-search-track__art img,
+.hs-library-track-row .hs-search-track__art img,
+.hs-artist-library-track-row .hs-search-track__art img,
+.search-music-row .search-music-row__art img,
+.hs-artist-row .hs-artist-row__art img,
+.hs-library-entity-row .hs-library-entity-row__art img {
+  display: block !important;
+  width: 100% !important;
+  height: 100% !important;
+  min-width: 100% !important;
+  min-height: 100% !important;
+  object-fit: cover !important;
+  object-position: center !important;
+}
+
+
+/* Mobile PWA rows: remove legacy control squares, retain download checks and playing bars. */
+@media (max-width: 760px) {
+  .hs-search-track-list .hs-search-track__download,
+  .hs-library-page .hs-library-playlist-row .hs-library-playlist-download-control,
+  .hs-search-track-list .hs-search-track__play > button,
+  .hs-search-track-list .hs-search-track__play > svg {
+    display: none !important;
+  }
+
+  .hs-search-track-list .hs-search-track__play,
+  .hs-library-page .hs-library-playlist-row .hs-search-track__play {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 0 !important;
+    width: 18px !important;
+    min-width: 18px !important;
+    max-width: 18px !important;
+    height: 18px !important;
+    min-height: 18px !important;
+    max-height: 18px !important;
+    padding: 0 !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    transform: none !important;
+  }
+
+  .hs-search-track-list .hs-search-track__play .hs-playing-indicator,
+  .hs-library-page .hs-library-playlist-row .hs-search-track__play .hs-playing-indicator {
+    display: flex !important;
+  }
+
+  .hs-library-page .hs-library-playlist-row {
+    grid-template-columns: 46px minmax(0, 1fr) max-content 18px !important;
+  }
+  .hs-library-page .hs-library-playlist-row .hs-search-track__duration {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-self: end !important;
+    grid-column: 3 !important;
+    grid-row: 1 !important;
+    width: max-content !important;
+    min-width: 0 !important;
+    max-width: none !important;
+    position: relative !important;
+    right: auto !important;
+    left: -22px !important;
+    transform: none !important;
+    white-space: nowrap !important;
+  }
+  .hs-library-page .hs-library-playlist-row .hs-search-track__play {
+    grid-column: 4 !important;
+    grid-row: 1 !important;
+    justify-self: end !important;
+  }
+
+  .hs-search-page .hs-search-playlist-result-row {
+    grid-template-columns: 42px minmax(0, 1fr) max-content 32px !important;
+  }
+  .hs-search-page .hs-search-playlist-result-row .hs-search-track__duration {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-self: end !important;
+    grid-column: 3 !important;
+    grid-row: 1 !important;
+    width: max-content !important;
+    min-width: 0 !important;
+    white-space: nowrap !important;
+  }
+  .hs-search-page .hs-search-playlist-result-row .hs-search-playlist-library-button {
+    grid-column: 4 !important;
+    grid-row: 1 !important;
+  }
+  .hs-search-page .hs-search-playlist-meta {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    gap: 5px !important;
+    min-width: 0 !important;
+    white-space: nowrap !important;
+  }
+  .hs-search-page .hs-search-playlist-meta > em,
+  .hs-search-page .hs-search-playlist-meta > span {
+    display: inline !important;
+    flex: 0 0 auto !important;
+    margin: 0 !important;
+  }
+}
+
+
+/* Library playlist playback marker sits immediately beside the downloaded check. */
+.hs-library-page .hs-library-playlist-row .hs-library-playlist-playing-indicator {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  margin-left: 8px !important;
+  vertical-align: middle !important;
+}
+.hs-library-page .hs-library-playlist-row .hs-library-playlist-playing-indicator .hs-playing-indicator {
+  display: flex !important;
+}
+
+
+/* Playlist playback bars: shift right by roughly 1/8 inch and center vertically. */
+.hs-library-page .hs-library-playlist-row .hs-library-playlist-playing-indicator {
+  margin-left: 12px !important;
+  transform: translateX(12px) !important;
+  align-self: center !important;
+  vertical-align: middle !important;
+}
+.hs-library-page .hs-library-playlist-row .hs-library-playlist-playing-indicator .hs-playing-indicator,
+.hs-search-page .hs-search-playlist-result-row .hs-search-playlist-playing-indicator .hs-playing-indicator {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+.hs-search-page .hs-search-playlist-result-row .hs-search-playlist-playing-indicator {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  margin-left: 12px !important;
+  transform: translateX(12px) !important;
+  vertical-align: middle !important;
+}
+.hs-search-page .hs-search-playlist-result-row > .hs-search-track__duration {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-self: start !important;
+  text-align: left !important;
+  transform: translateX(-12px) !important;
+  font-variant-numeric: tabular-nums !important;
+}
+@media (max-width: 767px) {
+  .hs-search-page .hs-search-playlist-result-row > .hs-search-track__duration {
+    justify-self: start !important;
+    text-align: left !important;
+    transform: translateX(-12px) !important;
+  }
+}
+
+/* Row controls stay functional without boxed square or circular status treatments. */
+.hs-search-track__play,
+.hs-search-track__download,
+.hs-search-playlist-library-button,
+.hs-search-playlist-download-button,
+.hs-library-playlist-download-control {
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+.hs-search-track__download.is-downloading,
+.hs-search-track__download.is-downloaded,
+.hs-library-playlist-download-control.is-downloading,
+.hs-library-playlist-download-control.is-downloaded {
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+.hs-search-track__download.is-downloading::before,
+.hs-search-track__download.is-downloading::after,
+.hs-library-playlist-download-control.is-downloading::before,
+.hs-library-playlist-download-control.is-downloading::after,
+.hs-search-track__download-progress {
+  display: none !important;
+}
+.hs-library-page .hs-library-playlist-row .hs-library-playlist-playing-indicator {
+  margin-left: 0 !important;
+  transform: translateX(24px) !important;
+  align-items: flex-end !important;
+}
+.hs-library-page .hs-library-playlist-row .hs-library-playlist-playing-indicator .hs-playing-indicator {
+  align-items: flex-end !important;
+  justify-content: center !important;
+  vertical-align: bottom !important;
+}
+.admin-ai-questions > p {
+  margin: 8px 0 12px;
+  color: #91a9b9;
+  font-size: 12px;
+  line-height: 1.5;
+}
+.admin-ai-questions__input {
+  display: block;
+  width: 100%;
+  min-height: 76px;
+  resize: vertical;
+  padding: 11px 12px;
+  border: 1px solid rgba(73, 173, 218, .2);
+  border-radius: 7px;
+  color: #eaf7ff;
+  background: #03121d;
+  font: inherit;
+}
+.admin-ai-questions__input:focus {
+  outline: 1px solid rgba(42, 195, 245, .6);
+  border-color: rgba(42, 195, 245, .6);
+}
+

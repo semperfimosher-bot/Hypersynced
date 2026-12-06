@@ -632,6 +632,23 @@ export default function AdminDashboardPage({
   return (
     <div className="page-stack hs-search-page admin-dashboard-page admin-dashboard-page--revamped">
 
+      <section id="admin-ai-questions" className="admin-panel admin-ai-questions">
+        <div className="admin-panel__heading">
+          <div>
+            <span>ADMIN ASSISTANT</span>
+            <h3>AI Questions</h3>
+          </div>
+          <Icon name="brain" size={22} />
+        </div>
+        <p>Ask questions about HyperSynced users, listening activity, catalog data, and system operations.</p>
+        <textarea
+          className="admin-ai-questions__input"
+          aria-label="Ask an AI question"
+          placeholder="Ask a question about HyperSynced..."
+          rows={3}
+        />
+      </section>
+
       <section className="hs-search-console admin-command-console">
         <div
           className="hs-search-console__grid"

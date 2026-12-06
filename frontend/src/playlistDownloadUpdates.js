@@ -185,3 +185,10 @@ export function buildPersistedPlaylistDownloadSnapshot(job, records = []) {
   const trackProgress = Object.fromEntries((Array.isArray(records) ? records : []).filter((record) => record?.trackId).map((record) => [String(record.trackId), { status: record.state === "PINNED" ? "downloaded" : Number(record.cachedBytes) > 0 ? "downloading" : "queued", progress: record.state === "PINNED" ? 1 : 0 }]));
   return { ownerKey: String(job.ownerKey), playlistId: String(job.playlistId), jobId: String(job.id ?? ""), state, progress: state === "downloaded" ? 1 : progress, downloadedBytes: state === "downloaded" ? totalBytes : downloadedBytes, totalBytes, trackKeys: Array.isArray(job.trackKeys) ? job.trackKeys : [], trackProgress, updatedAt: Number(job.updatedAt) || 0 };
 }
+
+export function isVisiblePlaylistDownloadJob(job, ownerKey) {
+  const state = String(job?.state ?? "").toLowerCase();
+  const ownerMatches = String(job?.ownerKey ?? "") === String(ownerKey ?? "");
+  const isPlaylist = job?.kind === "playlist" || String(job?.id ?? "").startsWith("playlist:");
+  return ownerMatches && isPlaylist && ["complete", "downloading", "paused", "error"].includes(state);
+}

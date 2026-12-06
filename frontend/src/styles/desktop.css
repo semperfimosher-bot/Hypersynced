@@ -1,4 +1,4 @@
-@media (min-width: 980px) {
+@media (min-width: 768px) {
   :root {
     --desktop-sidebar: 238px;
     --desktop-rail: 318px;
@@ -838,7 +838,7 @@
   }
 
 @media (
-  min-width: 980px
+  min-width: 768px
 ) and (
   max-width: 1180px
 ) {
@@ -878,7 +878,7 @@
    HYPERSYNC CINEMATIC HOME - DESKTOP
    ========================================================= */
 
-@media (min-width: 980px) {
+@media (min-width: 768px) {
 
   .main-content {
     padding:
@@ -929,7 +929,7 @@
    CENTER CONTROLS ABOVE PROGRESS BAR
    ========================================================= */
 
-@media (min-width: 980px) {
+@media (min-width: 768px) {
 
   .player-bar {
     grid-template-columns:
@@ -1332,4 +1332,34 @@ input[type="range"]::-moz-range-thumb {
 
   opacity: 0;
  }
+}
+
+/* Tablet uses the desktop shell, with compact proportions rather than a separate layout. */
+@media (min-width: 768px) and (max-width: 979px) {
+  :root { --desktop-sidebar: 164px; --desktop-rail: 198px; --desktop-player: 82px; }
+  .desktop-sidebar { padding: 16px 10px 12px; }
+  .desktop-sidebar > .brand { padding: 0 4px 18px; }
+  .desktop-nav__item { min-height: 40px; gap: 8px; padding: 0 8px; font-size: 10px; }
+  .desktop-topbar { grid-template-columns: minmax(0, .55fr) minmax(0, 1.2fr) auto; gap: 8px; padding-inline: 12px; }
+  .desktop-topbar h1 { font-size: 15px; }
+  .desktop-search { min-width: 0; }
+  .desktop-profile-button { gap: 4px; padding: 3px; border: 0; }
+  .desktop-profile-button > span:nth-child(2) { display: none; }
+  .desktop-right-rail { gap: 12px; padding: 14px 10px 12px; }
+  .main-content { padding: 18px 14px 30px; }
+  .page-stack { gap: 20px; }
+  .player-bar { grid-template-columns: minmax(0, .8fr) minmax(180px, 1.2fr) minmax(88px, .7fr); gap: 8px; padding: 7px 10px; }
+  .player-bar__track { grid-template-columns: 40px minmax(0, 1fr); gap: 8px; }
+  .player-bar__track .track-artwork-shell, .player-bar__track .cover-placeholder { width: 40px; height: 40px; }
+  .player-bar__center { max-width: 100%; grid-template-rows: 32px 22px; gap: 0; }
+  .desktop-player-controls { gap: 4px; }
+  .desktop-player-controls button { width: 28px; height: 28px; }
+  .desktop-player-controls__main { width: 34px !important; height: 34px !important; }
+  .desktop-progress { grid-template-columns: 28px minmax(0, 1fr) 28px; gap: 5px; }
+  .player-bar__right { gap: 4px; }
+  .desktop-player-volume-button, .desktop-player-notification-button { width: 30px; height: 30px; }
+  .home-track-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+  .page-stack.home-page { width: 100%; gap: 22px; }
+  .home-hero-image { min-height: 280px; }
+  .profile-card-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }

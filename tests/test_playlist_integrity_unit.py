@@ -43,7 +43,7 @@ async def test_generated_lock_precedes_first_shared_read(monkeypatch, kind):
 
 
 @pytest.mark.asyncio
-async def test_batch_ranking_streams_once_keeps_only_top_ids():
+async def test_personalized_genre_ranking_streams_once_keeps_all_matching_ids():
     from backend.app.models.media import Track
 
     tracks = [Track(id=uuid4(), title=f"Song {i:04d}", artist="Artist", genre="Country")
@@ -54,7 +54,7 @@ async def test_batch_ranking_streams_once_keeps_only_top_ids():
 
         async def partitions(self, size):
             for start in range(0, len(tracks), size):
-                yield [(track, i) for i, track in enumerate(tracks[start:start + size], start)]
+                yield [(track, i, 0) for i, track in enumerate(tracks[start:start + size], start)]
 
         async def close(self):
             self.closed = True
@@ -78,17 +78,18 @@ async def test_batch_ranking_streams_once_keeps_only_top_ids():
 
     stream = Stream()
     session = Session()
+    user_id = uuid4()
     batch = await generated._prepare_smart_rankings(
-        cast(Any, session), ["country", " COUNTRY ", "chill"],
+        cast(Any, session), ["country", " COUNTRY ", "chill"], user_id=user_id,
     )
     assert batch.snapshot_at.tzinfo is not None
     assert not hasattr(batch, "catalog")
-    assert len(batch.rankings["country"]) == generated.MAX_SMART_GENERATED_TRACKS
+    assert len(batch.rankings["country"]) == len(tracks)
     assert all(isinstance(track_id, type(uuid4())) for track_id in batch.rankings["country"])
     first = await generated._rank_smart_tracks(cast(Any, session), "country", batch=batch)
     second = await generated._rank_smart_tracks(cast(Any, session), " COUNTRY ", batch=batch)
     third = await generated._rank_smart_tracks(cast(Any, session), "chill", batch=batch)
-    assert first == second == tracks[-120:][::-1]
+    assert first == second == tracks[::-1]
     assert third == []
     assert session.scans == 1
     assert stream.closed
