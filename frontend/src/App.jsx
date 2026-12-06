@@ -643,10 +643,7 @@ function shouldIgnorePlaybackShortcut(
         "input",
         "textarea",
         "select",
-        "button",
-        "a[href]",
         "[contenteditable='true']",
-        "[role='button']",
         "[role='textbox']",
         "[role='slider']",
         "[role='menuitem']",
@@ -1142,7 +1139,8 @@ export default function App() {
           player.getState();
 
         if (
-          !playerState?.trackId
+          !playerState?.trackId &&
+          !playerState?.src
         ) {
           return;
         }
