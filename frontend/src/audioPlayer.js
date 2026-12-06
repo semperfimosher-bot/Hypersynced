@@ -48,6 +48,10 @@ function loadMediaPlaybackModule() {
   return mediaPlaybackModulePromise;
 }
 
+// Resolve the small playback runtime chunk while the app is being used rather
+// than making the first play/restore action wait for a cold dynamic import.
+void loadMediaPlaybackModule().catch(() => {});
+
 const prepareTrackAudioSource = (...args) =>
   loadMediaPlaybackModule().then((module) => module.prepareTrackAudioSource(...args));
 const recordTrackPlayback = (...args) =>

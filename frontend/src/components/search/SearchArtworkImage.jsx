@@ -1,5 +1,7 @@
+import { useEffect, useState } from "react";
 import Icon from "../ui/Icon.jsx";
 import { resetArtworkRetry } from "../../artworkRetry.js";
+import { getSearchArtwork } from "../../searchArtworkCache.js";
 
 export default function SearchArtworkImage({
   src,
@@ -11,12 +13,35 @@ export default function SearchArtworkImage({
   fallback = <Icon name="disc" size={20} />,
   ...props
 }) {
+  const [renderSrc, setRenderSrc] = useState(src);
+
+  useEffect(() => {
+    let cancelled = false;
+    let cachedObjectUrl = null;
+    setRenderSrc(src);
+    if (!src) return undefined;
+
+    // Check the origin-wide CacheStorage artwork cache in parallel with the
+    // normal browser image request. When a guest or signed-in visitor has
+    // already seen this artwork, swap to the local blob as soon as it is read.
+    void getSearchArtwork(src).then((cached) => {
+      if (cancelled || !cached?.blob?.size || typeof URL?.createObjectURL !== "function") return;
+      cachedObjectUrl = URL.createObjectURL(cached.blob);
+      setRenderSrc(cachedObjectUrl);
+    }).catch(() => {});
+
+    return () => {
+      cancelled = true;
+      if (cachedObjectUrl) URL.revokeObjectURL(cachedObjectUrl);
+    };
+  }, [src]);
+
   if (!src) return <span className={className} aria-hidden="true">{fallback}</span>;
 
   return (
     <>
       <img
-        src={src}
+        src={renderSrc || src}
         alt={alt}
         className={className}
         loading={loading}
