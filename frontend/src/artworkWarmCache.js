@@ -112,11 +112,14 @@ function scheduleArtworkFetch(url, priority) {
     return false;
   }
   pendingArtworkUrls.add(url);
-  void task.promise.catch(() => {
+  const clearFailedWarm = () => {
     warmedArtworkUrls.delete(url);
     pendingArtworkUrls.delete(url);
     persistWarmedArtworkUrls();
-  });
+  };
+  void task.promise.then((result) => {
+    if (result?.skipped) clearFailedWarm();
+  }).catch(clearFailedWarm);
   return true;
 }
 
