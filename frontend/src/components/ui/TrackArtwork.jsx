@@ -1,3 +1,5 @@
+import { useId } from "react";
+
 import {
   resolveArtworkUrl,
 } from "../../artworkUrl.js";
@@ -11,6 +13,7 @@ function CoverPlaceholder({
   variant = 1,
   label = "Awaiting catalog",
 }) {
+  const instanceId = useId().replace(/:/g, "");
   return (
     <div
       className={
@@ -26,17 +29,17 @@ function CoverPlaceholder({
         preserveAspectRatio="xMidYMid slice"
       >
         <defs>
-          <linearGradient id={`hex-bg-${variant}`} x1="0" y1="0" x2="1" y2="1">
+          <linearGradient id={`hex-bg-${instanceId}`} x1="0" y1="0" x2="1" y2="1">
             <stop offset="0" stopColor="#061b4b" />
             <stop offset=".52" stopColor="#03123a" />
             <stop offset="1" stopColor="#02091e" />
           </linearGradient>
-          <radialGradient id={`hex-light-${variant}`} cx="50%" cy="52%" r="68%">
+          <radialGradient id={`hex-light-${instanceId}`} cx="50%" cy="52%" r="68%">
             <stop offset="0" stopColor="#087bff" stopOpacity=".34" />
             <stop offset=".62" stopColor="#063a9d" stopOpacity=".12" />
             <stop offset="1" stopColor="#02091e" stopOpacity="0" />
           </radialGradient>
-          <pattern id={`hex-grid-${variant}`} width="52" height="60" patternUnits="userSpaceOnUse">
+          <pattern id={`hex-grid-${instanceId}`} width="52" height="60" patternUnits="userSpaceOnUse">
             <path
               d="M26 0 52 15 52 45 26 60 0 45 0 15Z M52 45 78 60 78 90 52 105 26 90 26 60Z"
               fill="none"
@@ -45,20 +48,20 @@ function CoverPlaceholder({
               strokeOpacity=".62"
             />
           </pattern>
-          <linearGradient id={`hex-fade-${variant}`} x1="0" y1="0" x2="0" y2="1">
+          <linearGradient id={`hex-fade-${instanceId}`} x1="0" y1="0" x2="0" y2="1">
             <stop offset="0" stopColor="#02091e" stopOpacity=".5" />
             <stop offset=".48" stopColor="#02091e" stopOpacity="0" />
             <stop offset="1" stopColor="#02091e" stopOpacity=".68" />
           </linearGradient>
         </defs>
-        <rect width="100" height="100" fill={`url(#hex-bg-${variant})`} />
-        <rect width="100" height="100" fill={`url(#hex-light-${variant})`} />
+        <rect width="100" height="100" fill={`url(#hex-bg-${instanceId})`} />
+        <rect width="100" height="100" fill={`url(#hex-light-${instanceId})`} />
         <rect
           className="cover-placeholder__hex-grid"
           x="-4" y="-8" width="108" height="116"
-          fill={`url(#hex-grid-${variant})`}
+          fill={`url(#hex-grid-${instanceId})`}
         />
-        <rect width="100" height="100" fill={`url(#hex-fade-${variant})`} />
+        <rect width="100" height="100" fill={`url(#hex-fade-${instanceId})`} />
       </svg>
     </div>
   );
