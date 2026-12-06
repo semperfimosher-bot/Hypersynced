@@ -80,3 +80,22 @@ test("fresh artwork delivery URLs travel through stable service-worker routes", 
 test("track records with permanent external artwork URLs keep the stable track route", () => {
   assert.equal(resolveArtworkUrl({ id: "track-external", title: "Song", duration_seconds: 180, artwork_url: "https://images.example/permanent.jpg" }), "/api/catalog/tracks/track-external/artwork");
 });
+
+test("uncontrolled guest pages use versioned stable API routes instead of temporary signed URLs", () => {
+  const originalNavigator = Object.getOwnPropertyDescriptor(globalThis, "navigator");
+  try {
+    delete globalThis.navigator;
+    const result = resolveArtworkUrl({
+      id: "guest-track", title: "Song", duration_seconds: 180,
+      artwork_version: "cover-v9",
+      artwork_url: "https://storage.example/art.jpg?X-Amz-Signature=fresh",
+      artwork_source_url: "https://storage.example/art.jpg?X-Amz-Signature=fresh",
+      artwork_source_expires_at: Math.floor(Date.now() / 1000) + 600,
+    });
+    assert.equal(result, "/api/catalog/tracks/guest-track/artwork?v=cover-v9");
+    assert.ok(!result.includes("X-Amz-Signature"));
+  } finally {
+    if (originalNavigator) Object.defineProperty(globalThis, "navigator", originalNavigator);
+    else delete globalThis.navigator;
+  }
+});
