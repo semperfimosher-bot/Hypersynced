@@ -410,6 +410,7 @@ async def playlist_artwork_urls(
             Track.is_published.is_(
                 True,
             ),
+            Track.artwork_object_key.is_not(None),
         )
         .order_by(
             PlaylistTrack.position.asc(),
@@ -594,6 +595,7 @@ async def serialize_playlist_summaries(
         .where(
             PlaylistTrack.playlist_id.in_(playlist_ids),
             Track.is_published.is_(True),
+            Track.artwork_object_key.is_not(None),
         )
         .subquery()
     )
