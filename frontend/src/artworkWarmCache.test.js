@@ -29,6 +29,11 @@ test("artwork warming primes connections without downloading image bytes", async
   const fake = installFakeDocument();
   t.after(fake.restore);
   const originalImage = globalThis.Image;
+  const originalFetch = globalThis.fetch;
+  globalThis.fetch = async () => new Response(new Blob(["artwork"], { type: "image/jpeg" }), {
+    status: 200,
+    headers: { "Content-Type": "image/jpeg" },
+  });
   let imageRequests = 0;
   globalThis.Image = class FakeImage {
     set src(_value) { imageRequests += 1; }
@@ -36,6 +41,8 @@ test("artwork warming primes connections without downloading image bytes", async
   t.after(() => {
     if (originalImage === undefined) delete globalThis.Image;
     else globalThis.Image = originalImage;
+    if (originalFetch === undefined) delete globalThis.fetch;
+    else globalThis.fetch = originalFetch;
   });
 
   const { warmPlaylistArtwork } = await import(`./artworkWarmCache.js?prime-test=${Date.now()}`);
@@ -67,6 +74,7 @@ test("artwork warming primes connections without downloading image bytes", async
     "https://cdn.example",
     "https://images.example",
   ]);
+  await new Promise((resolve) => setTimeout(resolve, 10));
 });
 
 test("artwork warming is a no-op when browser connection hints are unavailable", async () => {
@@ -93,6 +101,7 @@ test("artwork warming deduplicates origins and caps connection hints", async (t)
     "https://five.example/a.jpg",
   ], 8);
   assert.equal(fake.links.filter((link) => link.rel === "preconnect").length, 4);
+  await new Promise((resolve) => setTimeout(resolve, 10));
 });
 
 
