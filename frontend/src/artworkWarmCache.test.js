@@ -91,6 +91,15 @@ test("artwork warming is a no-op when browser connection hints are unavailable",
 test("artwork warming deduplicates origins and caps connection hints", async (t) => {
   const fake = installFakeDocument();
   t.after(fake.restore);
+  const originalFetch = globalThis.fetch;
+  globalThis.fetch = async () => new Response(new Blob(["artwork"], { type: "image/jpeg" }), {
+    status: 200,
+    headers: { "Content-Type": "image/jpeg" },
+  });
+  t.after(() => {
+    if (originalFetch === undefined) delete globalThis.fetch;
+    else globalThis.fetch = originalFetch;
+  });
   const { warmArtworkUrls } = await import(`./artworkWarmCache.js?origin-cap=${Date.now()}`);
   warmArtworkUrls([
     "https://one.example/a.jpg",
@@ -145,7 +154,7 @@ test("persisted playlist artwork is warmed again after twelve hours", async (t) 
     "https://cdn.example/fresh.jpg",
     "https://cdn.example/stale.jpg",
   ], 2), 1, "only the artwork older than twelve hours should be re-warmed");
-  await new Promise((resolve) => setImmediate(resolve));
+  await new Promise((resolve) => setTimeout(resolve, 10));
   assert.ok(requestedUrls.includes("https://cdn.example/stale.jpg"));
   assert.ok(!requestedUrls.includes("https://cdn.example/fresh.jpg"));
 });
@@ -201,6 +210,6 @@ test("priority-only artwork warming drains without a background queue", async (t
   });
   const { warmArtworkUrls } = await import("./artworkWarmCache.js?priority-only-test");
   warmArtworkUrls(["https://cdn.example/visible-only.jpg"], 1, true);
-  await new Promise((resolve) => setImmediate(resolve));
+  await new Promise((resolve) => setTimeout(resolve, 10));
   assert.ok(requestedUrls.includes("https://cdn.example/visible-only.jpg"));
 });
